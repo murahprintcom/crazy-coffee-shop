@@ -35,7 +35,7 @@ Peluang beli = 0.25 × Pengganda Gred × Padanan Selera × Novelty × Faktor Har
 ```
 Harga Maks = Kos Bahan × Markup Gred
 ```
-- **Markup Gred:** F 1.5× · D 2× · C 2.5× · B 3× · A 3.5× · S 4.5× · SS 5.2× · SSS 6×
+- **Markup Gred:** F 1.5× · D 2× · C 2.4× · B 2.8× · A 3.1× · S 3.5× · SS 3.9× · SSS 4.3× _(diturunkan 27 Nov 2026 supaya Student & Mat Motor mampu beli drink gred tinggi; bajet customer juga dinaikkan: Office 25, Student 16, Makcik 20, Mat Motor 14)_
 - Versi penuh: pemain set harga sendiri. Kalau harga ≤ Harga Maks, Faktor Harga = 1.0. Setiap 10% atas Harga Maks, peluang beli turun 15%. (Prototype 1: harga auto = Harga Maks.)
 - Caj murah sangat (bawah kos × 1.5) pun ada kesan: customer anggap "murah = tak sedap", reputasi naik sikit je.
 

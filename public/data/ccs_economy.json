@@ -7,7 +7,7 @@
   "buyBase": 0.25,
   "buyCap": 0.95,
   "gradeDemand": {"F": 0.2, "D": 0.4, "C": 0.7, "B": 1.0, "A": 1.4, "S": 2.0, "SS": 2.7, "SSS": 3.5},
-  "gradeMarkup": {"F": 1.5, "D": 2.0, "C": 2.5, "B": 3.0, "A": 3.5, "S": 4.5, "SS": 5.2, "SSS": 6.0},
+  "gradeMarkup": {"F": 1.5, "D": 2.0, "C": 2.4, "B": 2.8, "A": 3.1, "S": 3.5, "SS": 3.9, "SSS": 4.3},
   "gradeHype": {"F": 0.3, "D": 0.3, "C": 0.3, "B": 0.5, "A": 0.8, "S": 1.2, "SS": 1.6, "SSS": 2.5},
   "priceRounding": "bundar ke atas ke RM x.90 (contoh 13.42 -> 13.90)",
   "hypeStart": 0,

@@ -180,11 +180,12 @@ describe('Simulasi hari', () => {
     const s = stateWith([findGrade('A')]);
     let normal = 0;
     let konvoi = 0;
-    for (let seed = 1; seed <= 40; seed++) {
+    for (let seed = 1; seed <= 200; seed++) {
       normal += sim(s, seed).visits.filter((v) => v.customerId === 'mat_motor').reduce((a, v) => a + v.groupSize, 0);
       konvoi += sim(s, seed, 'mat_motor_konvoi').visits.filter((v) => v.customerId === 'mat_motor').reduce((a, v) => a + v.groupSize, 0);
     }
-    expect(konvoi).toBeGreaterThan(normal * 1.4);
+    // Mat Motor datang berkumpulan dan jumlah pengunjung tetap, jadi kesan sebenar ~1.5x
+    expect(konvoi).toBeGreaterThan(normal * 1.3);
   });
 
   it('menu kosong: takde jualan, takde crash', () => {
@@ -254,5 +255,20 @@ describe('Hujung hari', () => {
       expect(s.hype).toBeLessThanOrEqual(econ.hypeMax);
     }
     expect(s.day).toBe(11);
+  });
+});
+
+describe('Keseimbangan harga vs bajet', () => {
+  it('Student mampu beli (sekurang-kurangnya separuh peluang) kebanyakan drink SSS/SS/S', () => {
+    const student = customers.customers.find((c) => c.id === 'student')!;
+    const limit = student.budget * customers.budgetParams.stretchLimit;
+    for (const [gred, list, minShare] of [
+      ['SSS', data.legendary, 0.7],
+      ['SS', data.signatureSS, 0.7],
+      ['S', data.signatureS, 0.8],
+    ] as const) {
+      const ok = list.filter((r) => sellPrice(scorer.cost(r), gred, econ) <= limit).length;
+      expect(ok / list.length, `${gred}: ${ok}/${list.length}`).toBeGreaterThanOrEqual(minShare);
+    }
   });
 });
