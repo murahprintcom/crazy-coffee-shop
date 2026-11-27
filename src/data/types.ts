@@ -1,0 +1,114 @@
+// Type untuk fail JSON dalam public/data/
+
+export type Slot = 'base' | 'flavour' | 'topping';
+export type Bentuk = 'hot' | 'iced' | 'blended' | 'sparkling';
+
+export interface Ingredient {
+  id: string;
+  name: string;
+  slot: Slot;
+  tags: Record<string, number>;
+  sedapAsas: number;
+  weirdness: number;
+  basePrice: number;
+  source: string;
+  family: string;
+  note: string;
+}
+
+export interface RecipeKey {
+  base: string;
+  flavour: string;
+  topping: string;
+  bentuk: Bentuk;
+}
+
+export interface LegendaryRecipe extends RecipeKey {
+  name: string;
+}
+
+export interface Synergy {
+  base: string | null;
+  flavour: string;
+  topping: string | null;
+  bentuk: Bentuk | null;
+  bonus: number;
+  name: string;
+}
+
+export interface Range {
+  min: number;
+  max: number;
+}
+
+export interface ScoringRules {
+  tags: string[];
+  toppingWeight: number;
+  sedap: {
+    start: number;
+    asasMult: number;
+    clamp: Range;
+    manisMasin: { manisMin: number; masin: Range; bonus: number };
+    manisPedas: { manisMin: number; pedas: Range; bonus: number };
+    terlaluPedas: { above: number; perPoint: number };
+    terlaluMasin: { above: number; perPoint: number };
+    busuk: { perPoint: number; bentukMult: Record<Bentuk, number>; offsetCap: number; offsetMult: number };
+    umami: { tooMuchAbove: number; perPoint: number; sweet: Range; sweetManisMin: number; sweetBonus: number };
+    pahit: {
+      tooBitterAbove: number;
+      tooBitterManisBelow: number;
+      tooBitterPenalty: number;
+      kopiManis: Range;
+      kopiManisManisMin: number;
+      kopiManisBonus: number;
+    };
+    susuPecah: { masamMin: number; creamyMin: number; penalty: number };
+    segar: { masamMin: number; manisMin: number; segarMin: number; bonus: number };
+    berselerak: { strongMin: number; allowed: number; perExtra: number };
+    bentuk: {
+      hot: { pahitMin: number; pedasMin: number; bonus: number; badBase: string; badBasePenalty: number };
+      iced: { bonus: number };
+      blended: { manisCreamyMin: number; bonus: number; masinMin: number; umamiMin: number; penalty: number };
+      sparkling: {
+        segarMin: number;
+        masamMin: number;
+        bonus: number;
+        creamyMin: number;
+        creamyPenalty: number;
+        umamiMin: number;
+        umamiPenalty: number;
+      };
+    };
+  };
+  crazy: {
+    weights: Record<Slot, number>;
+    clamp: Range;
+    savoury: string[];
+    savouryBonus: number[];
+    savouryBentuk: Bentuk[];
+    savouryBentukBonus: number;
+    hotBadBase: string;
+    hotBadBaseBonus: number;
+  };
+  kuadran: { sedapMin: number; crazyMin: number };
+}
+
+export interface IngredientsData {
+  version: string;
+  bentuk: Bentuk[];
+  ingredients: Ingredient[];
+  legendary: LegendaryRecipe[];
+  legendaryRules: { sedapTarget: number; offBentukBonusShare: number; grade: string };
+  synergies: Synergy[];
+  signatureSS: RecipeKey[];
+  signatureS: RecipeKey[];
+  signatureRules: { sedapFloor: { SS: number; S: number }; otherBentuk: string; nonSignatureMaxGrade: string };
+  gradeFormula: { wSedap: number; wCrazy: number; lowSedapCutoff: number; lowSedap: { wSedap: number; wCrazy: number } };
+  gradeThresholds: { A: number; B: number; C: number; D: number };
+  scoring: ScoringRules;
+}
+
+export interface TextData {
+  ui: Record<string, unknown> & { title: string; tap_to_start: string };
+  [key: string]: unknown;
+}

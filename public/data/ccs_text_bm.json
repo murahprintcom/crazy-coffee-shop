@@ -1,0 +1,92 @@
+{
+  "version": "0.1",
+  "note": "Semua teks dalam game (BM santai). {nama} = nama drink, {bahan} = nama bahan, {n} = nombor. Pilih satu secara rawak dari setiap senarai.",
+
+  "barista_reaction": {
+    "SSS": ["YA ALLAH. Ni... ni masterpiece. 😭✨", "Aku rasa macam nampak arwah nenek aku tersenyum.", "Tolong patenkan benda ni SEKARANG.", "Jari aku menggigil. Ini LEGENDARY."],
+    "SS":  ["Gila... gila sedap! 🤯", "Kejap, kenapa benda ni masuk akal?!", "Bos, ni boleh buat orang beratur sampai jalan besar."],
+    "S":   ["Weh sedap gila ni!", "Ok ok, aku respek. 👏", "Ni Signature material ni bos."],
+    "A":   ["Sedap! Customer confirm suka.", "Boleh tahan, boleh masuk menu.", "Hmm... sedap. Tapi rasa macam ada yang kurang sikit."],
+    "B":   ["Ok la. Tak hina, tak puji.", "Boleh jual, tapi takde siapa nak post kat Riuh.", "Biasa-biasa je bos."],
+    "C":   ["Hmm. Boleh minum. Tapi kenapa?", "Rasa macam air kedai mamak hari Isnin.", "Lidah aku cakap 'ok', hati aku cakap 'tak'."],
+    "D":   ["Eh... ni bukan salah aku kan?", "Aku minum sikit je, sumpah.", "Bos, ni dah expired ke?"],
+    "F":   ["YA ALLAH APA NI 🤢", "Aku nak letak jawatan.", "Ni bukan air. Ni dosa.", "Telefon ambulans. Sekarang.", "Mak aku cakap jangan main dengan benda pelik..."]
+  },
+
+  "customer_comment": {
+    "JACKPOT": ["Gila ah 🤯 nak lagi!", "Pelik tapi SEDAP. Aku confused.", "Kena post ni.", "Aku datang balik esok!"],
+    "Steady": ["Sedap, macam biasa.", "Ok, puas hati.", "Boleh la buat minum petang."],
+    "Viral Roast": ["Apa benda ni 😂😂", "Aku beli sebab nak buat content je.", "Hidung aku menangis.", "Kawan aku cabar aku minum ni."],
+    "Flop": ["Hmm... takpe la.", "Lain kali aku pergi kedai sebelah.", "Duit aku..."],
+    "tak_cukup_duit": ["Mahal sangat la bang.", "Gaji belum masuk...", "RM{n}?! Aku beli nasi lemak 3 bungkus."],
+    "takde_menu_sesuai": ["Takde yang manis ke?", "Takde air pedas ke bang?", "Menu pelik sangat, takut aku."]
+  },
+
+  "radar": {
+    "0": ["Jauh lagi... cuba arah lain.", "Radar senyap. Langsung tak dekat."],
+    "1": ["Ada bau-bau sikit... 🔍", "Satu bahan kena. Teruskan!"],
+    "2": ["PANAS! Dah dekat sangat! 🔥", "2 bahan betul. Tinggal satu lagi!"],
+    "3_bentuk_salah": ["Bahan dah betul semua! Cuba bentuk lain... 🧊☕🌀🫧", "Hampir! Tukar cara hidang."],
+    "jumpa": ["DISCOVERY! 🎉", "RESEPI RAHSIA DIJUMPAI!"]
+  },
+
+  "recipe_book_hints": {
+    "Pantai Timur Special": ["Kelantan punya bangga.", "Yang busuk dari laut... kena sejuk.", "Kelapa, budu, dan kawan dari Terengganu."],
+    "Rendang Raya Latte": ["Bau pagi raya.", "Susu panas jumpa rempah raya.", "Taburan yang selalu ada atas pulut."],
+    "Petai Keju Misteri": ["Yang hijau dan busuk... perlukan keju.", "Coklat malt kena blend.", "Kalau berani, jangan cakap kat mak."],
+    "Sushi Latte": ["Jepun datang Malaysia.", "Teh hijau + ikan oren.", "Atasnya masin-lemak, kena sejuk."],
+    "Malt Pedas Mexico": ["Coklat yang menggigit.", "Panas di lidah, panas di cawan.", "Manis lemak untuk sejukkan pedas."],
+    "Durian Kaw Boba": ["Raja buah jumpa kopi.", "Ada bola kenyal manis di bawah.", "Kena blend, jangan tanya kenapa."],
+    "Kimchi Fizz": ["Korea punya kubis... berbuih.", "Bukan air kelapa. Air yang meletup.", "Crystal boba menari dalam buih."],
+    "Rojak Kelapa": ["Rojak tapi boleh sedut.", "Sambal jumpa kelapa.", "Kacang rangup, kena sejuk."],
+    "Mango Lekor Smoothie": ["Mangga dari selatan, lekor dari timur.", "Susu dari kacang, bukan lembu.", "Blend sampai licin."],
+    "Teh Kurma Serunding": ["Ramadan dalam cawan.", "Teh hitam panas.", "Kurma dan taburan raya."],
+    "_signature_generic": ["Flavour utama: {bahan}.", "Bentuk: rahsia... tapi bukan {bahan}.", "Ada satu bahan rangup / kenyal / lemak."]
+  },
+
+  "drink_name_generator": {
+    "prefix": ["Kopi", "Teh", "Air", "Latte", "Frappe", "Soda", "Smoothie", "Ais"],
+    "style": ["Gila", "Mistik", "Raya", "Kampung", "Tok Wan", "Viral", "Bahaya", "Rahsia", "Pantai Timur", "Kaw", "Sultan", "Abang Long"],
+    "templates": ["{flavour} {style}", "{prefix} {flavour} {style}", "{flavour} {topping} {style}", "{style} {flavour} Special", "{flavour} Paradise"]
+  },
+
+  "achievements": {
+    "chef_racun": {"name": "Chef Racun ☠️", "desc": "5 drink gred F berturut-turut. Tahniah?"},
+    "first_sss": {"name": "Tangan Emas ✨", "desc": "Jumpa resepi Legendary pertama."},
+    "berani_mati": {"name": "Berani Mati", "desc": "Test drink dengan CRAZY 95 ke atas."},
+    "makcik_approved": {"name": "Makcik Approved", "desc": "10 Makcik puas hati dalam satu hari."},
+    "buku_separuh": {"name": "Separuh Jalan", "desc": "Recipe Book 45/90."}
+  },
+
+  "day_summary": {
+    "title": "Ringkasan Hari {n}",
+    "good": ["Hari yang power bos! 💰", "Kedai meriah hari ni!"],
+    "bad": ["Hari yang sunyi... esok kita cuba lagi.", "Takpe, kedai besar pun mula dari kosong."],
+    "teaser": ["Esok: ramai student datang (minggu exam)!", "Esok: hari panas, drink sejuk laku!", "Esok: Makcik-makcik ada majlis, mereka singgah!", "Esok: Mat Motor konvoi lalu depan kedai!"]
+  },
+
+  "ui": {
+    "title": "Crazy Coffee Shop",
+    "tap_to_start": "Tekan untuk mula",
+    "lab": "Lab Rasa",
+    "test": "TEST!",
+    "recipe_book": "Buku Resepi",
+    "menu": "Menu Kedai",
+    "open_shop": "Buka Kedai",
+    "next_day": "Hari Seterusnya",
+    "money": "Duit",
+    "hype": "Hype",
+    "reputation": "Reputasi",
+    "mata_ilmu": "Mata Ilmu",
+    "slot_base": "Base",
+    "slot_flavour": "Flavour",
+    "slot_topping": "Topping",
+    "slot_bentuk": "Bentuk",
+    "bentuk": {"hot": "Panas", "iced": "Ais", "blended": "Blended", "sparkling": "Berbuih"},
+    "add_to_menu": "Masuk Menu",
+    "remove_from_menu": "Buang",
+    "price": "Harga",
+    "sold": "Terjual",
+    "profit": "Untung"
+  }
+}

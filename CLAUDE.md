@@ -1,0 +1,56 @@
+# Crazy Coffee Shop (CCS)
+
+Game browser 16-bit pixel art: urus kedai kopi di Malaysia dan cipta resepi drink paling gila (kopi petai, budu, rendang...). Matlamat akhir: jadi chain kopi No. 1 Malaysia. Akan diterbitkan di **gilagames.com/ccs/**.
+
+Pemilik projek (Hemsem) **bukan programmer**. Terangkan apa yang kau buat dalam bahasa mudah (BM santai), tunjuk cara test, dan jangan anggap dia tahu istilah teknikal.
+
+## Dokumen utama (baca dulu sebelum mula kerja besar)
+- `docs/SPEC-Prototype1.md` — **skop kerja semasa**. Jangan buat feature di luar skop ini tanpa tanya.
+- `docs/GDD.md` — visi penuh game (untuk konteks, bukan untuk dibuat semua sekarang)
+- `docs/Ekonomi-Ketagihan.md` — formula ekonomi & sistem engagement
+- `docs/ART-DIRECTION.md` — palette, saiz sprite, gaya
+
+## Tech stack
+- **Phaser 3 + TypeScript + Vite**
+- **Vitest** untuk unit test
+- Tiada backend. Save guna **localStorage**.
+- Output: static build, mesti jalan dari subfolder (`base: './'` dalam Vite config).
+
+## Struktur folder
+```
+src/
+  core/        # logik tulen, TIADA Phaser (recipe.ts, economy.ts, radar.ts, daySim.ts, save.ts)
+  scenes/      # scene Phaser (Title, Lab, RecipeBook, Menu, Shop, DaySummary)
+  ui/          # komponen UI boleh guna semula (Button, Panel, Bar, SlotPicker)
+  data/        # loader + type untuk fail JSON
+public/
+  data/        # ccs_ingredients.json, ccs_economy.json, ccs_customers.json, ccs_text_bm.json
+  assets/      # sprite PNG yang dijana
+scripts/
+  gen-sprites.ts
+tests/
+  ccs_test_cases.json
+  recipe.test.ts
+reference/
+  ccs_recipe_scorer.py   # formula asal dalam Python (rujukan sahaja)
+docs/
+```
+
+## Peraturan kerja
+1. **Semua nombor & teks dari JSON.** Jangan hardcode harga, threshold, pengganda atau ayat dalam code. Kalau perlu nombor baru, tambah dalam JSON yang berkenaan.
+2. **Logik dalam `src/core/` mesti tulen** (tiada Phaser, tiada DOM) supaya boleh di-test.
+3. **Formula resepi mesti sama dengan `reference/ccs_recipe_scorer.py`.** Semua kes dalam `tests/ccs_test_cases.json` mesti lulus. Guna `roundHalfEven()` (macam Python `round()`), bukan `Math.round()`. Senarai Signature SS/S dibaca dari JSON, jangan kira semula.
+4. **Jalankan `npm test` sebelum kata "siap".** Kalau ada test gagal, betulkan dulu.
+5. **Mobile-first:** landscape, resolusi asas 480×270 scale integer, butang minimum 32×32 px pada skala ×1, semua input tap/klik (tiada keyboard wajib).
+6. **Pixel-perfect:** `pixelArt: true`, tiada smoothing, guna palette dalam `ART-DIRECTION.md` sahaja.
+7. **Kerja ikut milestone** dalam SPEC (M0 → M6). Habiskan satu, test, commit, baru ke seterusnya.
+8. **Commit kecil dan kerap** dengan mesej jelas dalam BM atau English.
+9. **Jangan guna nama, logo atau warna jenama sebenar** (kedai kopi, platform sosial, minuman). Semua rival & bahan generic/original.
+10. Kalau ada keputusan reka bentuk yang tak jelas dalam SPEC, **tanya Hemsem** — jangan teka diam-diam.
+
+## Arahan biasa
+- `npm install` — pasang dependency
+- `npm run dev` — jalan game di komputer (buka link yang keluar). Untuk test di phone dalam WiFi sama: `npm run dev -- --host`
+- `npm test` — jalan semua test
+- `npm run build` — hasilkan folder `dist/` untuk upload ke gilagames.com/ccs/
+- `npm run sprites` — jana semula semua sprite

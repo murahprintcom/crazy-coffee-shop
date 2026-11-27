@@ -1,0 +1,160 @@
+# Crazy Coffee Shop — Ekonomi & Sistem "Nak Cuba Lagi" v0.2
+
+_Pelengkap kepada GDD v0.4. Last update: 27 Nov 2026. Istilah: meter "GILA" kini dipanggil **CRAZY**._
+
+Dua prinsip:
+1. **Lagi tinggi gred, lagi tinggi jualan.** Pemain mesti *rasa* beza antara drink C dan drink SSS dalam duit, queue dan hype.
+2. **Setiap percubaan bagi sesuatu.** Gagal pun dapat ilmu, petunjuk atau lawak. Tak ada percubaan yang sia-sia, jadi pemain sentiasa nak "cuba satu lagi".
+
+Pembahagian peranan meter:
+- **SEDAP → gred → jualan & harga.** (Gred = 80% SEDAP + 20% CRAZY.)
+- **CRAZY → hype & viral → pengunjung tambahan.**
+
+---
+
+## BAHAGIAN A — ENJIN EKONOMI
+
+### A1. Pengunjung harian
+```
+Pengunjung = 30 × Liga × (1 + Hype/100) × (1 + Reputasi/200)
+```
+- **Liga:** Taman 1.0 · Daerah 1.8 · Bandar 3.0 · Negeri 5.0 · Nasional 8.0
+- **Hype (0–100):** naik bila drink viral, turun 8% sehari
+- **Reputasi (−100 hingga +100):** naik bila customer puas, turun bila kena "viral roast" atau drink teruk
+
+### A2. Kebarangkalian beli (ikut gred)
+```
+Peluang beli = 0.25 × Pengganda Gred × Padanan Selera × Novelty × Faktor Harga   (maks 95%)
+```
+- **Pengganda Gred:** F 0.2 · D 0.4 · C 0.7 · B 1.0 · A 1.4 · S 2.0 · SS 2.7 · SSS 3.5
+- **Padanan Selera:** 0.7–1.3, ikut tag rasa yang customer tu suka (Makcik suka manis/pandan, Mat Motor suka pedas, dll.)
+- **Novelty:** drink baru = 1.0, turun 5% setiap hari dalam menu (minimum 0.5). Ini paksa pemain keluar menu baru.
+- **Faktor Harga:** lihat A3
+
+### A3. Harga yang customer sanggup bayar
+```
+Harga Maks = Kos Bahan × Markup Gred
+```
+- **Markup Gred:** F 1.5× · D 2× · C 2.5× · B 3× · A 3.5× · S 4.5× · SS 5.2× · SSS 6×
+- Versi penuh: pemain set harga sendiri. Kalau harga ≤ Harga Maks, Faktor Harga = 1.0. Setiap 10% atas Harga Maks, peluang beli turun 15%. (Prototype 1: harga auto = Harga Maks.)
+- Caj murah sangat (bawah kos × 1.5) pun ada kesan: customer anggap "murah = tak sedap", reputasi naik sikit je.
+
+### A4. Contoh satu hari (Liga Taman, 40 pengunjung, kos bahan RM4)
+- **F:** 2 cawan × RM5.90 → untung ≈ RM4
+- **D:** 4 cawan × RM7.90 → untung ≈ RM16
+- **C:** 7 cawan × RM9.90 → untung ≈ RM41
+- **B:** 10 cawan × RM11.90 → untung ≈ RM79
+- **A:** 14 cawan × RM13.90 → untung ≈ RM139
+- **S:** 20 cawan × RM17.90 → untung ≈ RM278
+- **SS:** 27 cawan × RM20.70 → untung ≈ RM451
+- **SSS:** 35 cawan × RM23.90 → untung ≈ RM697
+
+Drink SSS untung **lebih kurang 17 kali** drink C. Inilah yang buat pemain sanggup bertungkus-lumus cari resepi rahsia.
+
+### A5. Hype & Viral
+```
+Hype harian += Σ (cawan dijual × CRAZY/100 × Faktor Hype Gred)
+```
+- **Faktor Hype Gred:** F–C 0.3 · B 0.5 · A 0.8 · S 1.2 · SS 1.6 · SSS 2.5
+- **JACKPOT** (Sedap + Crazy): hype naik penuh, reputasi naik.
+- **Viral Roast** (Tak sedap + Crazy): hype × 2 untuk 2 hari (orang beli sebab nak kutuk), lepas tu reputasi −15. Strategi berisiko yang sah.
+- **Copycat rival:** bila drink kau jadi No. 1 hype selama 7 hari, rival tiru dan Novelty drink tu jatuh 30%.
+
+### A6. Penahan supaya tak terlalu senang (anti-snowball)
+- **Stok bahan rare terhad:** contohnya budu cuma ada di Jeti hari Jumaat, durian ikut musim, salmon mahal (RM6).
+- **Novelty decay:** SSS pun turun nilai kalau duduk dalam menu terlalu lama.
+- **Kos naik ikut liga:** sewa kedai, gaji staf, dan customer di liga tinggi lebih cerewet (Padanan Selera lebih ketat).
+- **Menu maksimum 6 drink:** pemain kena pilih apa nak jual.
+
+---
+
+## BAHAGIAN B — SISTEM "NAK CUBA LAGI"
+
+### B1. Lab Rasa: percubaan murah, maklum balas segera
+- Test satu resepi di Lab cuma guna **1 unit sampel** setiap bahan (murah), dan hasil keluar dalam **2 saat**: animasi barista minum, muka berubah, bar SEDAP dan CRAZY naik.
+- Reaksi barista lawak dan rawak ikut hasil: "Ya Allah apa ni 🤢", "Eh… sedap pulak?! 🤯".
+- **Kenapa ketagih:** setiap test ada kejutan kecil, dan murah sangat sampai rugi kalau tak cuba.
+
+### B2. Radar Rasa: petunjuk gaya Wordle (hook utama)
+Lepas setiap test, Radar Rasa tunjuk betapa dekat resepi tu dengan **resepi rahsia (Top 90) yang belum dijumpai**, yang paling hampir:
+- 🟩 bahan betul
+- ⬜ bahan salah
+- 🌡️ bentuk: betul / salah
+
+Contoh: `Base 🟩 · Flavour 🟩 · Topping ⬜ · Bentuk ❌` → "Wah, dah dekat dengan satu resepi Signature!"
+
+**Kenapa ni berkesan dengan database kita:** dalam Top 90, tak ada dua resepi yang kongsi lebih dari 1 bahan. Jadi bila pemain dapat 2 🟩, dia **pasti** sedang kejar SATU resepi tertentu. Petunjuk jadi jelas, dan pemain rasa "sikit lagi!". Inilah efek *near-miss* yang buat orang tak boleh berhenti.
+
+- Radar asas: tunjuk berapa 🟩 sahaja (tanpa beritahu slot mana).
+- Upgrade **"Lidah Emas"**: tunjuk slot mana yang betul.
+- Upgrade **"Hidung Barista"**: tunjuk sama ada bentuk betul.
+
+### B3. Recipe Book: koleksi 90 slot
+- 90 slot siluet: 10 SSS (emas), 30 SS (perak), 50 S (gangsa).
+- Setiap slot ada **petunjuk teka-teki** yang dibuka beransur-ansur. Contoh untuk Pantai Timur Special: "Orang Kelantan bangga… tapi kena sejuk."
+- **Bar peratus** besar: "Recipe Book: 37/90 (41%)". Manusia memang susah nak tinggalkan koleksi yang separuh siap.
+- **Hadiah milestone:** setiap 10 resepi dapat ganjaran (deco baru, bahan rare, slot menu tambahan, gelaran).
+
+### B4. Gagal pun untung: Mata Ilmu
+- Setiap test, walaupun gagal, bagi **Mata Ilmu** (lebih banyak kalau CRAZY tinggi, sebab berani).
+- Mata Ilmu guna untuk beli petunjuk Recipe Book dan upgrade Radar.
+- **"Combo Kegagalan":** 5 drink F berturut-turut → pencapaian lawak "Chef Racun ☠️" + bonus Mata Ilmu.
+- Pemain tak pernah rasa sia-sia, jadi dia terus bereksperimen.
+
+### B5. Ganjaran tak dijangka (variable reward)
+- **Customer istimewa rawak:** food influencer, makcik viral, pelancong, "Pak Menteri" (generic, bukan orang sebenar). Kalau dia suka, hype melonjak.
+- **Event harian rawak:** "Hujan lebat: drink panas laku 2×", "Jerebu: drink segar laku", "Bazar Ramadan buka di depan kedai".
+- **Bahan rare muncul rawak** di pasar ("Hari ni ada Durian Musang King! Stok 5 sahaja").
+
+### B6. Hook "satu hari lagi"
+Penghujung setiap hari dalam game tunjuk ringkasan dan **teaser esok**:
+- "Esok: Food influencer @MakanGila datang!"
+- "Esok: Budu ada di Jeti (Jumaat)"
+- "Drink 'Petai Keju Misteri' kau tinggal 2 hari sebelum rival tiru"
+
+Pemain tutup game dengan sebab untuk main esok.
+
+### B7. Cabaran Harian (untuk gilagames.com)
+- Setiap hari ada **satu permintaan customer yang sama untuk semua pemain**. Contoh: "Mak Cik Senah nak drink masin-manis, Ais, gred B ke atas. 5 cubaan."
+- Lepas siap, pemain dapat **grid emoji** untuk share, macam Wordle:
+  ```
+  CCS Cabaran #42 ☕ 3/5
+  ⬜🟩⬜❌
+  🟩🟩⬜❌
+  🟩🟩🟩✅
+  gilagames.com
+  ```
+- Ini enjin viral percuma untuk gilagames.com. Orang share, kawan dia klik, main.
+
+### B8. Ranking mingguan & rival
+- Ranking mingguan reset setiap Isnin, jadi pemain baru pun ada peluang naik.
+- Rival "hampir kalahkan kau" dengan beza tipis ("KopiKilat cuma 120 cawan di depan!"). Beza tipis lebih memotivasi dari beza besar.
+
+### B9. Kad Drink untuk share
+- Setiap drink yang pemain cipta boleh jadi **kad pixel**: nama drink, gred, SEDAP/CRAZY, reaksi customer terbaik.
+- Butang share ke WhatsApp / Threads / Instagram. Drink SSS dapat kad berkilat.
+
+### B10. Rentak progression (target)
+- **Hari 1–3:** tutorial, dapat gred B/A pertama, faham Lab & Radar.
+- **Hari 5–8:** S pertama (Signature).
+- **Hari 10–15:** SSS pertama (Legendary). Momen "WOW" besar.
+- **Hari 30–40:** naik ke liga Bandar.
+- **Hari 60–80:** Recipe Book penuh, jadi No. 1 Nasional.
+- Satu hari dalam game ≈ 6 minit, jadi 80 hari ≈ 8 jam main. Sesuai untuk game browser percuma.
+
+---
+
+## BAHAGIAN C — GARIS PANDUAN (ketagih yang sihat)
+
+Game ni free di gilagames.com, jadi "ketagih" datang dari keseronokan, bukan perangkap:
+- **Tiada loot box atau gacha** guna duit sebenar.
+- **Tiada pay-to-win.** Semua resepi boleh dijumpai dengan bermain.
+- **Tiada hukuman sebab tak main.** Contohnya, kedai tak rugi kalau pemain tak buka game seminggu.
+- **Sesi ada titik berhenti semula jadi** (hujung hari dalam game), jadi pemain boleh berhenti bila-bila.
+- Kalau nanti nak tambah monetization: iklan pilihan ("tengok iklan untuk 1 petunjuk"), atau kosmetik sahaja.
+
+---
+
+## BAHAGIAN D — NILAI UNTUK CLAUDE CODE
+
+Semua nombor dalam dokumen ni dah ada dalam **`claude/data/ccs_economy.json`**. Itu sumber kebenaran; kalau nombor dalam dokumen ni dan JSON berbeza, ikut JSON.

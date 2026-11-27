@@ -1,0 +1,9 @@
+// Senarai fail JSON dalam public/data/ (path relatif supaya jalan dari subfolder)
+export const DATA_FILES = {
+  ingredients: 'data/ccs_ingredients.json',
+  economy: 'data/ccs_economy.json',
+  customers: 'data/ccs_customers.json',
+  text: 'data/ccs_text_bm.json',
+} as const;
+
+export type DataKey = keyof typeof DATA_FILES;

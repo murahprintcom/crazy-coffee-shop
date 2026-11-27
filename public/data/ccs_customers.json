@@ -1,0 +1,54 @@
+{
+  "version": "0.1",
+  "note": "4 jenis customer untuk Prototype 1. pref: -1 (benci) hingga +1 (suka) bagi setiap tag rasa. crazyPref: -1 takut benda pelik, +1 suka benda pelik. budget dalam RM. share = peratus pengunjung.",
+  "selera_formula": "affinity = sum(pref[tag] * profile[tag]/10) / sum(|pref|);  crazyFactor = crazyPref * (CRAZY - 50) / 100;  selera = clamp(1 + 0.3 * (affinity + crazyFactor), 0.7, 1.3)",
+  "budget_rule": "harga <= budget: ok. budget < harga <= budget*1.5: peluang beli x0.5. harga > budget*1.5: tak beli.",
+  "customers": [
+    {
+      "id": "budak_office",
+      "name": "Budak Office",
+      "share": 0.30,
+      "budget": 20,
+      "pref": {"pahit": 0.8, "manis": 0.2, "creamy": 0.3, "segar": 0.2, "busuk": -0.6},
+      "crazyPref": -0.2,
+      "arriveWindow": "awal",
+      "patience": "rendah",
+      "spriteHint": "kemeja, lanyard, pegang phone"
+    },
+    {
+      "id": "student",
+      "name": "Student U",
+      "share": 0.30,
+      "budget": 12,
+      "pref": {"manis": 0.9, "creamy": 0.5, "segar": 0.3, "pahit": -0.4},
+      "crazyPref": 0.8,
+      "arriveWindow": "lewat",
+      "patience": "sederhana",
+      "spriteHint": "hoodie, beg galas, earphone"
+    },
+    {
+      "id": "makcik",
+      "name": "Makcik",
+      "share": 0.25,
+      "budget": 15,
+      "pref": {"manis": 0.7, "creamy": 0.6, "segar": 0.2, "pedas": -0.5, "busuk": -0.3},
+      "crazyPref": -0.6,
+      "arriveWindow": "tengah",
+      "patience": "tinggi",
+      "spriteHint": "tudung bercorak, beg tangan besar",
+      "special": "Kalau puas, 30% peluang bawa seorang kawan (pengunjung tambahan)."
+    },
+    {
+      "id": "mat_motor",
+      "name": "Mat Motor",
+      "share": 0.15,
+      "budget": 10,
+      "pref": {"pedas": 0.9, "masin": 0.5, "manis": 0.4, "umami": 0.3},
+      "crazyPref": 0.4,
+      "arriveWindow": "lewat",
+      "patience": "rendah",
+      "spriteHint": "helmet di tangan, jaket",
+      "special": "Datang dalam kumpulan 2-3 orang, semua order drink sama."
+    }
+  ]
+}
