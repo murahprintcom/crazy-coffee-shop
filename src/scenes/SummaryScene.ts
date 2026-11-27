@@ -81,6 +81,6 @@ export class SummaryScene extends Phaser.Scene {
     }
 
     this.add.rectangle(0, 432, W, 48, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    new Button(this, 30, 438, W - 60, 36, `${t.ui('next_day')} ▶`, () => this.scene.start('Lab'), { fill: PALETTE.green2, fontSize: FONT.big });
+    new Button(this, 30, 438, W - 60, 36, `${t.ui('next_day')} ▶`, () => this.scene.start('Market'), { fill: PALETTE.green2, fontSize: FONT.big });
   }
 }

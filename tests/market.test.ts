@@ -7,6 +7,8 @@ import {
   applyPlan,
   buy,
   dayRng,
+  ensureDayOpen,
+  priceTrend,
   giveStarterStock,
   isSupplied,
   marketPrice,
@@ -269,5 +271,37 @@ describe('Pasar', () => {
     const old = deserialize(JSON.stringify({ v: 1, savedAt: 0, state: { day: 5, money: 300 } }), econ)!;
     expect(old.inventory).toEqual([]);
     expect(old.market).toBeNull();
+  });
+});
+
+describe('Buka hari automatik', () => {
+  it('save baru: dapat stok permulaan & pasar hari 1', () => {
+    const s = newGameState(econ, 3);
+    ensureDayOpen(s, ings, mkt, byId);
+    expect(totalUnits(s.inventory)).toBe(mkt.starterStock.items.length * mkt.starterStock.units);
+    expect(s.market?.day).toBe(1);
+    // panggil semula hari sama: tiada apa berubah
+    const before = JSON.stringify(s);
+    ensureDayOpen(s, ings, mkt, byId);
+    expect(JSON.stringify(s)).toBe(before);
+  });
+
+  it('save Prototype 1 (hari 6, tiada pasar) pun dapat stok permulaan', () => {
+    const s = newGameState(econ, 3);
+    s.day = 6;
+    ensureDayOpen(s, ings, mkt, byId);
+    expect(totalUnits(s.inventory)).toBeGreaterThan(0);
+    expect(s.market?.day).toBe(6);
+  });
+
+  it('hari baru: pasar baru, anak panah harga ikut semalam', () => {
+    const s = newGameState(econ, 3);
+    ensureDayOpen(s, ings, mkt, byId);
+    expect(priceTrend(I('espresso'), s.market!, mkt)).toBe(0); // hari pertama
+    s.day = 2;
+    ensureDayOpen(s, ings, mkt, byId);
+    expect(s.market?.day).toBe(2);
+    const trends = ings.map((i) => priceTrend(i, s.market!, mkt));
+    expect(trends.some((t) => t !== 0)).toBe(true);
   });
 });

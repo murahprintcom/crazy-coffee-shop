@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { BookScene } from './scenes/BookScene';
 import { LabScene } from './scenes/LabScene';
+import { MarketScene } from './scenes/MarketScene';
 import { MenuScene } from './scenes/MenuScene';
 import { ShopScene } from './scenes/ShopScene';
 import { SummaryScene } from './scenes/SummaryScene';
@@ -22,7 +23,7 @@ const game = new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, TitleScene, LabScene, BookScene, MenuScene, ShopScene, SummaryScene],
+  scene: [BootScene, TitleScene, LabScene, BookScene, MenuScene, ShopScene, SummaryScene, MarketScene],
 });
 
 // Untuk debug semasa `npm run dev` sahaja (tiada dalam build sebenar)

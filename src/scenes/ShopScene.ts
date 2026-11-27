@@ -193,6 +193,9 @@ export class ShopScene extends Phaser.Scene {
   private endDay(): void {
     this.done = true;
     const summary = applyDayEnd(this.ctx.state, this.result, this.ctx.economy, Math.random);
+    // Hari baru: buang bahan luput & buka pasar esok (SPEC P2 §5)
+    this.ctx.wasteToday = [];
+    this.ctx.openToday();
     this.ctx.save();
     // Tunggu customer terakhir keluar sekejap, kemudian ringkasan
     this.time.delayedCall((WALK_MS + STAY_MS) / this.speed, () => this.scene.start('Summary', { summary }));

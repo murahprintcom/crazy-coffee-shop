@@ -11,7 +11,8 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { texts } = getContext(this);
+    const ctx = getContext(this);
+    const { texts } = ctx;
     const { W: width, H: height } = VIEW;
 
     setupCamera(this);
@@ -27,6 +28,6 @@ export class TitleScene extends Phaser.Scene {
     );
     this.tweens.add({ targets: tap, alpha: 0.3, duration: 600, yoyo: true, repeat: -1 });
 
-    this.input.once('pointerup', () => this.scene.start('Lab'));
+    this.input.once('pointerup', () => this.scene.start(ctx.state.day === 1 ? 'Lab' : 'Market'));
   }
 }

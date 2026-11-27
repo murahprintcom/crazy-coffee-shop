@@ -16,6 +16,8 @@ export interface MarketDay {
   event: string | null;
   /** Faktor harga setiap bahan (bergerak sikit setiap hari). */
   priceFactor: Record<string, number>;
+  /** Faktor harga semalam (untuk anak panah ▲▼). */
+  prevFactor: Record<string, number>;
   /** Stok pasar yang masih boleh dibeli hari ini. */
   stock: Record<string, number>;
   /** Bahan tawaran istimewa hari ini. */
@@ -83,7 +85,7 @@ export function rollMarketDay(
   for (let k = 0; k < mkt.dailyDeal.count && pool.length; k++) {
     deals.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
   }
-  return { day, weekday, event: eventKey, priceFactor, stock, deals };
+  return { day, weekday, event: eventKey, priceFactor, prevFactor: { ...prevFactors }, stock, deals };
 }
 
 /** Harga seunit di pasar hari ini (RM), bundar ke `roundTo`. */
@@ -96,11 +98,13 @@ export function marketPrice(ing: Ingredient, md: MarketDay, mkt: MarketData): nu
   return Math.max(mkt.price.minPrice, roundTo(roundHalfEven(p / step) * step, 2));
 }
 
-/** Arah harga berbanding semalam: 1 naik, -1 turun, 0 sama. */
-export function priceTrend(ing: Ingredient, today: MarketDay, yesterday: MarketDay | null, mkt: MarketData): -1 | 0 | 1 {
-  if (!yesterday) return 0;
-  const a = marketPrice(ing, today, mkt);
-  const b = marketPrice(ing, yesterday, mkt);
+/** Arah harga asas berbanding semalam (tanpa tawaran/event): 1 naik, -1 turun, 0 sama / hari pertama. */
+export function priceTrend(ing: Ingredient, md: MarketDay, mkt: MarketData): -1 | 0 | 1 {
+  const prev = md.prevFactor?.[ing.id];
+  if (prev === undefined) return 0;
+  const step = mkt.price.roundTo;
+  const a = roundHalfEven((ing.basePrice * md.priceFactor[ing.id]) / step);
+  const b = roundHalfEven((ing.basePrice * prev) / step);
   return a > b ? 1 : a < b ? -1 : 0;
 }
 
@@ -231,4 +235,18 @@ export function openDay(state: GameState, ingredients: readonly Ingredient[], mk
   state.daySpend = 0;
   state.market = rollMarketDay(state.market?.priceFactor ?? {}, state.day, ingredients, mkt, eventKey, dayRng(state.marketSeed, state.day));
   return waste;
+}
+
+/**
+ * Pastikan pasar hari ini dah dibuka. Panggil masa muat game & selepas hari berakhir.
+ * Save baru / save Prototype 1 (tiada pasar): beri stok permulaan percuma dulu.
+ * Pulangkan senarai bahan yang luput (kosong kalau pasar dah dibuka).
+ */
+export function ensureDayOpen(state: GameState, ingredients: readonly Ingredient[], mkt: MarketData, byId: Map<string, Ingredient>): WasteLine[] {
+  if (!state.market) {
+    giveStarterStock(state.inventory, state.day, byId, mkt);
+    return openDay(state, ingredients, mkt, null);
+  }
+  if (state.market.day !== state.day) return openDay(state, ingredients, mkt, null);
+  return [];
 }

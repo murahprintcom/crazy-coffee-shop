@@ -90,6 +90,7 @@ export class LabScene extends Phaser.Scene {
     this.add.rectangle(0, 0, W, Y.topBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
     this.topBar = makeText(this, 4, Y.topBar / 2, '', { fontSize: FONT.small }).setOrigin(0, 0.5);
     new Button(this, W - 34, 0, 34, 32, '⚙', () => this.openSettings(), { fill: PALETTE.coffee2, fontSize: FONT.big });
+    new Button(this, W - 70, 0, 34, 32, t.ui('go_market'), () => this.scene.start('Market'), { fill: PALETTE.coffee2, fontSize: FONT.big });
 
     // ---- Panel kiri: pilih bahan
     const ings = this.ctx.ingredients.ingredients;

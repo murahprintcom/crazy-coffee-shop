@@ -6,7 +6,9 @@ import { RecipeScorer } from './core/recipe';
 import { type StorageLike, clearSave, loadGame, saveGame } from './core/save';
 import { Texts } from './core/text';
 import { drinkName } from './core/book';
-import type { Bentuk, CustomersData, EconomyData, Ingredient, IngredientsData, TextData } from './data/types';
+import type { WasteLine } from './core/inventory';
+import { ensureDayOpen } from './core/market';
+import type { Bentuk, CustomersData, EconomyData, Ingredient, IngredientsData, MarketData, TextData } from './data/types';
 
 export interface LabPick {
   base: Ingredient | null;
@@ -17,6 +19,11 @@ export interface LabPick {
 
 export interface GameContext {
   customers: CustomersData;
+  market: MarketData;
+  /** Bahan yang luput pagi ini (untuk papar di Pasar). */
+  wasteToday: WasteLine[];
+  /** Buka pasar hari ini kalau belum (hari baru / save lama). */
+  openToday(): void;
   /** Nama drink untuk mana-mana resepi yang dah ditest. */
   drinkName(id: string): string;
   ingredients: IngredientsData;
@@ -60,12 +67,20 @@ export function initContext(scene: Phaser.Scene): GameContext {
   const text = scene.cache.json.get('text') as TextData;
   const storage = browserStorage();
   const customers = scene.cache.json.get('customers') as CustomersData;
+  const market = scene.cache.json.get('market') as MarketData;
   const ingredientById = new Map(ingredients.ingredients.map((i) => [i.id, i]));
   const top90 = buildTop90(ingredients);
   const topById = new Map(top90.map((t) => [t.id, t]));
 
   const ctx: GameContext = {
     customers,
+    market,
+    wasteToday: [],
+    openToday: () => {
+      const waste = ensureDayOpen(ctx.state, ingredients.ingredients, market, ingredientById);
+      if (waste.length) ctx.wasteToday = waste;
+      ctx.save();
+    },
     drinkName: (id: string) => {
       const top = topById.get(id);
       if (top) return drinkName(top, ingredientById, text.drink_name_generator);
@@ -84,9 +99,12 @@ export function initContext(scene: Phaser.Scene): GameContext {
     reset: () => {
       clearSave(storage);
       ctx.state = newGameState(economy, newSeed());
+      ctx.wasteToday = [];
+      ctx.openToday();
       ctx.labPick = { base: null, flavour: null, topping: null, bentuk: null };
     },
   };
+  ctx.openToday();
   scene.registry.set(KEY, ctx);
   return ctx;
 }
