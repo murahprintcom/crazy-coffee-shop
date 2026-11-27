@@ -5,7 +5,8 @@ Game browser 16-bit pixel art: urus kedai kopi di Malaysia dan cipta resepi drin
 Pemilik projek (Hemsem) **bukan programmer**. Terangkan apa yang kau buat dalam bahasa mudah (BM santai), tunjuk cara test, dan jangan anggap dia tahu istilah teknikal.
 
 ## Dokumen utama (baca dulu sebelum mula kerja besar)
-- `docs/SPEC-Prototype1.md` — **skop kerja semasa**. Jangan buat feature di luar skop ini tanpa tanya.
+- `docs/SPEC-Prototype2.md` — **skop kerja seterusnya** (draf, "Pasar & Stok", M7–M12). Soalan §12 mesti dijawab Hemsem sebelum mula M7. Jangan buat feature di luar skop ini tanpa tanya.
+- `docs/SPEC-Prototype1.md` — Prototype 1 (M0–M6, **siap**). Rujukan untuk sistem sedia ada.
 - `docs/GDD.md` — visi penuh game (untuk konteks, bukan untuk dibuat semua sekarang)
 - `docs/Ekonomi-Ketagihan.md` — formula ekonomi & sistem engagement
 - `docs/ART-DIRECTION.md` — palette, saiz sprite, gaya
