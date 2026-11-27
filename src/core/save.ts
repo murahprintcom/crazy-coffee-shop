@@ -64,6 +64,11 @@ export function deserialize(raw: string | null, econ: EconomyData): GameState | 
     todayEvent: typeof s.todayEvent === 'string' ? s.todayEvent : null,
     pendingReputationHit: num('pendingReputationHit'),
     testsToday: num('testsToday'),
+    inventory: Array.isArray(s.inventory) ? (s.inventory as GameState['inventory']).filter((b) => isObj(b) && typeof b.ingredientId === 'string' && Number.isFinite(b.units)) : [],
+    market: isObj(s.market) ? (s.market as unknown as GameState['market']) : null,
+    marketSeed: num('marketSeed'),
+    daySpend: num('daySpend'),
+    dayWaste: num('dayWaste'),
   };
 }
 

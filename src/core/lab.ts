@@ -2,6 +2,8 @@
 // SPEC §2 (kos test), §5 (Radar), §7 (Mata Ilmu & pencapaian).
 
 import type { EconomyData, RecipeKey } from '../data/types';
+import type { Inventory } from './inventory';
+import type { MarketDay } from './market';
 import { type Grade, type RecipeResult, type RecipeScorer, recipeId, roundTo } from './recipe';
 import { type RadarResult, type TopRecipe, radar } from './radar';
 
@@ -41,9 +43,20 @@ export interface GameState {
   pendingReputationHit: number;
   /** Bilangan test di Lab hari ini (reset bila hari baru). */
   testsToday: number;
+  // ---- Prototype 2: Pasar & Stor
+  /** Kelompok bahan dalam stor. */
+  inventory: Inventory;
+  /** Pasar hari ini (null sebelum hari pertama dibuka). */
+  market: MarketDay | null;
+  /** Seed rawak pasar untuk save ni (refresh = harga sama). */
+  marketSeed: number;
+  /** Belanja pasar hari ini (RM). */
+  daySpend: number;
+  /** Rugi bahan luput pagi ini (RM). */
+  dayWaste: number;
 }
 
-export function newGameState(econ: EconomyData): GameState {
+export function newGameState(econ: EconomyData, marketSeed = 1): GameState {
   return {
     day: 1,
     money: econ.startMoney,
@@ -61,6 +74,11 @@ export function newGameState(econ: EconomyData): GameState {
     todayEvent: null,
     pendingReputationHit: 0,
     testsToday: 0,
+    inventory: [],
+    market: null,
+    marketSeed,
+    daySpend: 0,
+    dayWaste: 0,
   };
 }
 

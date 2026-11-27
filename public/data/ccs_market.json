@@ -1,0 +1,32 @@
+{
+  "version": "0.1",
+  "note": "Pasar Borong & Stor (SPEC Prototype 2). Hari: 0 = Isnin. Harga pasar = basePrice x faktor harian x event x tawaran, bundar ke 10 sen. Jangka hayat dalam hari (bahan dibeli hari d boleh guna sehingga hari d + hayat - 1).",
+  "weekdays": ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"],
+  "startWeekday": 0,
+  "storageCapacity": 80,
+  "price": { "minFactor": 0.7, "maxFactor": 1.4, "dailyStep": 0.15, "roundTo": 0.1, "minPrice": 0.1 },
+  "supply": {
+    "pasar_borong": { "days": [0, 1, 2, 3, 4, 5, 6], "stock": [20, 40] },
+    "kampung": { "days": [0, 2, 4, 5], "stock": [8, 15] },
+    "jeti": { "days": [1, 4], "stock": [5, 10] },
+    "tanah_tinggi": { "days": [5, 6], "stock": [6, 12] }
+  },
+  "shelfLifeByFamily": {
+    "kopi": 14, "teh": 14, "malt": 14, "manisan": 14, "rempah": 14, "jeli": 10, "kekacang": 14,
+    "tenusu": 3, "tropika": 3, "soda": 10, "buah": 4, "buah_kuat": 4, "buah_masam": 4,
+    "herba": 3, "pedas": 5, "fermentasi_laut": 21, "fermentasi": 10, "sayur_busuk": 4, "laut": 2
+  },
+  "shelfLifeOverride": { "ikan_bilis": 10, "keropok_lekor": 3 },
+  "dailyDeal": { "count": 1, "discount": 0.5 },
+  "starterStock": {
+    "units": 5,
+    "items": ["espresso", "teh_hitam", "susu_segar", "soda", "milo", "mangga", "kurma", "cheese_foam", "brown_sugar_pearl", "ais_krim"]
+  },
+  "refillOptions": [5, 10, 15],
+  "events": {
+    "jeti_tangkapan_besar": { "sources": ["jeti"], "priceMult": 0.6, "stockMult": 2 },
+    "durian_runtuh": { "ids": ["durian"], "priceMult": 0.5, "stockMult": 3 },
+    "harga_susu_naik": { "families": ["tenusu"], "priceMult": 1.4 },
+    "lori_pasar_lambat": { "sources": ["pasar_borong"], "stockMult": 0.5 }
+  }
+}

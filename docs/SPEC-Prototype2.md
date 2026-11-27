@@ -87,7 +87,7 @@ Cadangan isi `ccs_market.json` (nilai default):
 - Setiap hari 1 bahan (dari yang ada hari tu) diskaun 50%, ditanda ✨ **TAWARAN**.
 
 ### 4.4 Event pasar (teaser esok)
-Tambah ke `dayEvents` dalam `ccs_economy.json` (guna sistem teaser P1, mesti betul-betul berlaku):
+Ditakrif dalam `ccs_market.json → events` (M7), kemudian disambung ke sistem teaser P1 dalam M10 (mesti betul-betul berlaku):
 - `jeti_tangkapan_besar`: bahan sumber `jeti` harga ×0.6, stok ×2
 - `durian_runtuh`: Durian harga ×0.5, stok ×3
 - `harga_susu_naik`: famili `tenusu` harga ×1.4

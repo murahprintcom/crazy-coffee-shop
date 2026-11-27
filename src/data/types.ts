@@ -115,6 +115,8 @@ export interface EconomyData {
   labTestCostShare: number;
   /** Berapa kali boleh test di Lab dalam satu hari. */
   labTestsPerDay: number;
+  /** P2: bila test guna stok, bayaran tunai = kos asas × nilai ini. */
+  labTestCashShare: number;
   mataIlmu: {
     perTest: number;
     bonusIfCrazyAbove: number;
@@ -148,6 +150,29 @@ export interface EconomyData {
   daySpeedOptions: number[];
   dayEvents: Record<string, DayEvent>;
   [key: string]: unknown;
+}
+
+/** Kesan event pada pasar (ccs_market.json → events). Sasaran: sumber, famili atau id bahan. */
+export interface MarketEvent {
+  sources?: string[];
+  families?: string[];
+  ids?: string[];
+  priceMult?: number;
+  stockMult?: number;
+}
+
+export interface MarketData {
+  weekdays: string[];
+  startWeekday: number;
+  storageCapacity: number;
+  price: { minFactor: number; maxFactor: number; dailyStep: number; roundTo: number; minPrice: number };
+  supply: Record<string, { days: number[]; stock: [number, number] }>;
+  shelfLifeByFamily: Record<string, number>;
+  shelfLifeOverride: Record<string, number>;
+  dailyDeal: { count: number; discount: number };
+  starterStock: { units: number; items: string[] };
+  refillOptions: number[];
+  events: Record<string, MarketEvent>;
 }
 
 export interface DayEvent {

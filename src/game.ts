@@ -36,6 +36,9 @@ export interface GameContext {
 
 const KEY = 'ctx';
 
+/** Seed rawak untuk pasar save baru. */
+const newSeed = () => Math.floor(Math.random() * 2 ** 31);
+
 /** localStorage kalau ada; kalau tak (mod private dsb.) guna memori sahaja. */
 function browserStorage(): StorageLike {
   try {
@@ -75,12 +78,12 @@ export function initContext(scene: Phaser.Scene): GameContext {
     texts: new Texts(text),
     scorer: new RecipeScorer(ingredients),
     top90,
-    state: loadGame(storage, economy) ?? newGameState(economy),
+    state: loadGame(storage, economy) ?? newGameState(economy, newSeed()),
     labPick: { base: null, flavour: null, topping: null, bentuk: null },
     save: () => saveGame(storage, ctx.state),
     reset: () => {
       clearSave(storage);
-      ctx.state = newGameState(economy);
+      ctx.state = newGameState(economy, newSeed());
       ctx.labPick = { base: null, flavour: null, topping: null, bentuk: null };
     },
   };
