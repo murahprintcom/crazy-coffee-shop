@@ -33,6 +33,7 @@ function stateWith(recipes: RecipeKey[]): GameState {
   const s = newGameState(econ);
   s.money = 10000;
   for (const r of recipes) {
+    s.testsToday = 0; // setup test: anggap setiap resepi ditest pada hari berlainan
     runLabTest(s, scorer, top90, r, econ);
     expect(addToMenu(s, recipeId(r), econ)).toBe('ok');
   }
@@ -61,6 +62,7 @@ describe('Menu & novelty', () => {
     expect(addToMenu(st, recipeId(data.legendary[0]), econ)).toBe('already');
     const many = data.signatureS.slice(0, econ.menuMaxDrinks);
     const s2 = stateWith(many);
+    s2.testsToday = 0;
     runLabTest(s2, scorer, top90, data.signatureS[10], econ);
     expect(addToMenu(s2, recipeId(data.signatureS[10]), econ)).toBe('full');
   });

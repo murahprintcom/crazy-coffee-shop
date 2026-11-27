@@ -267,6 +267,7 @@ export function applyDayEnd(state: GameState, result: DayResult, econ: EconomyDa
 
   const day = state.day;
   state.day += 1;
+  state.testsToday = 0; // hari baru: had test Lab penuh semula
   return {
     day,
     result,

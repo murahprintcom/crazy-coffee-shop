@@ -1,11 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { labTestCost, newGameState, runLabTest } from '../src/core/lab';
+import { applyDayEnd, simulateDay } from '../src/core/daySim';
+import { labTestCost, newGameState, runLabTest, testsLeft } from '../src/core/lab';
+import { seededRng } from '../src/core/random';
+import { deserialize, serialize } from '../src/core/save';
 import { buildTop90, radar } from '../src/core/radar';
 import { RecipeScorer } from '../src/core/recipe';
 import { Texts, fmt } from '../src/core/text';
-import type { EconomyData, IngredientsData, RecipeKey, TextData } from '../src/data/types';
+import type { CustomersData, EconomyData, IngredientsData, RecipeKey, TextData } from '../src/data/types';
 
 const readJson = <T>(rel: string): T => JSON.parse(readFileSync(resolve(__dirname, '..', rel), 'utf8')) as T;
 const data = readJson<IngredientsData>('public/data/ccs_ingredients.json');
@@ -162,5 +165,43 @@ describe('Teks', () => {
     const t = new Texts(text);
     for (const g of ['SSS', 'SS', 'S', 'A', 'B', 'C', 'D', 'F']) expect(t.baristaReaction(g, () => 0)).toBeTruthy();
     for (const m of ['0', '1', '2', '3_bentuk_salah', 'jumpa']) expect(t.radar(m, () => 0)).toBeTruthy();
+  });
+});
+
+describe('Had test sehari & harga test', () => {
+  const recipe = R('espresso', 'gula_melaka', 'cheese_foam', 'iced');
+
+  it('harga test = kos bahan x labTestCostShare', () => {
+    expect(labTestCost(scorer.cost(recipe), econ)).toBeCloseTo(scorer.cost(recipe) * econ.labTestCostShare, 2);
+  });
+
+  it(`hanya ${econ.labTestsPerDay} test sehari, kemudian ditolak tanpa ubah state`, () => {
+    const s = newGameState(econ);
+    for (let i = 0; i < econ.labTestsPerDay; i++) {
+      expect(testsLeft(s, econ)).toBe(econ.labTestsPerDay - i);
+      expect(runLabTest(s, scorer, top90, recipe, econ).ok).toBe(true);
+    }
+    expect(testsLeft(s, econ)).toBe(0);
+    const money = s.money;
+    const mi = s.mataIlmu;
+    const out = runLabTest(s, scorer, top90, recipe, econ);
+    expect(out).toMatchObject({ ok: false, reason: 'no_tests_left' });
+    expect(s.money).toBe(money);
+    expect(s.mataIlmu).toBe(mi);
+  });
+
+  it('hari baru (hujung hari kedai) reset had test', () => {
+    const s = newGameState(econ);
+    for (let i = 0; i < econ.labTestsPerDay; i++) runLabTest(s, scorer, top90, recipe, econ);
+    const cust = readJson<CustomersData>('public/data/ccs_customers.json');
+    const day = simulateDay({ menu: [], customers: cust, econ, hype: 0, reputation: 0, event: null, rng: seededRng(1) });
+    applyDayEnd(s, day, econ, seededRng(1));
+    expect(testsLeft(s, econ)).toBe(econ.labTestsPerDay);
+  });
+
+  it('save simpan bilangan test hari ini', () => {
+    const s = newGameState(econ);
+    runLabTest(s, scorer, top90, recipe, econ);
+    expect(deserialize(serialize(s), econ)!.testsToday).toBe(1);
   });
 });

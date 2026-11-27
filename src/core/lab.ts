@@ -39,6 +39,8 @@ export interface GameState {
   todayEvent: string | null;
   /** Tolakan reputasi yang akan dikenakan hujung hari ini (Viral Roast semalam). */
   pendingReputationHit: number;
+  /** Bilangan test di Lab hari ini (reset bila hari baru). */
+  testsToday: number;
 }
 
 export function newGameState(econ: EconomyData): GameState {
@@ -58,10 +60,11 @@ export function newGameState(econ: EconomyData): GameState {
     menuRemovedDay: {},
     todayEvent: null,
     pendingReputationHit: 0,
+    testsToday: 0,
   };
 }
 
-/** Kos satu test di Lab = peratus dari kos bahan (RM, 2 tempat perpuluhan). */
+/** Kos satu test di Lab = kos bahan × labTestCostShare (RM, 2 tempat perpuluhan). */
 export function labTestCost(kos: number, econ: EconomyData): number {
   return roundTo(kos * econ.labTestCostShare, 2);
 }
@@ -79,8 +82,13 @@ export interface LabOutcome {
 
 export interface LabRefusal {
   ok: false;
-  reason: 'no_money';
+  reason: 'no_money' | 'no_tests_left';
   cost: number;
+}
+
+/** Baki test di Lab untuk hari ini. */
+export function testsLeft(state: GameState, econ: EconomyData): number {
+  return Math.max(0, econ.labTestsPerDay - state.testsToday);
 }
 
 /**
@@ -94,6 +102,7 @@ export function runLabTest(
   econ: EconomyData,
 ): LabOutcome | LabRefusal {
   const cost = labTestCost(scorer.cost(recipe), econ);
+  if (testsLeft(state, econ) <= 0) return { ok: false, reason: 'no_tests_left', cost };
   if (state.money < cost) return { ok: false, reason: 'no_money', cost };
 
   const result = scorer.score(recipe);
@@ -101,6 +110,7 @@ export function runLabTest(
   const rad = radar(recipe, top90, discoveredBefore);
 
   state.money = roundTo(state.money - cost, 2);
+  state.testsToday += 1;
 
   // Rekod resepi yang ditest
   const id = recipeId(recipe);

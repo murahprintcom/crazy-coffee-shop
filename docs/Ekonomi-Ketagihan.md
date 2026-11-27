@@ -70,10 +70,11 @@ Hype harian += Σ (cawan dijual × CRAZY/100 × Faktor Hype Gred)
 
 ## BAHAGIAN B — SISTEM "NAK CUBA LAGI"
 
-### B1. Lab Rasa: percubaan murah, maklum balas segera
-- Test satu resepi di Lab cuma guna **1 unit sampel** setiap bahan (murah), dan hasil keluar dalam **2 saat**: animasi barista minum, muka berubah, bar SEDAP dan CRAZY naik.
+### B1. Lab Rasa: percubaan berharga, maklum balas segera
+- **Dikemas kini 27 Nov 2026 (keputusan Hemsem selepas cuba prototype):** test **mahal dan terhad** — kos = **kos bahan × 3** (lebih kurang RM6–18) dan hanya **5 test sehari** (`labTestCostShare`, `labTestsPerDay` dalam `ccs_economy.json`). Had reset bila mula hari baru selepas buka kedai.
+- Hasil keluar dalam **2 saat**: animasi barista minum, muka berubah, bar SEDAP dan CRAZY naik.
 - Reaksi barista lawak dan rawak ikut hasil: "Ya Allah apa ni 🤢", "Eh… sedap pulak?! 🤯".
-- **Kenapa ketagih:** setiap test ada kejutan kecil, dan murah sangat sampai rugi kalau tak cuba.
+- **Kenapa ketagih:** setiap test ada kejutan kecil, dan sebab terhad, setiap test rasa penting — pemain kena fikir guna Radar, kemudian "tak sabar nak esok" untuk test lagi.
 
 ### B2. Radar Rasa: petunjuk gaya Wordle (hook utama)
 Lepas setiap test, Radar Rasa tunjuk betapa dekat resepi tu dengan **resepi rahsia (Top 90) yang belum dijumpai**, yang paling hampir:

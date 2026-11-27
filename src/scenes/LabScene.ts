@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { setupCamera } from '../ui/view';
 import { addToMenu } from '../core/economy';
-import { type LabOutcome, labTestCost, runLabTest } from '../core/lab';
+import { type LabOutcome, labTestCost, runLabTest, testsLeft } from '../core/lab';
 import { type Grade, recipeId } from '../core/recipe';
 import { type SfxName, isSoundOn, playSfx, setSoundOn } from '../audio/sfx';
 import type { Bentuk, Ingredient, RecipeKey } from '../data/types';
@@ -215,9 +215,12 @@ export class LabScene extends Phaser.Scene {
     });
     this.selectionText.setText(`${t.ui('selection_label')} ${sel}`);
 
-    if (r) {
+    const left = testsLeft(this.ctx.state, this.ctx.economy);
+    if (left <= 0) {
+      this.testBtn.setText(t.ui('tests_left_none')).setEnabled(false);
+    } else if (r) {
       const cost = labTestCost(this.ctx.scorer.cost(r), this.ctx.economy);
-      this.testBtn.setText(t.ui('test_button', { n: cost.toFixed(2) })).setEnabled(!this.busy);
+      this.testBtn.setText(t.ui('test_button', { n: cost.toFixed(2), left, max: this.ctx.economy.labTestsPerDay })).setEnabled(!this.busy);
     } else {
       this.testBtn.setText(t.ui('test')).setEnabled(false);
     }
@@ -235,7 +238,9 @@ export class LabScene extends Phaser.Scene {
     }
     const out = runLabTest(this.ctx.state, this.ctx.scorer, this.ctx.top90, r, this.ctx.economy);
     if (!out.ok) {
-      this.toast(t.ui('not_enough_money'), PALETTE.red2);
+      if (out.reason === 'no_tests_left') this.toast(t.ui('no_tests_left', { max: this.ctx.economy.labTestsPerDay }), PALETTE.red2);
+      else this.toast(t.ui('not_enough_money'), PALETTE.red2);
+      this.refreshSelection();
       return;
     }
     // Auto-save selepas setiap test (SPEC §11)
@@ -305,6 +310,9 @@ export class LabScene extends Phaser.Scene {
         this.refreshTopBar();
         this.busy = false;
         this.refreshSelection();
+        if (testsLeft(this.ctx.state, this.ctx.economy) === 0) {
+          this.time.delayedCall(1200, () => this.toast(t.ui('no_tests_left', { max: this.ctx.economy.labTestsPerDay }), PALETTE.yellow));
+        }
       },
     });
   }

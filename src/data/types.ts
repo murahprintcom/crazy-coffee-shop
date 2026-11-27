@@ -113,6 +113,8 @@ export interface EconomyData {
   hypeStart: number;
   reputationStart: number;
   labTestCostShare: number;
+  /** Berapa kali boleh test di Lab dalam satu hari. */
+  labTestsPerDay: number;
   mataIlmu: {
     perTest: number;
     bonusIfCrazyAbove: number;

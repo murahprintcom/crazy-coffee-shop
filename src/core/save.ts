@@ -63,6 +63,7 @@ export function deserialize(raw: string | null, econ: EconomyData): GameState | 
     menuRemovedDay: rec('menuRemovedDay'),
     todayEvent: typeof s.todayEvent === 'string' ? s.todayEvent : null,
     pendingReputationHit: num('pendingReputationHit'),
+    testsToday: num('testsToday'),
   };
 }
 

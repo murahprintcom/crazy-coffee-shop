@@ -26,7 +26,7 @@ Cari bahan & mini-game, stok/luput bahan, rival & ranking, liga, app Riuh, Cabar
 1. **Hari jualan berjalan AUTO.** Pemain tengok customer datang dan beli. Ada butang laju 1×/2×/4×. (Sebab: fokus prototype ialah Lab, bukan kemahiran tap.)
 2. **Harga AUTO ikut gred.** Harga = kos bahan × markup gred, dibundar ke atas ke RM x.90. Pemain tak set harga lagi.
 3. **Bahan UNLIMITED.** Tak perlu beli stok. Tapi:
-   - Setiap test di Lab kos 10% dari kos bahan drink tu.
+   - Setiap test di Lab kos **kos bahan × 3** dan hanya **5 test sehari** (reset bila hari baru). _(Ditukar 27 Nov 2026 oleh Hemsem; asalnya 10% kos bahan, tanpa had.)_
    - Setiap cawan terjual tolak kos bahan dari hasil jualan.
    - Duit mula: RM200.
 
