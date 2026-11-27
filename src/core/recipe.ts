@@ -53,6 +53,9 @@ export interface RecipeResult {
 
 const familyKey = (b: string, f: string, t: string) => `${b}|${f}|${t}`;
 
+/** Kunci unik satu resepi penuh (termasuk bentuk), untuk simpan & banding. */
+export const recipeId = (r: RecipeKey): string => `${r.base}|${r.flavour}|${r.topping}|${r.bentuk}`;
+
 /** Enjin formula. Bina sekali dari data JSON, kemudian panggil score() berulang kali. */
 export class RecipeScorer {
   private readonly byId = new Map<string, Ingredient>();

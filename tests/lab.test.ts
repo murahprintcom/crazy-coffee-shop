@@ -1,0 +1,166 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { labTestCost, newGameState, runLabTest } from '../src/core/lab';
+import { buildTop90, radar } from '../src/core/radar';
+import { RecipeScorer } from '../src/core/recipe';
+import { Texts, fmt } from '../src/core/text';
+import type { EconomyData, IngredientsData, RecipeKey, TextData } from '../src/data/types';
+
+const readJson = <T>(rel: string): T => JSON.parse(readFileSync(resolve(__dirname, '..', rel), 'utf8')) as T;
+const data = readJson<IngredientsData>('public/data/ccs_ingredients.json');
+const econ = readJson<EconomyData>('public/data/ccs_economy.json');
+const text = readJson<TextData>('public/data/ccs_text_bm.json');
+const scorer = new RecipeScorer(data);
+const top90 = buildTop90(data);
+
+const R = (base: string, flavour: string, topping: string, bentuk: RecipeKey['bentuk']): RecipeKey => ({
+  base,
+  flavour,
+  topping,
+  bentuk,
+});
+
+describe('Radar Rasa', () => {
+  it('Top 90 = 10 SSS + 30 SS + 50 S, SSS dulu', () => {
+    expect(top90).toHaveLength(90);
+    expect(top90[0].tier).toBe('SSS');
+    expect(top90.filter((t) => t.tier === 'SS')).toHaveLength(30);
+  });
+
+  it('2 bahan Legendary betul -> 2 kotak hijau, sasaran emas (acceptance SPEC §12)', () => {
+    // Pantai Timur Special = air_kelapa + budu + keropok_lekor (iced). Tukar topping.
+    const r = radar(R('air_kelapa', 'budu', 'cendol', 'iced'), top90, new Set());
+    expect(r.padan).toBe(2);
+    expect(r.slots).toEqual({ base: true, flavour: true, topping: false });
+    expect(r.target?.tier).toBe('SSS');
+    expect(r.target?.name).toBe('Pantai Timur Special');
+    expect(r.message).toBe('2');
+  });
+
+  it('3 bahan betul, bentuk salah -> 3_bentuk_salah', () => {
+    const r = radar(R('air_kelapa', 'budu', 'keropok_lekor', 'hot'), top90, new Set());
+    expect(r.padan).toBe(3);
+    expect(r.bentukMatch).toBe(false);
+    expect(r.message).toBe('3_bentuk_salah');
+  });
+
+  it('semua betul -> jumpa', () => {
+    expect(radar(R('air_kelapa', 'budu', 'keropok_lekor', 'iced'), top90, new Set()).message).toBe('jumpa');
+  });
+
+  it('resepi yang dah dijumpai tak jadi sasaran lagi', () => {
+    const found = new Set([top90[0].id]);
+    const r = radar(R('air_kelapa', 'budu', 'keropok_lekor', 'iced'), top90, found);
+    expect(r.target?.id).not.toBe(top90[0].id);
+    // Tiada 2 Top 90 kongsi > 1 bahan, jadi padan maksimum 1 sekarang
+    expect(r.padan).toBeLessThanOrEqual(1);
+  });
+
+  it('seri -> keutamaan gred tinggi dulu', () => {
+    // padan 1 ada banyak calon; mesti pilih yang paling awal dalam senarai (SSS)
+    const r = radar(R('espresso', 'pandan', 'cendol', 'hot'), top90, new Set());
+    const firstWithSameScore = top90.find(
+      (t) => Number(t.base === 'espresso') + Number(t.flavour === 'pandan') + Number(t.topping === 'cendol') === r.padan,
+    );
+    expect(r.target?.id).toBe(firstWithSameScore?.id);
+  });
+
+  it('semua dah dijumpai -> tiada sasaran', () => {
+    const r = radar(R('espresso', 'pandan', 'cendol', 'hot'), top90, new Set(top90.map((t) => t.id)));
+    expect(r.target).toBeNull();
+  });
+});
+
+describe('Test di Lab', () => {
+  it('tolak kos 10% bahan dan bagi Mata Ilmu', () => {
+    const s = newGameState(econ);
+    expect(s.money).toBe(econ.startMoney);
+    const recipe = R('espresso', 'gula_melaka', 'cheese_foam', 'iced');
+    const out = runLabTest(s, scorer, top90, recipe, econ);
+    if (!out.ok) throw new Error('patut ok');
+    expect(out.cost).toBe(labTestCost(scorer.cost(recipe), econ));
+    expect(s.money).toBeCloseTo(econ.startMoney - out.cost, 2);
+    expect(s.mataIlmu).toBe(econ.mataIlmu.perTest);
+    expect(Object.keys(s.tested)).toHaveLength(1);
+  });
+
+  it('CRAZY > 60 bagi MI bonus', () => {
+    const s = newGameState(econ);
+    const out = runLabTest(s, scorer, top90, R('air_tebu', 'budu', 'keropok_lekor', 'iced'), econ);
+    if (!out.ok) throw new Error('patut ok');
+    expect(out.result.crazy).toBeGreaterThan(econ.mataIlmu.bonusIfCrazyAbove);
+    expect(out.miGained).toBe(econ.mataIlmu.perTest + econ.mataIlmu.bonus);
+  });
+
+  it('jumpa Legendary -> discovery + pencapaian first_sss, sekali sahaja', () => {
+    const s = newGameState(econ);
+    const leg = R('air_kelapa', 'budu', 'keropok_lekor', 'iced');
+    const a = runLabTest(s, scorer, top90, leg, econ);
+    if (!a.ok) throw new Error('patut ok');
+    expect(a.discovery?.name).toBe('Pantai Timur Special');
+    expect(a.radar.message).toBe('jumpa');
+    expect(a.newAchievements).toContain('first_sss');
+    expect(s.discovered).toHaveLength(1);
+
+    const b = runLabTest(s, scorer, top90, leg, econ);
+    if (!b.ok) throw new Error('patut ok');
+    expect(b.discovery).toBeNull();
+    expect(b.newAchievements).not.toContain('first_sss');
+    expect(s.discovered).toHaveLength(1);
+    expect(s.tested[leg.base + '|' + leg.flavour + '|' + leg.topping + '|' + leg.bentuk].timesTested).toBe(2);
+  });
+
+  it('Signature bentuk betul pun dikira discovery', () => {
+    const s = newGameState(econ);
+    const out = runLabTest(s, scorer, top90, data.signatureS[0], econ);
+    if (!out.ok) throw new Error('patut ok');
+    expect(out.discovery?.tier).toBe('S');
+  });
+
+  it('5 gred F berturut-turut -> Chef Racun + bonus MI', () => {
+    // Cari satu resepi gred F
+    const f = data.ingredients;
+    let bad: RecipeKey | null = null;
+    outer: for (const b of f.filter((i) => i.slot === 'base'))
+      for (const fl of f.filter((i) => i.slot === 'flavour'))
+        for (const t of f.filter((i) => i.slot === 'topping')) {
+          const r = R(b.id, fl.id, t.id, 'hot');
+          if (scorer.score(r).gred === 'F') {
+            bad = r;
+            break outer;
+          }
+        }
+    if (!bad) throw new Error('tiada resepi F?');
+    const s = newGameState(econ);
+    let lastGain = 0;
+    for (let i = 0; i < econ.mataIlmu.failStreakForAchievement; i++) {
+      const out = runLabTest(s, scorer, top90, bad, econ);
+      if (!out.ok) throw new Error('patut ok');
+      lastGain = out.miGained;
+    }
+    expect(s.achievements).toContain('chef_racun');
+    expect(lastGain).toBeGreaterThanOrEqual(econ.mataIlmu.perTest + econ.mataIlmu.failStreakBonus);
+  });
+
+  it('duit tak cukup -> ditolak, state tak berubah', () => {
+    const s = newGameState(econ);
+    s.money = 0;
+    const out = runLabTest(s, scorer, top90, R('espresso', 'gula_melaka', 'cheese_foam', 'iced'), econ);
+    expect(out.ok).toBe(false);
+    expect(s.mataIlmu).toBe(0);
+    expect(Object.keys(s.tested)).toHaveLength(0);
+  });
+});
+
+describe('Teks', () => {
+  it('fmt isi pemboleh ubah', () => {
+    expect(fmt('RM{n} untuk {nama}', { n: 3, nama: 'Kopi' })).toBe('RM3 untuk Kopi');
+  });
+
+  it('semua gred & mesej radar ada teks', () => {
+    const t = new Texts(text);
+    for (const g of ['SSS', 'SS', 'S', 'A', 'B', 'C', 'D', 'F']) expect(t.baristaReaction(g, () => 0)).toBeTruthy();
+    for (const m of ['0', '1', '2', '3_bentuk_salah', 'jumpa']) expect(t.radar(m, () => 0)).toBeTruthy();
+  });
+});

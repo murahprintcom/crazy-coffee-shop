@@ -1,0 +1,133 @@
+// Logik Lab Rasa: satu "test" resepi. TULEN: tiada Phaser, tiada DOM.
+// SPEC §2 (kos test), §5 (Radar), §7 (Mata Ilmu & pencapaian).
+
+import type { EconomyData, RecipeKey } from '../data/types';
+import { type Grade, type RecipeResult, type RecipeScorer, recipeId, roundTo } from './recipe';
+import { type RadarResult, type TopRecipe, radar } from './radar';
+
+export interface TestedEntry {
+  recipe: RecipeKey;
+  gred: Grade;
+  sedap: number;
+  crazy: number;
+  kos: number;
+  timesTested: number;
+}
+
+export interface GameState {
+  day: number;
+  money: number;
+  hype: number;
+  reputation: number;
+  mataIlmu: number;
+  /** Semua resepi yang pernah ditest, kunci = recipeId. */
+  tested: Record<string, TestedEntry>;
+  /** id resepi Top 90 yang dah dijumpai. */
+  discovered: string[];
+  /** Bilangan test gred F berturut-turut. */
+  failStreak: number;
+  achievements: string[];
+}
+
+export function newGameState(econ: EconomyData): GameState {
+  return {
+    day: 1,
+    money: econ.startMoney,
+    hype: econ.hypeStart,
+    reputation: econ.reputationStart,
+    mataIlmu: 0,
+    tested: {},
+    discovered: [],
+    failStreak: 0,
+    achievements: [],
+  };
+}
+
+/** Kos satu test di Lab = peratus dari kos bahan (RM, 2 tempat perpuluhan). */
+export function labTestCost(kos: number, econ: EconomyData): number {
+  return roundTo(kos * econ.labTestCostShare, 2);
+}
+
+export interface LabOutcome {
+  ok: true;
+  result: RecipeResult;
+  radar: RadarResult;
+  cost: number;
+  miGained: number;
+  /** Resepi Top 90 yang baru dijumpai dalam test ini. */
+  discovery: TopRecipe | null;
+  newAchievements: string[];
+}
+
+export interface LabRefusal {
+  ok: false;
+  reason: 'no_money';
+  cost: number;
+}
+
+/**
+ * Jalankan satu test. UBAH `state` secara terus (duit, MI, dijumpai, pencapaian).
+ */
+export function runLabTest(
+  state: GameState,
+  scorer: RecipeScorer,
+  top90: readonly TopRecipe[],
+  recipe: RecipeKey,
+  econ: EconomyData,
+): LabOutcome | LabRefusal {
+  const cost = labTestCost(scorer.cost(recipe), econ);
+  if (state.money < cost) return { ok: false, reason: 'no_money', cost };
+
+  const result = scorer.score(recipe);
+  const discoveredBefore = new Set(state.discovered);
+  const rad = radar(recipe, top90, discoveredBefore);
+
+  state.money = roundTo(state.money - cost, 2);
+
+  // Rekod resepi yang ditest
+  const id = recipeId(recipe);
+  const prev = state.tested[id];
+  state.tested[id] = {
+    recipe: { ...recipe },
+    gred: result.gred,
+    sedap: result.sedap,
+    crazy: result.crazy,
+    kos: result.kos,
+    timesTested: (prev?.timesTested ?? 0) + 1,
+  };
+
+  // Discovery: resepi Top 90 dengan bentuk betul yang belum pernah dijumpai
+  let discovery: TopRecipe | null = null;
+  if (result.legendary !== null || result.signature !== null) {
+    const top = top90.find((t) => t.id === id) ?? null;
+    if (top && !discoveredBefore.has(id)) {
+      discovery = top;
+      state.discovered.push(id);
+    }
+  }
+
+  // Mata Ilmu
+  const MI = econ.mataIlmu;
+  let miGained = MI.perTest;
+  if (result.crazy > MI.bonusIfCrazyAbove) miGained += MI.bonus;
+
+  // Pencapaian
+  const newAchievements: string[] = [];
+  const unlock = (a: string) => {
+    if (!state.achievements.includes(a)) {
+      state.achievements.push(a);
+      newAchievements.push(a);
+      return true;
+    }
+    return false;
+  };
+
+  state.failStreak = result.gred === 'F' ? state.failStreak + 1 : 0;
+  if (state.failStreak >= MI.failStreakForAchievement && unlock('chef_racun')) miGained += MI.failStreakBonus;
+  if (discovery?.tier === 'SSS') unlock('first_sss');
+  if (result.crazy >= econ.achievementRules.beraniMatiCrazyMin) unlock('berani_mati');
+
+  state.mataIlmu += miGained;
+
+  return { ok: true, result, radar: rad, cost, miGained, discovery, newAchievements };
+}

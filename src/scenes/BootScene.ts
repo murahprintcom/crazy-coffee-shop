@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DATA_FILES } from '../data/load';
+import { initContext } from '../game';
 
 // Muat semua fail JSON sebelum masuk game
 export class BootScene extends Phaser.Scene {
@@ -14,6 +15,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    initContext(this);
     this.scene.start('Title');
   }
 }

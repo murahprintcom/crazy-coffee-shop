@@ -108,7 +108,26 @@ export interface IngredientsData {
   scoring: ScoringRules;
 }
 
+export interface EconomyData {
+  startMoney: number;
+  hypeStart: number;
+  reputationStart: number;
+  labTestCostShare: number;
+  mataIlmu: {
+    perTest: number;
+    bonusIfCrazyAbove: number;
+    bonus: number;
+    failStreakForAchievement: number;
+    failStreakBonus: number;
+  };
+  achievementRules: { beraniMatiCrazyMin: number };
+  [key: string]: unknown;
+}
+
 export interface TextData {
-  ui: Record<string, unknown> & { title: string; tap_to_start: string };
+  ui: Record<string, unknown> & { bentuk: Record<Bentuk, string> };
+  barista_reaction: Record<string, string[]>;
+  radar: Record<string, string[]>;
+  achievements: Record<string, { name: string; desc: string }>;
   [key: string]: unknown;
 }

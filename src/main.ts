@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
+import { LabScene } from './scenes/LabScene';
 import { TitleScene } from './scenes/TitleScene';
 
 // Resolusi asas 480x270, pixel art tajam
@@ -15,5 +16,5 @@ new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, TitleScene],
+  scene: [BootScene, TitleScene, LabScene],
 });
