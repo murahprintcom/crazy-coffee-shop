@@ -1,0 +1,15 @@
+{
+  "name": "Crazy Coffee Shop",
+  "short_name": "Crazy Coffee",
+  "description": "Cipta resepi kopi paling gila dan jadi kedai kopi No. 1 Malaysia.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1024",
+  "theme_color": "#1a1024",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-504.png", "sizes": "504x504", "type": "image/png", "purpose": "any" }
+  ]
+}

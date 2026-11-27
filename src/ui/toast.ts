@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { PALETTE, hex } from './palette';
 import { FONT, makeText } from './text';
+import { VIEW } from './view';
 
 const DURATION = 1400;
 
@@ -10,7 +11,7 @@ export function toast(scene: Phaser.Scene, x: number, y: number, msg: string, co
     fontSize: FONT.normal,
     color,
     align: 'center',
-    wordWrapWidth: scene.scale.width - 20,
+    wordWrapWidth: VIEW.W - 20,
   })
     .setOrigin(0.5)
     .setDepth(40);

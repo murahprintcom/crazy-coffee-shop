@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { Button } from './Button';
 import { PALETTE, hex } from './palette';
 import { FONT, makeText } from './text';
+import { VIEW } from './view';
 
 export interface DialogButton {
   label: string;
@@ -14,7 +15,7 @@ export interface DialogButton {
  * Setiap butang tutup dialog dulu, kemudian jalankan onClick.
  */
 export function showDialog(scene: Phaser.Scene, message: string, buttons: DialogButton[]): () => void {
-  const { width, height } = scene.scale;
+  const { W: width, H: height } = VIEW;
   const depth = 50;
   const parts: Phaser.GameObjects.GameObject[] = [];
 

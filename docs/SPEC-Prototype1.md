@@ -181,14 +181,14 @@ Teaser esok mesti **betul-betul berlaku** (contoh: esok share Mat Motor ×2).
 - Butang "Reset game" dalam ⚙ (dengan pengesahan).
 
 ## 12. Syarat siap (acceptance)
-- [ ] `npm test` lulus semua 39 test case formula
-- [ ] Boleh main 10 hari berturut-turut tanpa error
-- [ ] Radar Rasa betul (uji: test 2 bahan Legendary → 2 🟩)
-- [ ] Jumpa Legendary → DISCOVERY + masuk Buku Resepi + kekal selepas refresh
-- [ ] Drink SSS jual lebih banyak & untung lebih dari drink C dalam hari yang sama (semak log)
-- [ ] Jalan lancar di phone Android (Chrome) dan iPhone (Safari), portrait, butang senang ditekan
-- [ ] Semua teks dari `ccs_text_bm.json`, semua nombor dari JSON
-- [ ] Build static (`npm run build`) boleh diletak di subfolder `gilagames.com/ccs/`
+- [x] `npm test` lulus semua 39 test case formula _(tests/recipe.test.ts)_
+- [x] Boleh main 10 hari berturut-turut tanpa error _(tests/day.test.ts)_
+- [x] Radar Rasa betul (uji: test 2 bahan Legendary → 2 🟩) _(tests/lab.test.ts + diuji di browser)_
+- [x] Jumpa Legendary → DISCOVERY + masuk Buku Resepi + kekal selepas refresh _(diuji di browser)_
+- [x] Drink SSS jual lebih banyak & untung lebih dari drink C dalam hari yang sama _(tests/day.test.ts, 50 hari simulasi)_
+- [ ] Jalan lancar di phone Android (Chrome) dan iPhone (Safari), portrait, butang senang ditekan _(diuji saiz phone di browser; PERLU diuji di phone sebenar oleh Hemsem)_
+- [x] Semua teks dari `ccs_text_bm.json`, semua nombor dari JSON _(audit M6)_
+- [x] Build static (`npm run build`) boleh diletak di subfolder `gilagames.com/ccs/` _(diuji dengan `npm run preview:ccs`)_
 
 ## 13. Susunan kerja (milestone untuk Claude Code)
 1. **M0 Setup:** Vite + Phaser 3 + TypeScript, Vitest, struktur folder, copy fail data.

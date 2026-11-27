@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { VIEW, setupCamera } from '../ui/view';
 import { getContext } from '../game';
 import { PALETTE } from '../ui/palette';
 import { FONT, makeText } from '../ui/text';
@@ -11,9 +12,9 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     const { texts } = getContext(this);
-    const { width, height } = this.scale;
+    const { W: width, H: height } = VIEW;
 
-    this.cameras.main.setBackgroundColor(PALETTE.uiDark);
+    setupCamera(this);
     makeText(this, width / 2, height / 2 - 20, texts.ui('title'), {
       fontSize: FONT.huge,
       color: PALETTE.cream,

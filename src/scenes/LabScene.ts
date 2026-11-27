@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { setupCamera } from '../ui/view';
 import { addToMenu } from '../core/economy';
 import { type LabOutcome, labTestCost, runLabTest } from '../core/lab';
 import { type Grade, recipeId } from '../core/recipe';
@@ -82,7 +83,7 @@ export class LabScene extends Phaser.Scene {
     this.pickers = [];
     this.radarBoxes = [];
     this.busy = false;
-    this.cameras.main.setBackgroundColor(PALETTE.uiDark);
+    setupCamera(this);
     this.add.image(0, Y.topBar, 'bg_lab', 0).setOrigin(0, 0);
 
     // ---- Bar atas

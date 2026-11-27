@@ -51,8 +51,16 @@ export function initSfx(_scene: Phaser.Scene): void {
   const unlock = () => {
     audio();
     window.removeEventListener('pointerdown', unlock);
+    window.removeEventListener('touchend', unlock);
   };
   window.addEventListener('pointerdown', unlock);
+  window.addEventListener('touchend', unlock); // iPhone lama perlukan touchend
+  // Senyapkan bila tukar app / tab, sambung bila balik
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.hidden) void ctx.suspend();
+    else if (enabled) void ctx.resume();
+  });
 }
 
 function tone(a: AudioContext, type: OscillatorType, f0: number, f1: number, start: number, dur: number, vol = 0.5): void {

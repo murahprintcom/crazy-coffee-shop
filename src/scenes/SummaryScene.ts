@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { setupCamera } from '../ui/view';
 import type { DayEndSummary } from '../core/daySim';
 import { fmt, pick } from '../core/text';
 import { type GameContext, getContext } from '../game';
@@ -21,7 +22,7 @@ export class SummaryScene extends Phaser.Scene {
     this.ctx = getContext(this);
     const t = this.ctx.texts;
     const sum = data.summary;
-    this.cameras.main.setBackgroundColor(PALETTE.uiDark);
+    setupCamera(this);
     if (!sum) {
       this.scene.start('Lab');
       return;

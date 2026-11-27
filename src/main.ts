@@ -6,15 +6,17 @@ import { MenuScene } from './scenes/MenuScene';
 import { ShopScene } from './scenes/ShopScene';
 import { SummaryScene } from './scenes/SummaryScene';
 import { TitleScene } from './scenes/TitleScene';
+import { VIEW } from './ui/view';
 
-// Resolusi asas 270x480 (portrait), pixel art tajam
+// Dunia 270x480 (portrait), dilukis ZOOM kali supaya teks tajam; pixel art kekal tajam
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: 270,
-  height: 480,
+  width: VIEW.W * VIEW.ZOOM,
+  height: VIEW.H * VIEW.ZOOM,
   pixelArt: true,
   roundPixels: true,
+  disableContextMenu: true, // tiada menu bila tekan lama
   backgroundColor: '#1a1424',
   scale: {
     mode: Phaser.Scale.FIT,

@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "sprites": "node scripts/gen-sprites.ts"
+    "sprites": "node scripts/gen-sprites.ts",
+    "preview:ccs": "node scripts/serve-subfolder.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

@@ -53,4 +53,6 @@ docs/
 - `npm run dev` — jalan game di komputer (buka link yang keluar). Untuk test di phone dalam WiFi sama: `npm run dev -- --host`
 - `npm test` — jalan semua test
 - `npm run build` — hasilkan folder `dist/` untuk upload ke gilagames.com/ccs/
-- `npm run sprites` — jana semula semua sprite
+- `npm run sprites` — jana semula semua sprite (+ `docs/sprite-preview.png` & ikon app)
+- `npm run preview:ccs` — uji hasil build macam di gilagames.com/ccs/ (buka http://localhost:4199/ccs/)
+- Cara upload: lihat `docs/DEPLOY.md`

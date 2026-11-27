@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { setupCamera } from '../ui/view';
 import { addToMenu, noveltyOf, removeFromMenu, sellPrice } from '../core/economy';
 import type { TestedEntry } from '../core/lab';
 import { recipeId } from '../core/recipe';
@@ -34,7 +35,7 @@ export class MenuScene extends Phaser.Scene {
     this.ctx = getContext(this);
     this.dynamic = [];
     const t = this.ctx.texts;
-    this.cameras.main.setBackgroundColor(PALETTE.uiDark);
+    setupCamera(this);
 
     this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);
     this.header = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.normal, bold: true }).setOrigin(0, 0.5);

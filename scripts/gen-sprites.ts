@@ -7,6 +7,9 @@ import { PALETTE } from '../src/ui/palette.ts';
 import { buildAllSheets } from './sprites/build.ts';
 import { assertPaletteOnly, composeSheet } from './sprites/canvas.ts';
 import { encodePNG } from './sprites/png.ts';
+import { cupFrames } from './sprites/cups.ts';
+import { appIcon } from './sprites/ui.ts';
+import { writeScaledPNG } from './sprites/write.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'public', 'assets');
@@ -51,5 +54,14 @@ for (const sheet of buildAllSheets()) {
 }
 
 writeFileSync(join(outDir, 'sprites.json'), JSON.stringify({ note: 'Dijana oleh scripts/gen-sprites.ts. Jangan ubah dengan tangan.', sheets: manifest }, null, 2) + '\n');
+// Ikon app untuk Home Screen & favicon (public/ supaya ada di root build)
+{
+  const cups = Object.fromEntries(cupFrames().map((f) => [f.name, f.canvas]));
+  const icon = appIcon(cups.iced_liquid, cups.iced_topping, cups.iced_front);
+  const pub = join(root, 'public');
+  writeScaledPNG(icon, 1, join(pub, 'icon-36.png'));
+  writeScaledPNG(icon, 5, join(pub, 'icon-180.png'));
+  writeScaledPNG(icon, 14, join(pub, 'icon-504.png'));
+}
 writeFileSync(join(outDir, 'palette.json'), JSON.stringify(PALETTE, null, 2) + '\n');
 console.log(`Siap: ${Object.keys(manifest).length} sheet -> public/assets/`);

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { setupCamera } from '../ui/view';
 import { type DayResult, type MenuDrink, type Visit, applyDayEnd, buildMenuDrinks, simulateDay } from '../core/daySim';
 import { pick } from '../core/text';
 import { type GameContext, getContext } from '../game';
@@ -64,7 +65,7 @@ export class ShopScene extends Phaser.Scene {
       rng: Math.random,
     });
 
-    this.cameras.main.setBackgroundColor(PALETTE.uiDark);
+    setupCamera(this);
 
     // Bar atas
     this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);

@@ -21,6 +21,9 @@ export class BootScene extends Phaser.Scene {
     const ctx = initContext(this);
     createAnims(this, ctx.customers.customers.map((c) => c.id));
     initSfx(this);
+    // Mesej "pusingkan phone" (HTML) — teks dari JSON
+    const rotate = document.getElementById('rotate');
+    if (rotate) rotate.textContent = ctx.texts.ui('rotate_phone');
     this.scene.start('Title');
   }
 }

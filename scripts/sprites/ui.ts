@@ -46,6 +46,24 @@ export function uiFrames(): { name: string; canvas: PixelCanvas }[] {
   });
 }
 
+// ---------------- Ikon app (Home Screen / favicon): cawan ais atas latar ungu, 36x36
+
+export function appIcon(cupLiquid: PixelCanvas, cupTopping: PixelCanvas, cupFront: PixelCanvas): PixelCanvas {
+  const c = new PixelCanvas(36, 36);
+  c.rect(0, 0, 36, 36, 'purpleDark');
+  c.circle(18, 19, 15, 'purple');
+  c.circle(14, 14, 6, 'purpleLight');
+  for (const [x, y] of [[4, 6], [30, 9], [6, 29], [31, 28]]) c.set(x, y, 'yellowLight');
+  // topeng putih -> warna tetap
+  const recolor = (src: PixelCanvas, to: Color) => {
+    for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) if (src.get(x, y)) c.set(6 + x, 2 + y, to);
+  };
+  recolor(cupLiquid, 'pink');
+  recolor(cupTopping, 'cream');
+  c.blit(cupFront, 6, 2);
+  return c;
+}
+
 // ---------------- Latar
 
 /** Dinding papan kayu + lantai. */

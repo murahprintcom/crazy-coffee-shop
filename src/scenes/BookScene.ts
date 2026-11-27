@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { setupCamera } from '../ui/view';
 import { TIERS, bookStats, buyHint, drinkName, nextHintCost } from '../core/book';
 import type { TopRecipe, TopTier } from '../core/radar';
 import { type GameContext, getContext } from '../game';
@@ -35,7 +36,7 @@ export class BookScene extends Phaser.Scene {
     this.slotBtns = [];
     this.selected = null;
     const t = this.ctx.texts;
-    this.cameras.main.setBackgroundColor(PALETTE.uiDark);
+    setupCamera(this);
 
     // Tajuk + peratus
     this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);
