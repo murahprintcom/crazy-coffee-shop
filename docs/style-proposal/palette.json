@@ -1,0 +1,74 @@
+{
+  "outline": "#1a1024",
+  "white": "#ffffff",
+  "red": [
+    "#b0122f",
+    "#ff2e4c",
+    "#ff8a8a"
+  ],
+  "orange": [
+    "#c8500e",
+    "#ff8a1f",
+    "#ffc06b"
+  ],
+  "yellow": [
+    "#d49a00",
+    "#ffd81f",
+    "#fff38a"
+  ],
+  "lime": [
+    "#3d9a1c",
+    "#7be33a",
+    "#c6ff7a"
+  ],
+  "green": [
+    "#0d6b3a",
+    "#1fae4f",
+    "#5fe08a"
+  ],
+  "teal": [
+    "#0a7f86",
+    "#18c6c0",
+    "#8af2ea"
+  ],
+  "blue": [
+    "#1a33a8",
+    "#2f6bff",
+    "#8ab4ff"
+  ],
+  "purple": [
+    "#4b1a9c",
+    "#8a3cf0",
+    "#c79bff"
+  ],
+  "pink": [
+    "#c21f77",
+    "#ff5fb4",
+    "#ffc0e3"
+  ],
+  "skin": [
+    "#d9814f",
+    "#ffc08a",
+    "#ffe3c4"
+  ],
+  "tan": [
+    "#8a4a22",
+    "#c27a3c",
+    "#e8aa6a"
+  ],
+  "brown": [
+    "#3a1a0c",
+    "#6b3418",
+    "#9a5a2c"
+  ],
+  "cream": [
+    "#e0b87a",
+    "#fff1c9",
+    "#ffffff"
+  ],
+  "grey": [
+    "#4a4f66",
+    "#8b93ad",
+    "#c9cfe0"
+  ]
+}

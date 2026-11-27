@@ -68,7 +68,6 @@
       "makcik_majlis": "Esok: Makcik-makcik ada majlis, mereka singgah!",
       "mat_motor_konvoi": "Esok: Mat Motor konvoi lalu depan kedai!"
     },
-    "bubble": {"JACKPOT": "🤯", "Steady": "😋", "Viral Roast": "😂", "Flop": "😐", "budget": "💸", "no_buy": "😐", "love": "❤️"},
     "today_event": {
       "student_exam": "Hari ni: minggu exam, ramai student!",
       "hari_panas": "Hari ni: panas terik, drink sejuk laku!",
@@ -143,6 +142,8 @@
     "back_to_lab": "⬅ Balik Lab",
     "settings": "Tetapan",
     "reset_game": "Reset game",
+    "sound_on": "🔊 Bunyi: Hidup",
+    "sound_off": "🔇 Bunyi: Mati",
     "reset_confirm": "Betul nak padam SEMUA kemajuan? Tak boleh undo.",
     "reset_yes": "Ya, padam",
     "cancel": "Batal",

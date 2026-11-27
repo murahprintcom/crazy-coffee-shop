@@ -1,0 +1,171 @@
+{
+  "note": "Dijana oleh scripts/gen-sprites.ts. Jangan ubah dengan tangan.",
+  "sheets": {
+    "ingredients": {
+      "file": "ingredients.png",
+      "frameW": 16,
+      "frameH": 16,
+      "frames": [
+        "espresso",
+        "teh_hitam",
+        "matcha",
+        "susu_segar",
+        "air_kelapa",
+        "soda",
+        "milo",
+        "susu_soya",
+        "santan",
+        "air_tebu",
+        "susu_kambing",
+        "gula_melaka",
+        "pandan",
+        "durian",
+        "mangga",
+        "strawberry",
+        "kurma",
+        "cili_padi",
+        "belacan",
+        "petai",
+        "salmon",
+        "kimchi",
+        "budu",
+        "rempah_rendang",
+        "limau_kasturi",
+        "cheese_foam",
+        "buttercream",
+        "brown_sugar_pearl",
+        "crystal_boba",
+        "jelly_kopi",
+        "keropok_lekor",
+        "serunding",
+        "kacang_tanah",
+        "cendol",
+        "ais_krim",
+        "ikan_bilis"
+      ]
+    },
+    "cups": {
+      "file": "cups.png",
+      "frameW": 24,
+      "frameH": 32,
+      "frames": [
+        "hot_liquid",
+        "hot_topping",
+        "hot_front",
+        "iced_liquid",
+        "iced_topping",
+        "iced_front",
+        "blended_liquid",
+        "blended_topping",
+        "blended_front",
+        "sparkling_liquid",
+        "sparkling_topping",
+        "sparkling_front",
+        "sparkle_0",
+        "sparkle_1"
+      ]
+    },
+    "barista": {
+      "file": "barista.png",
+      "frameW": 20,
+      "frameH": 36,
+      "frames": [
+        "idle",
+        "stir_0",
+        "stir_1",
+        "stir_2",
+        "stir_3",
+        "drink",
+        "react_sss",
+        "react_good",
+        "react_ok",
+        "react_confused",
+        "react_sick"
+      ]
+    },
+    "customer_budak_office": {
+      "file": "customer_budak_office.png",
+      "frameW": 20,
+      "frameH": 36,
+      "frames": [
+        "idle",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "react"
+      ]
+    },
+    "customer_student": {
+      "file": "customer_student.png",
+      "frameW": 20,
+      "frameH": 36,
+      "frames": [
+        "idle",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "react"
+      ]
+    },
+    "customer_makcik": {
+      "file": "customer_makcik.png",
+      "frameW": 20,
+      "frameH": 36,
+      "frames": [
+        "idle",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "react"
+      ]
+    },
+    "customer_mat_motor": {
+      "file": "customer_mat_motor.png",
+      "frameW": 20,
+      "frameH": 36,
+      "frames": [
+        "idle",
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "react"
+      ]
+    },
+    "ui": {
+      "file": "ui.png",
+      "frameW": 8,
+      "frameH": 8,
+      "frames": [
+        "love",
+        "yum",
+        "meh",
+        "sick",
+        "money",
+        "blown",
+        "laugh",
+        "coin",
+        "star"
+      ]
+    },
+    "bg_lab": {
+      "file": "bg_lab.png",
+      "frameW": 270,
+      "frameH": 60,
+      "frames": [
+        "bg"
+      ]
+    },
+    "bg_shop": {
+      "file": "bg_shop.png",
+      "frameW": 270,
+      "frameH": 156,
+      "frames": [
+        "bg"
+      ]
+    }
+  }
+}

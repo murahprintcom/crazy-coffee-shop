@@ -1,38 +1,60 @@
-// Palette 32 warna dari docs/ART-DIRECTION.md (guna INI SAHAJA)
+// Palette "Pasar Malam" (docs/ART-DIRECTION.md) — guna INI SAHAJA.
+// 14 hue × 3 tona (<hue>Dark = bayang, <hue> = asas, <hue>Light = terang) + outline + putih.
 export const PALETTE = {
-  outline: '#2b1d1a',
-  brown1: '#4a3228',
-  brown2: '#6b4a3a',
-  brown3: '#8f6b55',
-  tan: '#b8937a',
-  beige: '#e0c4a8',
-  cream: '#f6eadb',
+  outline: '#1a1024',
   white: '#ffffff',
-  coffee1: '#3d2416',
-  coffee2: '#5c3a21',
-  coffee3: '#7d5230',
-  coffee4: '#a8723f',
-  red1: '#8c2a2a',
-  red2: '#c94a3a',
-  orange: '#f07a4a',
-  peach: '#ffb470',
-  gold: '#e0a82e',
-  yellow: '#ffd75e',
-  lightYellow: '#fff1a8',
-  green1: '#2f5a3a',
-  green2: '#4f8a4a',
-  green3: '#8cc45a',
-  green4: '#cfe88a',
-  blue1: '#1f3d5c',
-  blue2: '#2f6a8a',
-  teal: '#4fa8b8',
-  lightTeal: '#a8e0e0',
-  purple1: '#5a2f6a',
-  purple2: '#9a4a8a',
-  pink: '#e07aa8',
-  lightPink: '#ffc4d8',
-  uiDark: '#1a1424',
+  redDark: '#b0122f', red: '#ff2e4c', redLight: '#ff8a8a',
+  orangeDark: '#c8500e', orange: '#ff8a1f', orangeLight: '#ffc06b',
+  yellowDark: '#d49a00', yellow: '#ffd81f', yellowLight: '#fff38a',
+  limeDark: '#3d9a1c', lime: '#7be33a', limeLight: '#c6ff7a',
+  greenDark: '#0d6b3a', green: '#1fae4f', greenLight: '#5fe08a',
+  tealDark: '#0a7f86', teal: '#18c6c0', tealLight: '#8af2ea',
+  blueDark: '#1a33a8', blue: '#2f6bff', blueLight: '#8ab4ff',
+  purpleDark: '#4b1a9c', purple: '#8a3cf0', purpleLight: '#c79bff',
+  pinkDark: '#c21f77', pink: '#ff5fb4', pinkLight: '#ffc0e3',
+  skinDark: '#d9814f', skin: '#ffc08a', skinLight: '#ffe3c4',
+  tanDark: '#8a4a22', tan: '#c27a3c', tanLight: '#e8aa6a',
+  brownDark: '#3a1a0c', brown: '#6b3418', brownLight: '#9a5a2c',
+  creamDark: '#e0b87a', cream: '#fff1c9', creamLight: '#ffffff',
+  greyDark: '#4a4f66', grey: '#8b93ad', greyLight: '#c9cfe0',
+
+  // ---- Nama samaran dari palette lama (nilai MESTI salah satu warna di atas).
+  // Supaya code lama terus jalan; code baru guna nama di atas.
+  uiDark: '#1a1024', // = outline
+  brown1: '#3a1a0c', // brownDark
+  brown2: '#6b3418', // brown
+  brown3: '#9a5a2c', // brownLight
+  beige: '#e0b87a', // creamDark
+  coffee1: '#3a1a0c', // brownDark
+  coffee2: '#6b3418', // brown
+  coffee3: '#8a4a22', // tanDark
+  coffee4: '#c27a3c', // tan
+  red1: '#b0122f', // redDark
+  red2: '#ff2e4c', // red
+  peach: '#ffc06b', // orangeLight
+  gold: '#d49a00', // yellowDark
+  lightYellow: '#fff38a', // yellowLight
+  green1: '#0d6b3a', // greenDark
+  green2: '#1fae4f', // green
+  green3: '#7be33a', // lime
+  green4: '#c6ff7a', // limeLight
+  blue1: '#1a33a8', // blueDark
+  blue2: '#2f6bff', // blue
+  lightTeal: '#8af2ea', // tealLight
+  purple1: '#4b1a9c', // purpleDark
+  purple2: '#8a3cf0', // purple
+  lightPink: '#ffc0e3', // pinkLight
 } as const;
+
+/** 14 hue palette, setiap satu ada Dark / asas / Light. */
+export const HUES = ['red', 'orange', 'yellow', 'lime', 'green', 'teal', 'blue', 'purple', 'pink', 'skin', 'tan', 'brown', 'cream', 'grey'] as const;
+export type Hue = (typeof HUES)[number];
+export type Tone = -1 | 0 | 1;
+
+/** Nama warna untuk hue + tona (-1 bayang, 0 asas, 1 terang). */
+export function tone(h: Hue, t: Tone = 0): PaletteName {
+  return (t === -1 ? `${h}Dark` : t === 1 ? `${h}Light` : h) as PaletteName;
+}
 
 export type PaletteName = keyof typeof PALETTE;
 

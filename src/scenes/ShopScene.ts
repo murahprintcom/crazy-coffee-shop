@@ -3,13 +3,18 @@ import { type DayResult, type MenuDrink, type Visit, applyDayEnd, buildMenuDrink
 import { pick } from '../core/text';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
-import { CUSTOMER_COLOR, PALETTE, hex } from '../ui/palette';
+import { playSfx } from '../audio/sfx';
+import { PALETTE, hex } from '../ui/palette';
+import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
 
 const W = 270;
-const Y = { header: 20, speed: 24, event: 40, floor: 200, comment: 236, board: 290, bottomBar: 432 };
-const DOOR_X = 14;
-const COUNTER_X = 190;
+const Y = { header: 20, speed: 24, event: 40, bg: 64, floor: 204, comment: 236, board: 290, bottomBar: 432 };
+const DOOR_X = 15;
+const COUNTER_X = 204;
+const BARISTA_X = 254;
+/** Bubble atas kepala ikut keputusan (frame dalam sheet 'ui'). */
+const BUBBLE: Record<string, string> = { JACKPOT: 'blown', Steady: 'yum', 'Viral Roast': 'laugh', Flop: 'meh', budget: 'money', no_buy: 'meh' };
 /** Masa jalan customer (ms pada laju 1×). */
 const WALK_MS = 1600;
 const STAY_MS = 1200;
@@ -77,13 +82,13 @@ export class ShopScene extends Phaser.Scene {
     makeText(this, 4, Y.event, ev ?? '', { fontSize: FONT.small, color: PALETTE.yellow, wordWrapWidth: 140 }).setOrigin(0, 0.5);
 
     // Latar kedai (placeholder)
-    this.add.rectangle(0, 64, W, Y.floor - 64 + 20, hex(PALETTE.coffee2)).setOrigin(0, 0); // dinding
-    this.add.rectangle(0, Y.floor + 4, W, 16, hex(PALETTE.coffee3)).setOrigin(0, 0); // lantai
-    this.add.rectangle(DOOR_X - 10, Y.floor - 46, 22, 50, hex(PALETTE.coffee1)).setOrigin(0, 0).setStrokeStyle(1, hex(PALETTE.outline)); // pintu
-    this.add.rectangle(COUNTER_X + 20, Y.floor - 18, 60, 22, hex(PALETTE.coffee4)).setOrigin(0, 0).setStrokeStyle(1, hex(PALETTE.outline)); // kaunter
-    const g = this.add.graphics(); // barista
-    g.fillStyle(hex(PALETTE.peach)).fillRect(COUNTER_X + 44, Y.floor - 44, 10, 10);
-    g.fillStyle(hex(PALETTE.green2)).fillRect(COUNTER_X + 42, Y.floor - 34, 14, 16);
+    this.add.image(0, Y.bg, 'bg_shop', 0).setOrigin(0, 0);
+    this.add.sprite(BARISTA_X, Y.floor - 12, 'barista', frame(this, 'barista', 'idle')).setOrigin(0.5, 1);
+    // Depan kaunter dilukis semula supaya barista nampak di belakang kaunter
+    this.add.rectangle(COUNTER_X, Y.floor - 24, W - COUNTER_X, 24, hex(PALETTE.coffee4)).setOrigin(0, 0);
+    this.add.rectangle(COUNTER_X, Y.floor - 24, W - COUNTER_X, 3, hex(PALETTE.beige)).setOrigin(0, 0);
+    this.add.rectangle(COUNTER_X, Y.floor - 21, W - COUNTER_X, 1, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    this.add.rectangle(COUNTER_X + 4, Y.floor - 16, W - COUNTER_X - 8, 12, hex(PALETTE.coffee3)).setOrigin(0, 0);
 
     // Komen
     this.add.rectangle(4, Y.comment - 12, W - 8, 44, hex(PALETTE.brown1)).setOrigin(0, 0);
@@ -137,25 +142,28 @@ export class ShopScene extends Phaser.Scene {
 
   private spawn(v: Visit): void {
     const t = this.ctx.texts;
-    const color = hex(PALETTE[CUSTOMER_COLOR[v.customerId] ?? 'tan']);
-    const people: Phaser.GameObjects.Rectangle[] = [];
+    const sheet = 'customer_' + v.customerId;
+    const people: Phaser.GameObjects.Sprite[] = [];
     for (let k = 0; k < v.groupSize; k++) {
-      people.push(this.add.rectangle(DOOR_X + k * 8, Y.floor - 24, 10, 24, color).setOrigin(0, 0).setStrokeStyle(1, hex(PALETTE.outline)));
+      people.push(this.add.sprite(DOOR_X - k * 12, Y.floor, sheet, frame(this, sheet, 'idle')).setOrigin(0.5, 1).play(sheet + '_walk'));
     }
     const walk = WALK_MS / this.speed;
     const stay = STAY_MS / this.speed;
-    const targetX = COUNTER_X - 10 - Math.random() * 40;
+    const targetX = COUNTER_X - 14 - Math.random() * 50;
 
     this.tweens.add({
       targets: people,
-      x: (_t: unknown, _k: unknown, _v: unknown, idx: number) => targetX - idx * 9,
+      x: (_t: unknown, _k: unknown, _v: unknown, idx: number) => targetX - idx * 12,
       duration: walk,
       onComplete: () => {
-        // Sampai kaunter: bubble + komen
-        const bubble = makeText(this, targetX, Y.floor - 40, t.data.day_summary.bubble[v.bubble] ?? '', { fontSize: FONT.big }).setOrigin(0.5);
+        // Sampai kaunter: berhenti, bubble + komen
+        const happy = v.outcome === 'bought' && (v.commentGroup === 'JACKPOT' || v.commentGroup === 'Steady');
+        people.forEach((p) => p.stop().setFrame(frame(this, sheet, happy ? 'react' : 'idle')));
+        const bubbleKey = v.outcome === 'bought' ? BUBBLE[v.commentGroup] : BUBBLE[v.bubble];
+        const bubble = this.add.image(targetX, Y.floor - 42, 'ui', frame(this, 'ui', bubbleKey ?? 'meh')).setDepth(5);
         const name = this.ctx.customers.customers.find((c) => c.id === v.customerId)?.name ?? v.customerId;
         const lines = t.data.customer_comment[v.commentGroup] ?? [];
-        if (lines.length) this.comment.setText(`${name}: "${pick(lines).replace('{n}', v.price.toFixed(2))}"`);
+        if (lines.length) this.comment.setText(name + ': "' + pick(lines).replace('{n}', v.price.toFixed(2)) + '"');
 
         if (v.outcome === 'bought' && v.drinkId) {
           this.shownSold += v.groupSize;
@@ -163,11 +171,13 @@ export class ShopScene extends Phaser.Scene {
           this.soldSoFar[v.drinkId] = (this.soldSoFar[v.drinkId] ?? 0) + v.groupSize;
           const i = this.menu.findIndex((d) => d.id === v.drinkId);
           if (i >= 0) this.refreshBoardLine(this.menu[i], i);
+          playSfx('cash');
           // Syiling melantun
-          const coin = this.add.circle(targetX, Y.floor - 30, 3, hex(PALETTE.yellow));
-          this.tweens.add({ targets: coin, y: Y.floor - 60, alpha: 0, duration: stay, ease: 'Quad.easeOut', onComplete: () => coin.destroy() });
+          const coin = this.add.image(targetX + 10, Y.floor - 30, 'ui', frame(this, 'ui', 'coin')).setDepth(6);
+          this.tweens.add({ targets: coin, y: Y.floor - 62, duration: stay * 0.4, yoyo: true, ease: 'Quad.easeOut', onComplete: () => coin.destroy() });
         }
-        this.tweens.add({ targets: bubble, y: bubble.y - 10, alpha: 0, delay: stay * 0.5, duration: stay * 0.5, onComplete: () => bubble.destroy() });
+        this.tweens.add({ targets: bubble, y: bubble.y - 8, alpha: 0, delay: stay * 0.5, duration: stay * 0.5, onComplete: () => bubble.destroy() });
+        this.time.delayedCall(stay, () => people.forEach((p) => p.setFlipX(true).play(sheet + '_walk')));
         this.tweens.add({
           targets: people,
           x: -20,

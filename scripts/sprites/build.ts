@@ -1,0 +1,27 @@
+// Senarai semua sprite sheet. Dipakai oleh gen-sprites.ts dan test.
+import { BARISTA_MOODS, CHAR_H, CHAR_W, CUSTOMERS, baristaFrames, customerFrames } from './characters.ts';
+import type { Sheet } from './canvas.ts';
+import { CUP_H, CUP_W, cupFrames } from './cups.ts';
+import { INGREDIENT_IDS, INGREDIENT_SIZE, ingredientIcon } from './ingredients.ts';
+import { UI_SIZE, labBackground, shopBackground, uiFrames } from './ui.ts';
+
+export { BARISTA_MOODS };
+
+export function buildAllSheets(): Sheet[] {
+  const lab = labBackground();
+  const shop = shopBackground();
+  return [
+    {
+      key: 'ingredients',
+      frameW: INGREDIENT_SIZE,
+      frameH: INGREDIENT_SIZE,
+      frames: INGREDIENT_IDS.map((id) => ({ name: id, canvas: ingredientIcon(id) })),
+    },
+    { key: 'cups', frameW: CUP_W, frameH: CUP_H, frames: cupFrames() },
+    { key: 'barista', frameW: CHAR_W, frameH: CHAR_H, frames: baristaFrames() },
+    ...Object.keys(CUSTOMERS).map((id) => ({ key: `customer_${id}`, frameW: CHAR_W, frameH: CHAR_H, frames: customerFrames(id) })),
+    { key: 'ui', frameW: UI_SIZE, frameH: UI_SIZE, frames: uiFrames() },
+    { key: 'bg_lab', frameW: lab.w, frameH: lab.h, frames: [{ name: 'bg', canvas: lab }] },
+    { key: 'bg_shop', frameW: shop.w, frameH: shop.h, frames: [{ name: 'bg', canvas: shop }] },
+  ];
+}

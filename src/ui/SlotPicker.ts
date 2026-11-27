@@ -1,26 +1,17 @@
 import Phaser from 'phaser';
 import type { Ingredient } from '../data/types';
 import { Button } from './Button';
-import { FAMILY_COLOR, PALETTE } from './palette';
+import { PALETTE } from './palette';
+import { frame } from './sprites';
 import { FONT, makeText } from './text';
 
-export const ICON = 32; // saiz ikon (min 32x32 untuk jari)
+export const ICON = 32; // saiz butang ikon (min 32x32 untuk jari)
 const GAP = 2;
 
-/** Warna teks yang nampak jelas atas warna latar. */
-function textOn(bg: string): string {
-  const n = parseInt(bg.slice(1), 16);
-  const lum = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
-  return lum > 140 ? PALETTE.outline : PALETTE.cream;
-}
-
-/** Nama pendek 2 baris untuk ikon placeholder (cth "Susu\nSegar"). */
+/** Nama pendek 1 baris di bawah ikon (cth "Susu S", "Budu"). */
 function shortName(name: string): string {
-  return name
-    .split(' ')
-    .slice(0, 2)
-    .map((w) => w.slice(0, 5))
-    .join('\n');
+  const [a, b] = name.split(' ');
+  return b ? `${a.slice(0, 4)} ${b[0]}` : a.slice(0, 6);
 }
 
 /**
@@ -30,19 +21,20 @@ function shortName(name: string): string {
 export class SlotPicker {
   private page = 0;
   private readonly icons: Button[] = [];
+  private readonly images: Phaser.GameObjects.Image[] = [];
   private readonly prev: Button;
   private readonly next: Button;
   private selectedId: string | null = null;
+  private readonly scene: Phaser.Scene;
+  private readonly items: Ingredient[];
+  private readonly perPage: number;
+  private readonly onPick: (ing: Ingredient) => void;
 
-  constructor(
-    scene: Phaser.Scene,
-    x: number,
-    y: number,
-    label: string,
-    private readonly items: Ingredient[],
-    private readonly perPage: number,
-    private readonly onPick: (ing: Ingredient) => void,
-  ) {
+  constructor(scene: Phaser.Scene, x: number, y: number, label: string, items: Ingredient[], perPage: number, onPick: (ing: Ingredient) => void) {
+    this.scene = scene;
+    this.items = items;
+    this.perPage = perPage;
+    this.onPick = onPick;
     const labelW = 40;
     makeText(scene, x, y + ICON / 2, label, { fontSize: FONT.small, color: PALETTE.beige }).setOrigin(0, 0.5);
 
@@ -50,8 +42,13 @@ export class SlotPicker {
     this.prev = new Button(scene, cx, y, ICON, ICON, '◀', () => this.turn(-1), { fill: PALETTE.brown1 });
     cx += ICON + GAP;
     for (let i = 0; i < perPage; i++) {
-      const btn = new Button(scene, cx, y, ICON, ICON, '', () => this.pickSlot(i), { fontSize: FONT.small });
+      const btn = new Button(scene, cx, y, ICON, ICON, '', () => this.pickSlot(i), {
+        fontSize: FONT.small,
+        labelOffsetY: 10,
+        fill: PALETTE.brown,
+      });
       this.icons.push(btn);
+      this.images.push(scene.add.image(cx + ICON / 2, y + 12, 'ingredients', 0));
       cx += ICON + GAP;
     }
     this.next = new Button(scene, cx, y, ICON, ICON, '▶', () => this.turn(1), { fill: PALETTE.brown1 });
@@ -90,13 +87,16 @@ export class SlotPicker {
   private render(): void {
     this.icons.forEach((btn, i) => {
       const ing = this.items[this.page * this.perPage + i];
+      const img = this.images[i];
       if (!ing) {
         btn.setVisible(false);
+        img.setVisible(false);
         return;
       }
-      const color = PALETTE[FAMILY_COLOR[ing.family] ?? 'tan'];
-      btn.setVisible(true).setFill(color).setText(shortName(ing.name)).setSelected(ing.id === this.selectedId);
-      btn.label.setColor(textOn(color));
+      const sel = ing.id === this.selectedId;
+      btn.setVisible(true).setFill(sel ? PALETTE.brownLight : PALETTE.brown).setText(shortName(ing.name)).setSelected(sel);
+      btn.label.setColor(PALETTE.cream);
+      img.setVisible(true).setFrame(frame(this.scene, 'ingredients', ing.id));
     });
     const multi = this.pageCount > 1;
     this.prev.setEnabled(multi);

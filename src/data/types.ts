@@ -184,7 +184,6 @@ export interface TextData {
     bad: string[];
     teaser: Record<string, string>;
     today_event: Record<string, string>;
-    bubble: Record<string, string>;
     [key: string]: unknown;
   };
   [key: string]: unknown;

@@ -1,18 +1,27 @@
 import Phaser from 'phaser';
 import { addToMenu } from '../core/economy';
 import { type LabOutcome, labTestCost, runLabTest } from '../core/lab';
-import { recipeId } from '../core/recipe';
+import { type Grade, recipeId } from '../core/recipe';
+import { type SfxName, isSoundOn, playSfx, setSoundOn } from '../audio/sfx';
 import type { Bentuk, Ingredient, RecipeKey } from '../data/types';
 import { type GameContext, type LabPick, getContext } from '../game';
 import { Button } from '../ui/Button';
 import { showDialog } from '../ui/Dialog';
 import { FAMILY_COLOR, GRADE_COLOR, PALETTE, hex, mixToPalette } from '../ui/palette';
 import { ICON, SlotPicker } from '../ui/SlotPicker';
+import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
 import { toast } from '../ui/toast';
 
 // Masa animasi UI (ms)
-const ANIM = { bar: 600, shake: 200, flash: 300 };
+const ANIM = { bar: 600, shake: 200, flash: 300, stir: 700, drink: 400, pause: 500 };
+const CUP_X = 120;
+const BARISTA_X = 220;
+
+/** Reaksi barista ikut gred (ART-DIRECTION §4). */
+const MOOD: Record<Grade, string> = { SSS: 'sss', SS: 'good', S: 'good', A: 'good', B: 'ok', C: 'confused', D: 'confused', F: 'sick' };
+/** Bunyi ikut gred. */
+const GRADE_SFX: Partial<Record<Grade, SfxName>> = { SSS: 'good', SS: 'good', S: 'good', A: 'good', D: 'bad', F: 'bad' };
 const W = 270;
 const BAR_W = 150;
 // Kedudukan menegak (portrait 270x480), atas ke bawah
@@ -45,7 +54,11 @@ export class LabScene extends Phaser.Scene {
   private bentukBtns = new Map<Bentuk, Button>();
   private pickers: SlotPicker[] = [];
   private saveWarned = false;
-  private cup!: Phaser.GameObjects.Graphics;
+  private cupLiquid!: Phaser.GameObjects.Image;
+  private cupTopping!: Phaser.GameObjects.Image;
+  private cupFront!: Phaser.GameObjects.Image;
+  private sparkle!: Phaser.GameObjects.Sprite;
+  private barista!: Phaser.GameObjects.Sprite;
   private sedapBar!: Phaser.GameObjects.Rectangle;
   private crazyBar!: Phaser.GameObjects.Rectangle;
   private sedapNum!: Phaser.GameObjects.Text;
@@ -70,6 +83,7 @@ export class LabScene extends Phaser.Scene {
     this.radarBoxes = [];
     this.busy = false;
     this.cameras.main.setBackgroundColor(PALETTE.uiDark);
+    this.add.image(0, Y.topBar, 'bg_lab', 0).setOrigin(0, 0);
 
     // ---- Bar atas
     this.add.rectangle(0, 0, W, Y.topBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
@@ -112,8 +126,14 @@ export class LabScene extends Phaser.Scene {
 
     // ---- Bahagian atas: barista, cawan & hasil
     this.add.rectangle(4, Y.divider, W - 8, 1, hex(PALETTE.brown1)).setOrigin(0, 0);
-    this.drawBarista(220, Y.table - 34);
-    this.cup = this.add.graphics();
+    this.barista = this.add.sprite(BARISTA_X, Y.table + 2, 'barista', frame(this, 'barista', 'idle')).setOrigin(0.5, 1);
+    // Meja dilukis semula di depan kaki barista
+    this.add.rectangle(0, Y.table, W, 6, hex(PALETTE.coffee3)).setOrigin(0, 0);
+    this.add.rectangle(0, Y.table, W, 1, hex(PALETTE.coffee4)).setOrigin(0, 0);
+    this.cupLiquid = this.add.image(CUP_X, Y.table + 1, 'cups', 0).setOrigin(0.5, 1);
+    this.cupTopping = this.add.image(CUP_X, Y.table + 1, 'cups', 0).setOrigin(0.5, 1);
+    this.cupFront = this.add.image(CUP_X, Y.table + 1, 'cups', 0).setOrigin(0.5, 1);
+    this.sparkle = this.add.sprite(CUP_X, Y.table + 1, 'cups', frame(this, 'cups', 'sparkle_0')).setOrigin(0.5, 1).setVisible(false);
     this.drawCup();
 
     const barRow = (y: number, label: string, color: string) => {
@@ -229,14 +249,34 @@ export class LabScene extends Phaser.Scene {
   }
 
   private showResult(out: LabOutcome): void {
-    const t = this.ctx.texts;
     const { result } = out;
 
-    // Bar naik dengan easing, nombor bergulung
+    // Barista kacau -> minum -> jeda -> reaksi (SPEC §10)
     this.sedapBar.width = 0;
     this.crazyBar.width = 0;
+    this.sedapNum.setText('-');
+    this.crazyNum.setText('-');
     this.gradeText.setText('');
     this.reaction.setText('...');
+    this.sparkle.setVisible(false).stop();
+    this.setRadarIdle();
+    this.barista.play('barista_stir');
+    playSfx(this.pick.bentuk === 'blended' ? 'blender' : 'pour');
+    this.time.delayedCall(ANIM.stir, () => {
+      this.barista.stop().setFrame(frame(this, 'barista', 'drink'));
+      playSfx('drink');
+    });
+    this.time.delayedCall(ANIM.stir + ANIM.drink + ANIM.pause, () => {
+      this.barista.setFrame(frame(this, 'barista', 'react_' + MOOD[result.gred]));
+      this.showBars(out);
+    });
+  }
+
+  private showBars(out: LabOutcome): void {
+    const t = this.ctx.texts;
+    const { result } = out;
+    const sfx = GRADE_SFX[result.gred];
+    if (sfx && !out.discovery) playSfx(sfx);
     this.tweens.addCounter({
       from: 0,
       to: 1,
@@ -254,6 +294,7 @@ export class LabScene extends Phaser.Scene {
         this.reaction.setText(`"${t.baristaReaction(result.gred)}"`);
         this.showRadar(out);
         if (result.gred === 'F' || result.gred === 'SSS') this.cameras.main.shake(ANIM.shake, 0.01);
+        if (result.gred === 'SSS') this.sparkle.setVisible(true).play('cup_sparkle');
         if (out.discovery) this.showDiscovery(out);
 
         this.toast(t.ui('mi_gained', { n: out.miGained }), PALETTE.teal);
@@ -304,57 +345,58 @@ export class LabScene extends Phaser.Scene {
     const parts = [banner, a, b];
     parts.forEach((p) => p.setScale(0.2));
     this.tweens.add({ targets: parts, scale: 1, duration: 300, ease: 'Back.easeOut' });
-    this.time.delayedCall(2200, () =>
-      this.tweens.add({ targets: parts, alpha: 0, duration: 300, onComplete: () => parts.forEach((p) => p.destroy()) }),
-    );
+    playSfx('discovery');
+    this.confetti();
+    // Kad terbang masuk ke butang Buku
+    this.time.delayedCall(1800, () => {
+      this.tweens.add({ targets: [a, b], alpha: 0, duration: 200 });
+      this.tweens.add({
+        targets: banner,
+        x: this.bookBtn.bg.x + this.bookBtn.bg.width / 2,
+        y: this.bookBtn.bg.y + this.bookBtn.bg.height / 2,
+        scaleX: 0.12,
+        scaleY: 0.4,
+        duration: 500,
+        ease: 'Cubic.easeIn',
+        onComplete: () => {
+          parts.forEach((p) => p.destroy());
+          this.tweens.add({ targets: this.bookBtn.bg, scaleY: 1.15, duration: 90, yoyo: true, repeat: 1 });
+        },
+      });
+    });
   }
 
-  // ---------------------------------------------------------------- lukisan placeholder
-
-  private drawBarista(x: number, y: number): void {
-    const g = this.add.graphics();
-    g.fillStyle(hex(PALETTE.peach)).fillRect(x - 6, y, 12, 12); // kepala
-    g.fillStyle(hex(PALETTE.coffee1)).fillRect(x - 7, y - 2, 14, 4); // rambut
-    g.fillStyle(hex(PALETTE.cream)).fillRect(x - 8, y + 12, 16, 22); // baju
-    g.fillStyle(hex(PALETTE.green2)).fillRect(x - 6, y + 16, 12, 18); // apron
-    g.fillStyle(hex(PALETTE.coffee3)).fillRect(4, y + 34, W - 8, 6); // meja
+  /** Confetti piksel jatuh dari atas. */
+  private confetti(): void {
+    const colors = [PALETTE.red, PALETTE.yellow, PALETTE.lime, PALETTE.teal, PALETTE.pink, PALETTE.purple, PALETTE.orange, PALETTE.blue];
+    for (let i = 0; i < 48; i++) {
+      const c = colors[i % colors.length];
+      const bit = this.add.rectangle(Math.random() * W, -10 - Math.random() * 60, 3, 3, hex(c)).setDepth(12);
+      this.tweens.add({
+        targets: bit,
+        y: 200 + Math.random() * 220,
+        x: bit.x + (Math.random() - 0.5) * 80,
+        angle: Math.random() * 720,
+        duration: 1200 + Math.random() * 900,
+        ease: 'Quad.easeIn',
+        onComplete: () => bit.destroy(),
+      });
+    }
   }
+
+  // ---------------------------------------------------------------- cawan (sprite berlapis)
 
   private drawCup(): void {
-    const g = this.cup;
-    g.clear();
     const { base, flavour, topping, bentuk } = this.pick;
-    const cx = 120;
-    const bottom = Y.table;
     const colorOf = (i: Ingredient | null): string | null => (i ? PALETTE[FAMILY_COLOR[i.family] ?? 'tan'] : null);
+    const b = bentuk ?? 'iced';
     const liquidSrc = [colorOf(base), colorOf(flavour)].filter((c): c is string => c !== null);
-    const liquid = liquidSrc.length ? mixToPalette(liquidSrc) : PALETTE.brown1;
-    const tall = bentuk !== 'hot';
-    const w = tall ? 22 : 26;
-    const h = tall ? 34 : 24;
-    const x = cx - w / 2;
-    const y = bottom - h;
-
-    g.lineStyle(1, hex(PALETTE.outline));
-    g.fillStyle(hex(PALETTE.lightTeal), bentuk === 'hot' ? 0 : 0.35).fillRect(x, y, w, h);
-    g.fillStyle(hex(liquid)).fillRect(x + 1, y + 4, w - 2, h - 5);
-    if (bentuk === 'hot') {
-      g.fillStyle(hex(PALETTE.cream)).fillRect(x, y, w, h).fillStyle(hex(liquid)).fillRect(x + 2, y + 2, w - 4, 4);
-      g.strokeRect(x + w, y + 6, 5, 10); // pemegang mug
-      g.fillStyle(hex(PALETTE.beige));
-      for (let i = 0; i < 3; i++) g.fillRect(x + 5 + i * 7, y - 8 - (i % 2) * 3, 2, 5); // wap
-    } else if (bentuk === 'iced') {
-      g.fillStyle(hex(PALETTE.white), 0.8);
-      g.fillRect(x + 3, y + 8, 6, 6).fillRect(x + 12, y + 14, 6, 6).fillRect(x + 5, y + 22, 6, 6);
-    } else if (bentuk === 'blended') {
-      g.fillStyle(hex(PALETTE.cream)).fillRect(x + 2, y - 6, w - 4, 6).fillRect(x + 6, y - 9, w - 12, 3);
-    } else if (bentuk === 'sparkling') {
-      g.fillStyle(hex(PALETTE.white), 0.9);
-      for (let i = 0; i < 5; i++) g.fillRect(x + 3 + ((i * 7) % (w - 6)), y + 8 + i * 5, 2, 2);
-    }
-    const topColor = colorOf(topping);
-    if (topColor) g.fillStyle(hex(topColor)).fillRect(x + 1, y + 2, w - 2, 4);
-    g.strokeRect(x, y, w, h);
+    this.cupLiquid.setFrame(frame(this, 'cups', b + '_liquid')).setVisible(liquidSrc.length > 0);
+    if (liquidSrc.length) this.cupLiquid.setTint(hex(mixToPalette(liquidSrc)));
+    const top = colorOf(topping);
+    this.cupTopping.setFrame(frame(this, 'cups', b + '_topping')).setVisible(top !== null);
+    if (top) this.cupTopping.setTint(hex(top));
+    this.cupFront.setFrame(frame(this, 'cups', b + '_front')).setAlpha(bentuk ? 1 : 0.5);
   }
 
   // ---------------------------------------------------------------- tetapan & toast
@@ -396,6 +438,14 @@ export class LabScene extends Phaser.Scene {
             },
             { label: t.ui('cancel'), onClick: () => {} },
           ]),
+      },
+      {
+        label: isSoundOn() ? t.ui('sound_on') : t.ui('sound_off'),
+        fill: PALETTE.blue2,
+        onClick: () => {
+          setSoundOn(!isSoundOn());
+          this.openSettings();
+        },
       },
       { label: t.ui('close'), onClick: () => {} },
     ]);

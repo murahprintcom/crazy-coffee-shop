@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
+import { initSfx } from '../audio/sfx';
 import { DATA_FILES } from '../data/load';
 import { initContext } from '../game';
+import { createAnims, preloadSprites } from '../ui/sprites';
 
-// Muat semua fail JSON sebelum masuk game
+// Muat semua fail JSON & sprite sebelum masuk game
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('Boot');
@@ -12,10 +14,13 @@ export class BootScene extends Phaser.Scene {
     for (const [key, path] of Object.entries(DATA_FILES)) {
       this.load.json(key, path);
     }
+    preloadSprites(this);
   }
 
   create(): void {
-    initContext(this);
+    const ctx = initContext(this);
+    createAnims(this, ctx.customers.customers.map((c) => c.id));
+    initSfx(this);
     this.scene.start('Title');
   }
 }

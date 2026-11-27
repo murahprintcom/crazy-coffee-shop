@@ -1,33 +1,46 @@
-# Crazy Coffee Shop — Art Direction v0.1
+# Crazy Coffee Shop — Art Direction v0.2
 
 Panduan untuk Claude Code jana sprite secara programmatik (pixel grid → PNG). Ikut panduan ni supaya semua asset nampak satu keluarga.
 
-## 1. Gaya
-- **16-bit pixel art**, rasa SNES / Stardew Valley, tapi lebih cerah dan lawak.
+> **v0.2 (27 Nov 2026):** Hemsem pilih **Gaya C "Retro Hangat"** dari proposal (`docs/style-proposal/`) dan palette baru **"Pasar Malam"** yang lebih meriah. Watak kini 20×36.
+
+## 1. Gaya — "Retro Hangat"
+- **16-bit pixel art**, rasa SNES / Stardew Valley, tapi lebih cerah dan lawak. **Warna mesti vibrant dan meriah.**
+- **Watak:** badan langsing (kepala ~1/3 tinggi), muka ringkas (mata 1×2, pipi merah jambu), aksesori jelas untuk kenal jenis customer.
 - **Mood:** kedai kopi Malaysia yang meriah dan sedikit huru-hara. Hangat (kayu, kopi, lampu kuning) + warna pop untuk drink gila.
-- **Outline:** 1px, guna warna gelap palette (bukan hitam tulen) — `#2b1d1a`.
+- **Outline:** 1px, warna gelap palette (bukan hitam tulen) — `#1a1024`.
 - **Shading:** maksimum 3 tona bagi setiap warna (gelap, asas, terang). Cahaya datang dari **atas kiri**.
 - **Tiada anti-aliasing, tiada gradient, tiada blur.** Scale pixel-perfect sahaja (nearest-neighbour).
 - **Tiada logo, nama, maskot atau warna jenama sebenar** (termasuk rival dan bahan seperti malt coklat).
 
-## 2. Palette (32 warna, guna INI SAHAJA)
+## 2. Palette "Pasar Malam" (guna INI SAHAJA)
+14 warna asas × 3 tona (bayang / asas / terang) + outline + putih. Sumber kebenaran: `src/ui/palette.ts` (nama: `red`, `redDark`, `redLight`, ...).
 ```
-Gelap & neutral : #2b1d1a #4a3228 #6b4a3a #8f6b55 #b8937a #e0c4a8 #f6eadb #ffffff
-Kopi & kayu     : #3d2416 #5c3a21 #7d5230 #a8723f
-Merah & oren    : #8c2a2a #c94a3a #f07a4a #ffb470
-Kuning & krim   : #e0a82e #ffd75e #fff1a8
-Hijau           : #2f5a3a #4f8a4a #8cc45a #cfe88a
-Biru & teal     : #1f3d5c #2f6a8a #4fa8b8 #a8e0e0
-Ungu & pink     : #5a2f6a #9a4a8a #e07aa8 #ffc4d8
-UI gelap        : #1a1424
+Outline / UI gelap : #1a1024      Putih : #ffffff
+            bayang   asas     terang
+Merah     : #b0122f #ff2e4c #ff8a8a
+Oren      : #c8500e #ff8a1f #ffc06b
+Kuning    : #d49a00 #ffd81f #fff38a
+Lime      : #3d9a1c #7be33a #c6ff7a
+Hijau     : #0d6b3a #1fae4f #5fe08a
+Teal      : #0a7f86 #18c6c0 #8af2ea
+Biru      : #1a33a8 #2f6bff #8ab4ff
+Ungu      : #4b1a9c #8a3cf0 #c79bff
+Pink      : #c21f77 #ff5fb4 #ffc0e3
+Kulit     : #d9814f #ffc08a #ffe3c4
+Sawo      : #8a4a22 #c27a3c #e8aa6a
+Coklat    : #3a1a0c #6b3418 #9a5a2c
+Krim      : #e0b87a #fff1c9 #ffffff
+Kelabu    : #4a4f66 #8b93ad #c9cfe0
 ```
-Simpan sebagai `assets/palette.json`. Skrip jana sprite mesti tolak warna luar palette.
+`npm run sprites` simpan salinan ke `public/assets/palette.json` dan **tolak** apa-apa warna luar palette.
 
 ## 3. Saiz standard
 - **Resolusi game:** 270×480 (portrait), scale ikut skrin.
 - **Ikon bahan:** 16×16
-- **Cawan/drink:** 24×32 (ada 4 variasi bentuk)
-- **Karakter (barista, customer):** 16×32, 4 frame jalan + 1 frame idle + 1 frame reaksi
+- **Cawan/drink:** 24×32, 4 bentuk, setiap satu 3 lapisan: `_liquid` & `_topping` (topeng putih, diwarnakan dalam game) + `_front`
+- **Karakter (barista, customer):** **20×36**, customer: idle + 4 frame jalan + reaksi; barista: idle, kacau ×4, minum, 5 reaksi
+- **Bubble / ikon kecil:** 8×8
 - **Tile lantai/dinding:** 16×16
 - **UI panel:** 9-slice dari tile 8×8
 - **Font:** pixel font 8px (cadangan: tulis bitmap font sendiri, atau guna font pixel berlesen OFL)

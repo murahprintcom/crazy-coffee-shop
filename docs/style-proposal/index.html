@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Crazy Coffee Shop — Proposal Gaya Seni</title>
+<style>
+  :root { --bg: #1a1024; --card: #2a1d38; --ink: #fff1c9; --muted: #c9b8d8; --gold: #ffd81f; --pink: #ff5fb4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: .5px; }
+  h1 span { color: var(--gold); }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .card { background: var(--card); border-radius: 14px; padding: 20px; margin: 0 0 22px; border: 2px solid transparent; }
+  .card.rec { border-color: var(--gold); }
+  .head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tag { font-weight: 800; font-size: 22px; color: var(--gold); }
+  .name { font-weight: 700; font-size: 20px; }
+  .badge { background: var(--gold); color: #1a1024; font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 99px; }
+  img.sheet { width: 100%; height: auto; image-rendering: pixelated; border-radius: 8px; display: block; }
+  .labels { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  ul { margin: 12px 0 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  .pro { color: #7be33a; } .con { color: #ff8a8a; }
+  .pal img { width: 100%; height: 40px; image-rendering: pixelated; border-radius: 6px; }
+  .note { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Crazy Coffee Shop — <span>Proposal Gaya Seni</span></h1>
+  <p class="sub">3 pilihan gaya untuk watak &amp; item. Semua watak original CCS. Kita cuma rujuk <em>gaya</em> (chibi, outline tebal, warna meriah), bukan watak dari gambar rujukan.</p>
+
+  <section class="card rec">
+    <div class="head"><span class="tag">A</span><span class="name">Chibi Meriah</span><span class="badge">CADANGAN</span></div>
+    <img class="sheet" src="style-A.png" alt="Gaya A" />
+    <div class="labels"><span>Barista</span><span>Budak Office</span><span>Student U</span><span>Makcik</span><span>Mat Motor</span></div>
+    <div class="labels"><span>Drink Ais</span><span>Durian</span><span>Cili Padi</span><span>Budu</span><span>Cendol</span></div>
+    <ul>
+      <li>Paling dekat dengan gambar rujukan: kepala besar, badan kecil, outline gelap.</li>
+      <li>2 tona warna (asas + bayang) jadi nampak ada isi tapi tetap bersih.</li>
+      <li class="pro">+ Comel, ekspresif, senang nampak muka &amp; reaksi di skrin phone.</li>
+      <li class="con">− Watak lebih lebar (28px), jadi barisan customer di kedai lebih padat.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="head"><span class="tag">B</span><span class="name">Sticker Pop</span></div>
+    <img class="sheet" src="style-B.png" alt="Gaya B" />
+    <div class="labels"><span>Barista</span><span>Budak Office</span><span>Student U</span><span>Makcik</span><span>Mat Motor</span></div>
+    <div class="labels"><span>Drink Ais</span><span>Durian</span><span>Cili Padi</span><span>Budu</span><span>Cendol</span></div>
+    <ul>
+      <li>Chibi yang sama, tapi warna rata (tiada bayang) + <strong>sempadan putih macam sticker</strong>, mata lebih besar.</li>
+      <li class="pro">+ Paling "pop" dan mudah dibaca atas apa-apa latar. Sesuai untuk kad share &amp; merchandise sticker.</li>
+      <li class="con">− Kurang rasa "16-bit retro"; sempadan putih makan sedikit ruang.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="head"><span class="tag">C</span><span class="name">Retro Hangat</span></div>
+    <img class="sheet" src="style-C.png" alt="Gaya C" />
+    <div class="labels"><span>Barista</span><span>Budak Office</span><span>Student U</span><span>Makcik</span><span>Mat Motor</span></div>
+    <div class="labels"><span>Drink Ais</span><span>Durian</span><span>Cili Padi</span><span>Budu</span><span>Cendol</span></div>
+    <ul>
+      <li>Badan lebih tinggi &amp; langsing (rasa game farming 16-bit), 3 tona warna (bayang, asas, terang).</li>
+      <li class="pro">+ Paling dekat dengan ART-DIRECTION asal (16×32). Muat banyak customer dalam kedai.</li>
+      <li class="con">− Muka kecil, ekspresi kurang jelas di phone; kurang "lawak" berbanding A/B.</li>
+    </ul>
+  </section>
+
+  <section class="card pal">
+    <div class="head"><span class="name">Palette baru "Pasar Malam" (44 warna)</span></div>
+    <img src="palette.png" alt="Palette" />
+    <p class="note">Palette asal (32 warna) agak kusam. Palette baru: 14 warna asas × 3 tona (bayang / asas / terang) + outline gelap + putih. Lebih terang dan meriah. Kalau dipilih, ART-DIRECTION.md akan dikemas kini.</p>
+  </section>
+</main>
+</body>
+</html>
