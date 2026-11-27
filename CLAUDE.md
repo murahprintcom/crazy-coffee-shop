@@ -41,7 +41,7 @@ docs/
 2. **Logik dalam `src/core/` mesti tulen** (tiada Phaser, tiada DOM) supaya boleh di-test.
 3. **Formula resepi mesti sama dengan `reference/ccs_recipe_scorer.py`.** Semua kes dalam `tests/ccs_test_cases.json` mesti lulus. Guna `roundHalfEven()` (macam Python `round()`), bukan `Math.round()`. Senarai Signature SS/S dibaca dari JSON, jangan kira semula.
 4. **Jalankan `npm test` sebelum kata "siap".** Kalau ada test gagal, betulkan dulu.
-5. **Mobile-first:** landscape, resolusi asas 480×270 scale integer, butang minimum 32×32 px pada skala ×1, semua input tap/klik (tiada keyboard wajib).
+5. **Mobile-first:** **portrait** (keputusan Hemsem, 27 Nov 2026), resolusi asas 270×480, di komputer keluar sebagai jalur tegak di tengah, butang minimum 32×32 px pada skala ×1, semua input tap/klik (tiada keyboard wajib).
 6. **Pixel-perfect:** `pixelArt: true`, tiada smoothing, guna palette dalam `ART-DIRECTION.md` sahaja.
 7. **Kerja ikut milestone** dalam SPEC (M0 → M6). Habiskan satu, test, commit, baru ke seterusnya.
 8. **Commit kecil dan kerap** dengan mesej jelas dalam BM atau English.

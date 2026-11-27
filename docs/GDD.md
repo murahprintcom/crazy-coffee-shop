@@ -174,7 +174,7 @@ Butiran penuh: `claude/prototype/ART-DIRECTION.md`.
 ## 14. Teknikal (untuk Claude Code)
 
 - **Engine:** Phaser 3 + TypeScript + Vite (ringan, sesuai browser, senang AI tulis)
-- **Resolusi:** base 480×270 (16:9) di-scale pixel-perfect. Landscape. Mobile minta pusing ke landscape.
+- **Resolusi:** base 270×480 (9:16) di-scale pixel-perfect. **Portrait** (ditukar dari landscape, 27 Nov 2026). Di komputer keluar sebagai jalur tegak di tengah.
 - **Input:** tap/click sahaja (tak perlu keyboard), butang besar untuk mobile
 - **Save:** localStorage (auto-save hujung hari). Cloud save kemudian.
 - **Data-driven:** semua bahan, resepi Top 90, customer, rival, liga, event dalam fail JSON supaya senang tambah tanpa ubah code.

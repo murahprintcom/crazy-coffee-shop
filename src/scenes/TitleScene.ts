@@ -14,7 +14,13 @@ export class TitleScene extends Phaser.Scene {
     const { width, height } = this.scale;
 
     this.cameras.main.setBackgroundColor(PALETTE.uiDark);
-    makeText(this, width / 2, height / 2 - 20, texts.ui('title'), { fontSize: FONT.huge, color: PALETTE.cream, bold: true }).setOrigin(0.5);
+    makeText(this, width / 2, height / 2 - 20, texts.ui('title'), {
+      fontSize: FONT.huge,
+      color: PALETTE.cream,
+      bold: true,
+      align: 'center',
+      wordWrapWidth: width - 20,
+    }).setOrigin(0.5);
     const tap = makeText(this, width / 2, height / 2 + 20, texts.ui('tap_to_start'), { fontSize: FONT.big, color: PALETTE.yellow }).setOrigin(
       0.5,
     );

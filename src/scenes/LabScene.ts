@@ -9,8 +9,23 @@ import { FONT, makeText } from '../ui/text';
 
 // Masa animasi UI (ms)
 const ANIM = { bar: 600, toast: 1400, shake: 200, flash: 300 };
-const RIGHT_X = 258;
-const BAR_W = 110;
+const W = 270;
+const BAR_W = 150;
+// Kedudukan menegak (portrait 270x480), atas ke bawah
+const Y = {
+  topBar: 20,
+  table: 74,
+  sedap: 96,
+  crazy: 112,
+  radar: 132,
+  reaction: 148,
+  divider: 192,
+  firstRow: 198,
+  selection: 344,
+  test: 370,
+  toast: 418,
+  bottomBar: 432,
+};
 
 /** Lab Rasa (SPEC §9.1) — versi placeholder M2: kotak warna, tiada sprite. */
 export class LabScene extends Phaser.Scene {
@@ -49,8 +64,8 @@ export class LabScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(PALETTE.uiDark);
 
     // ---- Bar atas
-    this.add.rectangle(0, 0, 480, 18, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    this.topBar = makeText(this, 6, 9, '', { fontSize: FONT.normal }).setOrigin(0, 0.5);
+    this.add.rectangle(0, 0, W, Y.topBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    this.topBar = makeText(this, 4, Y.topBar / 2, '', { fontSize: FONT.small }).setOrigin(0, 0.5);
 
     // ---- Panel kiri: pilih bahan
     const ings = this.ctx.ingredients.ingredients;
@@ -61,13 +76,13 @@ export class LabScene extends Phaser.Scene {
       ['topping', 'slot_topping'],
     ];
     rows.forEach(([slot, labelKey], i) => {
-      new SlotPicker(this, 4, 22 + i * (ICON + 4), t.ui(labelKey).toUpperCase(), bySlot(slot), 4, (ing) => {
+      new SlotPicker(this, 4, Y.firstRow + i * (ICON + 4), t.ui(labelKey).toUpperCase(), bySlot(slot), 4, (ing) => {
         (this.pick as Record<string, unknown>)[slot] = ing;
         this.refreshSelection();
       });
     });
 
-    const bentukY = 22 + 3 * (ICON + 4);
+    const bentukY = Y.firstRow + 3 * (ICON + 4);
     makeText(this, 4, bentukY + ICON / 2, t.ui('slot_bentuk').toUpperCase(), { fontSize: FONT.small, color: PALETTE.beige }).setOrigin(0, 0.5);
     this.ctx.ingredients.bentuk.forEach((b, i) => {
       const btn = new Button(this, 44 + i * 50, bentukY, 48, ICON, t.bentuk(b), () => {
@@ -78,52 +93,55 @@ export class LabScene extends Phaser.Scene {
       this.bentukBtns.set(b, btn);
     });
 
-    this.selectionText = makeText(this, 4, 168, '', { fontSize: FONT.small, color: PALETTE.beige, wordWrapWidth: 244 });
-    this.testBtn = new Button(this, 60, 194, 130, ICON, t.ui('test'), () => this.doTest(), {
+    this.selectionText = makeText(this, 4, Y.selection, '', { fontSize: FONT.small, color: PALETTE.beige, wordWrapWidth: W - 8 });
+    this.testBtn = new Button(this, (W - 160) / 2, Y.test, 160, 36, t.ui('test'), () => this.doTest(), {
       fill: PALETTE.red2,
       fontSize: FONT.big,
     });
 
-    // ---- Panel kanan: hasil
-    this.add.rectangle(RIGHT_X - 4, 20, 1, 210, hex(PALETTE.brown1)).setOrigin(0, 0);
-    this.drawBarista(440, 30);
+    // ---- Bahagian atas: barista, cawan & hasil
+    this.add.rectangle(4, Y.divider, W - 8, 1, hex(PALETTE.brown1)).setOrigin(0, 0);
+    this.drawBarista(220, Y.table - 34);
     this.cup = this.add.graphics();
     this.drawCup();
 
     const barRow = (y: number, label: string, color: string) => {
-      makeText(this, RIGHT_X + 4, y, label, { fontSize: FONT.small, color: PALETTE.beige }).setOrigin(0, 0.5);
-      this.add.rectangle(RIGHT_X + 42, y, BAR_W, 8, hex(PALETTE.brown1)).setOrigin(0, 0.5);
-      const bar = this.add.rectangle(RIGHT_X + 42, y, 0, 8, hex(color)).setOrigin(0, 0.5);
-      const num = makeText(this, RIGHT_X + 46 + BAR_W, y, '-', { fontSize: FONT.normal }).setOrigin(0, 0.5);
+      makeText(this, 6, y, label, { fontSize: FONT.small, color: PALETTE.beige }).setOrigin(0, 0.5);
+      this.add.rectangle(46, y, BAR_W, 8, hex(PALETTE.brown1)).setOrigin(0, 0.5);
+      const bar = this.add.rectangle(46, y, 0, 8, hex(color)).setOrigin(0, 0.5);
+      const num = makeText(this, 50 + BAR_W, y, '-', { fontSize: FONT.normal }).setOrigin(0, 0.5);
       return [bar, num] as const;
     };
-    [this.sedapBar, this.sedapNum] = barRow(112, t.ui('sedap'), PALETTE.orange);
-    [this.crazyBar, this.crazyNum] = barRow(126, t.ui('crazy'), PALETTE.purple2);
+    [this.sedapBar, this.sedapNum] = barRow(Y.sedap, t.ui('sedap'), PALETTE.orange);
+    [this.crazyBar, this.crazyNum] = barRow(Y.crazy, t.ui('crazy'), PALETTE.purple2);
 
-    makeText(this, 450, 104, t.ui('grade'), { fontSize: FONT.small, color: PALETTE.beige }).setOrigin(0.5);
-    this.gradeText = makeText(this, 450, 122, '-', { fontSize: FONT.huge, bold: true }).setOrigin(0.5);
+    makeText(this, 245, Y.sedap - 8, t.ui('grade'), { fontSize: FONT.small, color: PALETTE.beige }).setOrigin(0.5);
+    this.gradeText = makeText(this, 245, Y.crazy, '-', { fontSize: FONT.huge, bold: true }).setOrigin(0.5);
 
     // Radar
-    makeText(this, RIGHT_X + 4, 146, t.ui('radar_label'), { fontSize: FONT.small, color: PALETTE.beige }).setOrigin(0, 0.5);
+    makeText(this, 6, Y.radar, t.ui('radar_label'), { fontSize: FONT.small, color: PALETTE.beige }).setOrigin(0, 0.5);
     for (let i = 0; i < 3; i++) {
-      const box = this.add.rectangle(RIGHT_X + 42 + i * 14, 146, 11, 11, hex(PALETTE.cream)).setStrokeStyle(1, hex(PALETTE.outline));
+      const box = this.add.rectangle(51 + i * 14, Y.radar, 11, 11, hex(PALETTE.cream)).setStrokeStyle(1, hex(PALETTE.outline));
       this.radarBoxes.push(box);
     }
-    this.radarTarget = this.add.rectangle(RIGHT_X + 92, 146, 11, 11, hex(PALETTE.brown1)).setStrokeStyle(1, hex(PALETTE.outline));
-    this.radarMsg = makeText(this, RIGHT_X + 104, 146, '', { fontSize: FONT.small, wordWrapWidth: 112 }).setOrigin(0, 0.5);
+    this.radarTarget = this.add.rectangle(101, Y.radar, 11, 11, hex(PALETTE.brown1)).setStrokeStyle(1, hex(PALETTE.outline));
+    this.radarMsg = makeText(this, 112, Y.radar, '', { fontSize: FONT.small, wordWrapWidth: W - 116 }).setOrigin(0, 0.5);
     this.setRadarIdle();
 
-    this.reaction = makeText(this, RIGHT_X + 4, 162, t.ui('lab_hint'), {
+    this.reaction = makeText(this, 6, Y.reaction, t.ui('lab_hint'), {
       fontSize: FONT.normal,
       color: PALETTE.lightYellow,
-      wordWrapWidth: 212,
+      wordWrapWidth: W - 12,
     });
 
     // ---- Bar bawah
-    this.add.rectangle(0, 232, 480, 38, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    this.bookBtn = new Button(this, 4, 235, 150, ICON, '', () => this.toast(t.ui('coming_soon')), { fill: PALETTE.blue2 });
-    new Button(this, 165, 235, 150, ICON, t.ui('add_to_menu'), () => this.toast(t.ui('coming_soon')), { fill: PALETTE.green1 });
-    new Button(this, 326, 235, 150, ICON, `${t.ui('open_shop')} ▶`, () => this.toast(t.ui('coming_soon')), { fill: PALETTE.coffee3 });
+    this.add.rectangle(0, Y.bottomBar, W, 480 - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    const bw = (W - 16) / 3;
+    const by = Y.bottomBar + 6;
+    const opts = { fontSize: FONT.small };
+    this.bookBtn = new Button(this, 4, by, bw, 36, '', () => this.toast(t.ui('coming_soon')), { ...opts, fill: PALETTE.blue2 });
+    new Button(this, 8 + bw, by, bw, 36, t.ui('add_to_menu'), () => this.toast(t.ui('coming_soon')), { ...opts, fill: PALETTE.green1 });
+    new Button(this, 12 + bw * 2, by, bw, 36, `${t.ui('open_shop')} ▶`, () => this.toast(t.ui('coming_soon')), { ...opts, fill: PALETTE.coffee3 });
 
     this.refreshTopBar();
     this.refreshSelection();
@@ -141,8 +159,8 @@ export class LabScene extends Phaser.Scene {
     const t = this.ctx.texts;
     const s = this.ctx.state;
     this.topBar.setText(
-      `${t.ui('day')} ${s.day}   ${t.ui('currency')} ${s.money.toFixed(2)}   🔥${t.ui('hype')} ${Math.round(s.hype)}   ` +
-        `⭐${t.ui('reputation_short')} ${Math.round(s.reputation)}   📘${t.ui('mata_ilmu_short')} ${s.mataIlmu}`,
+      `${t.ui('day')} ${s.day}  ${t.ui('currency')}${s.money.toFixed(2)}  🔥${Math.round(s.hype)}  ` +
+        `⭐${Math.round(s.reputation)}  📘${s.mataIlmu} ${t.ui('mata_ilmu_short')}`,
     );
     this.bookBtn.setText(`📘 ${t.ui('book_button', { n: s.discovered.length, total: this.ctx.top90.length })}`);
   }
@@ -259,9 +277,9 @@ export class LabScene extends Phaser.Scene {
     this.cameras.main.flash(ANIM.flash, 255, 255, 255);
     const color = PALETTE[GRADE_COLOR[top.tier]];
     const title = top.name ?? t.ui('discovery_tier', { tier: top.tier });
-    const banner = this.add.rectangle(240, 120, 300, 60, hex(PALETTE.uiDark)).setStrokeStyle(2, hex(color)).setDepth(10);
-    const a = makeText(this, 240, 108, t.ui('discovery'), { fontSize: FONT.huge, color, bold: true }).setOrigin(0.5).setDepth(11);
-    const b = makeText(this, 240, 134, title, { fontSize: FONT.big, color: PALETTE.cream }).setOrigin(0.5).setDepth(11);
+    const banner = this.add.rectangle(W / 2, 140, W - 20, 60, hex(PALETTE.uiDark)).setStrokeStyle(2, hex(color)).setDepth(10);
+    const a = makeText(this, W / 2, 128, t.ui('discovery'), { fontSize: FONT.huge, color, bold: true }).setOrigin(0.5).setDepth(11);
+    const b = makeText(this, W / 2, 154, title, { fontSize: FONT.big, color: PALETTE.cream }).setOrigin(0.5).setDepth(11);
     const parts = [banner, a, b];
     parts.forEach((p) => p.setScale(0.2));
     this.tweens.add({ targets: parts, scale: 1, duration: 300, ease: 'Back.easeOut' });
@@ -278,15 +296,15 @@ export class LabScene extends Phaser.Scene {
     g.fillStyle(hex(PALETTE.coffee1)).fillRect(x - 7, y - 2, 14, 4); // rambut
     g.fillStyle(hex(PALETTE.cream)).fillRect(x - 8, y + 12, 16, 22); // baju
     g.fillStyle(hex(PALETTE.green2)).fillRect(x - 6, y + 16, 12, 18); // apron
-    g.fillStyle(hex(PALETTE.coffee3)).fillRect(RIGHT_X, y + 34, 220, 6); // meja
+    g.fillStyle(hex(PALETTE.coffee3)).fillRect(4, y + 34, W - 8, 6); // meja
   }
 
   private drawCup(): void {
     const g = this.cup;
     g.clear();
     const { base, flavour, topping, bentuk } = this.pick;
-    const cx = 320;
-    const bottom = 98;
+    const cx = 120;
+    const bottom = Y.table;
     const colorOf = (i: Ingredient | null): string | null => (i ? PALETTE[FAMILY_COLOR[i.family] ?? 'tan'] : null);
     const liquidSrc = [colorOf(base), colorOf(flavour)].filter((c): c is string => c !== null);
     const liquid = liquidSrc.length ? mixToPalette(liquidSrc) : PALETTE.brown1;
@@ -321,14 +339,14 @@ export class LabScene extends Phaser.Scene {
   // ---------------------------------------------------------------- toast
 
   private toast(msg: string, color: string = PALETTE.cream): void {
-    const txt = makeText(this, 240, 214, msg, { fontSize: FONT.normal, color, align: 'center' }).setOrigin(0.5).setDepth(20);
+    const txt = makeText(this, W / 2, Y.toast, msg, { fontSize: FONT.normal, color, align: 'center' }).setOrigin(0.5).setDepth(20);
     const bg = this.add
-      .rectangle(240, 214, txt.width + 10, txt.height + 4, hex(PALETTE.uiDark))
+      .rectangle(W / 2, Y.toast, txt.width + 10, txt.height + 4, hex(PALETTE.uiDark))
       .setStrokeStyle(1, hex(color))
       .setDepth(19);
     this.tweens.add({
       targets: [txt, bg],
-      y: 200,
+      y: Y.toast - 14,
       alpha: 0,
       delay: ANIM.toast * 0.6,
       duration: ANIM.toast * 0.4,

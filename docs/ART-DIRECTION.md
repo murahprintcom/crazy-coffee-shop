@@ -24,7 +24,7 @@ UI gelap        : #1a1424
 Simpan sebagai `assets/palette.json`. Skrip jana sprite mesti tolak warna luar palette.
 
 ## 3. Saiz standard
-- **Resolusi game:** 480×270, scale integer (×2, ×3, ×4) ikut skrin.
+- **Resolusi game:** 270×480 (portrait), scale ikut skrin.
 - **Ikon bahan:** 16×16
 - **Cawan/drink:** 24×32 (ada 4 variasi bentuk)
 - **Karakter (barista, customer):** 16×32, 4 frame jalan + 1 frame idle + 1 frame reaksi

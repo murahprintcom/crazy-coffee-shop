@@ -17,7 +17,7 @@ Kalau ya, kita teruskan ke cari bahan, rival dan liga. Kalau tak, kita baiki Lab
 - Ringkasan hari + teaser esok
 - Duit, Hype, Reputasi, Mata Ilmu
 - Save/load (localStorage)
-- Mobile + desktop browser, landscape
+- Mobile + desktop browser, **portrait** (270×480)
 
 **Luar skop (prototype seterusnya)**
 Cari bahan & mini-game, stok/luput bahan, rival & ranking, liga, app Riuh, Cabaran Harian, staf, upgrade, event, muzik, cutscene, kad share.
@@ -96,7 +96,8 @@ _(Prototype tunjuk slot mana yang betul terus. Versi penuh nanti: asas tunjuk bi
 ```
 Lab Rasa ialah "rumah". Bar atas sentiasa tunjuk: Hari · Duit · Hype · Reputasi · Mata Ilmu.
 
-## 9. Wireframe (480×270)
+## 9. Wireframe
+> **Nota (27 Nov 2026):** game ditukar ke **portrait 270×480**. Wireframe di bawah asalnya untuk landscape — kandungan sama, tapi susunan jadi menegak (hasil di atas, pilih bahan di tengah, butang navigasi di bawah).
 ### 9.1 Lab Rasa
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -185,7 +186,7 @@ Teaser esok mesti **betul-betul berlaku** (contoh: esok share Mat Motor ×2).
 - [ ] Radar Rasa betul (uji: test 2 bahan Legendary → 2 🟩)
 - [ ] Jumpa Legendary → DISCOVERY + masuk Buku Resepi + kekal selepas refresh
 - [ ] Drink SSS jual lebih banyak & untung lebih dari drink C dalam hari yang sama (semak log)
-- [ ] Jalan lancar di phone Android (Chrome) dan iPhone (Safari), landscape, butang senang ditekan
+- [ ] Jalan lancar di phone Android (Chrome) dan iPhone (Safari), portrait, butang senang ditekan
 - [ ] Semua teks dari `ccs_text_bm.json`, semua nombor dari JSON
 - [ ] Build static (`npm run build`) boleh diletak di subfolder `gilagames.com/ccs/`
 
