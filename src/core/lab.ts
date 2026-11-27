@@ -31,8 +31,14 @@ export interface GameState {
   hintsOpened: Record<string, number>;
   /** Menu kedai (id resepi), dipakai mulai M4. */
   menu: string[];
-  /** Novelty setiap drink dalam menu (0.5–1.0), dipakai mulai M4. */
+  /** Novelty setiap drink (0.5–1.0). Kekal walaupun dibuang dari menu. */
   novelty: Record<string, number>;
+  /** Hari bila drink dibuang dari menu (untuk reset novelty). */
+  menuRemovedDay: Record<string, number>;
+  /** Event yang berlaku HARI INI (dipilih semalam sebagai teaser). */
+  todayEvent: string | null;
+  /** Tolakan reputasi yang akan dikenakan hujung hari ini (Viral Roast semalam). */
+  pendingReputationHit: number;
 }
 
 export function newGameState(econ: EconomyData): GameState {
@@ -49,6 +55,9 @@ export function newGameState(econ: EconomyData): GameState {
     hintsOpened: {},
     menu: [],
     novelty: {},
+    menuRemovedDay: {},
+    todayEvent: null,
+    pendingReputationHit: 0,
   };
 }
 
@@ -135,6 +144,7 @@ export function runLabTest(
   if (state.failStreak >= MI.failStreakForAchievement && unlock('chef_racun')) miGained += MI.failStreakBonus;
   if (discovery?.tier === 'SSS') unlock('first_sss');
   if (result.crazy >= econ.achievementRules.beraniMatiCrazyMin) unlock('berani_mati');
+  if (state.discovered.length >= econ.achievementRules.bukuSeparuhCount) unlock('buku_separuh');
 
   state.mataIlmu += miGained;
 

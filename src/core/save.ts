@@ -60,6 +60,9 @@ export function deserialize(raw: string | null, econ: EconomyData): GameState | 
     hintsOpened: rec('hintsOpened'),
     menu: arr('menu'),
     novelty: rec('novelty'),
+    menuRemovedDay: rec('menuRemovedDay'),
+    todayEvent: typeof s.todayEvent === 'string' ? s.todayEvent : null,
+    pendingReputationHit: num('pendingReputationHit'),
   };
 }
 

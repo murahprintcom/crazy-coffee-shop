@@ -120,10 +120,54 @@ export interface EconomyData {
     failStreakForAchievement: number;
     failStreakBonus: number;
   };
-  achievementRules: { beraniMatiCrazyMin: number };
+  achievementRules: { beraniMatiCrazyMin: number; makcikApprovedCount: number; bukuSeparuhCount: number };
   /** Kos Mata Ilmu untuk petunjuk ke-1, ke-2, ke-3 Legendary. */
   hintCostMI: number[];
+  visitorsBase: number;
+  leagueMult: Record<string, number>;
+  league: string;
+  buyBase: number;
+  buyCap: number;
+  gradeDemand: Record<string, number>;
+  gradeMarkup: Record<string, number>;
+  gradeHype: Record<string, number>;
+  hypeMax: number;
+  hypeDecayPerDay: number;
+  reputationRange: [number, number];
+  reputationPerHappyCustomer: number;
+  reputationPerUnhappyCustomer: number;
+  noveltyDecayPerDay: number;
+  noveltyMin: number;
+  noveltyResetDays: number;
+  viralRoast: { hypeMult: number; days: number; reputationHit: number };
+  menuMaxDrinks: number;
+  menuMinDrinks: number;
+  dayLengthSeconds: number;
+  daySpeedOptions: number[];
+  dayEvents: Record<string, DayEvent>;
   [key: string]: unknown;
+}
+
+export interface DayEvent {
+  shareMult?: Record<string, number>;
+  bentukDemandMult?: Partial<Record<Bentuk, number>>;
+}
+
+export interface CustomerType {
+  id: string;
+  name: string;
+  share: number;
+  budget: number;
+  pref: Record<string, number>;
+  crazyPref: number;
+  groupSize?: [number, number];
+  spriteHint: string;
+}
+
+export interface CustomersData {
+  seleraParams: { profileDiv: number; crazyCenter: number; crazyDiv: number; weight: number; min: number; max: number };
+  budgetParams: { stretchLimit: number; stretchMult: number };
+  customers: CustomerType[];
 }
 
 export interface TextData {
@@ -133,5 +177,15 @@ export interface TextData {
   achievements: Record<string, { name: string; desc: string }>;
   recipe_book_hints: Record<string, string[]>;
   drink_name_generator: { prefix: string[]; style: string[]; templates: string[] };
+  customer_comment: Record<string, string[]>;
+  day_summary: {
+    title: string;
+    good: string[];
+    bad: string[];
+    teaser: Record<string, string>;
+    today_event: Record<string, string>;
+    bubble: Record<string, string>;
+    [key: string]: unknown;
+  };
   [key: string]: unknown;
 }

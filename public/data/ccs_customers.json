@@ -3,6 +3,8 @@
   "note": "4 jenis customer untuk Prototype 1. pref: -1 (benci) hingga +1 (suka) bagi setiap tag rasa. crazyPref: -1 takut benda pelik, +1 suka benda pelik. budget dalam RM. share = peratus pengunjung.",
   "selera_formula": "affinity = sum(pref[tag] * profile[tag]/10) / sum(|pref|);  crazyFactor = crazyPref * (CRAZY - 50) / 100;  selera = clamp(1 + 0.3 * (affinity + crazyFactor), 0.7, 1.3)",
   "budget_rule": "harga <= budget: ok. budget < harga <= budget*1.5: peluang beli x0.5. harga > budget*1.5: tak beli.",
+  "seleraParams": {"profileDiv": 10, "crazyCenter": 50, "crazyDiv": 100, "weight": 0.3, "min": 0.7, "max": 1.3},
+  "budgetParams": {"stretchLimit": 1.5, "stretchMult": 0.5},
   "customers": [
     {
       "id": "budak_office",
@@ -45,6 +47,7 @@
       "budget": 10,
       "pref": {"pedas": 0.9, "masin": 0.5, "manis": 0.4, "umami": 0.3},
       "crazyPref": 0.4,
+      "groupSize": [2, 3],
       "arriveWindow": "lewat",
       "patience": "rendah",
       "spriteHint": "helmet di tangan, jaket",

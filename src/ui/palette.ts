@@ -92,6 +92,14 @@ export const FAMILY_COLOR: Record<string, PaletteName> = {
   jeli: 'teal',
 };
 
+/** Warna placeholder customer (sebelum sprite di M5). */
+export const CUSTOMER_COLOR: Record<string, PaletteName> = {
+  budak_office: 'blue2',
+  student: 'purple2',
+  makcik: 'pink',
+  mat_motor: 'red1',
+};
+
 /** Warna gred (SSS emas, SS perak, S gangsa). */
 export const GRADE_COLOR: Record<string, PaletteName> = {
   SSS: 'yellow',

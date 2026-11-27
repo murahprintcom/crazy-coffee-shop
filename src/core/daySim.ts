@@ -1,0 +1,282 @@
+// Simulasi satu hari jualan (SPEC §6). TULEN: tiada Phaser, tiada DOM.
+// Seluruh hari dikira sekali gus; scene Kedai cuma "main semula" senarai lawatan.
+
+import type { Bentuk, CustomerType, CustomersData, DayEvent, EconomyData, RecipeKey } from '../data/types';
+import { decayNovelty, noveltyOf, sellPrice } from './economy';
+import type { GameState } from './lab';
+import { randInt, weightedIndex } from './random';
+import { type Grade, type Kuadran, type RecipeScorer, roundHalfEven, roundTo } from './recipe';
+import type { Rng } from './text';
+
+export interface MenuDrink {
+  id: string;
+  recipe: RecipeKey;
+  gred: Grade;
+  kuadran: Kuadran;
+  sedap: number;
+  crazy: number;
+  kos: number;
+  price: number;
+  novelty: number;
+  profile: Record<string, number>;
+}
+
+/** Kumpul maklumat setiap drink dalam menu untuk hari ini. */
+export function buildMenuDrinks(state: GameState, scorer: RecipeScorer, econ: EconomyData): MenuDrink[] {
+  return state.menu
+    .filter((id) => state.tested[id])
+    .map((id) => {
+      const recipe = state.tested[id].recipe;
+      const r = scorer.score(recipe);
+      const b = scorer.ingredient(recipe.base);
+      const f = scorer.ingredient(recipe.flavour);
+      const t = scorer.ingredient(recipe.topping);
+      return {
+        id,
+        recipe,
+        gred: r.gred,
+        kuadran: r.kuadran,
+        sedap: r.sedap,
+        crazy: r.crazy,
+        kos: r.kos,
+        price: sellPrice(r.kos, r.gred, econ),
+        novelty: noveltyOf(state, id),
+        profile: scorer.profile(b, f, t),
+      };
+    });
+}
+
+/** Selera customer terhadap satu drink (formula dalam ccs_customers.json). */
+export function selera(c: CustomerType, profile: Record<string, number>, crazy: number, p: CustomersData['seleraParams']): number {
+  let sum = 0;
+  let norm = 0;
+  for (const [tag, pref] of Object.entries(c.pref)) {
+    sum += pref * ((profile[tag] ?? 0) / p.profileDiv);
+    norm += Math.abs(pref);
+  }
+  const affinity = norm > 0 ? sum / norm : 0;
+  const crazyFactor = (c.crazyPref * (crazy - p.crazyCenter)) / p.crazyDiv;
+  return Math.max(p.min, Math.min(p.max, 1 + p.weight * (affinity + crazyFactor)));
+}
+
+/** Pengunjung = round(base × liga × (1 + Hype/100) × (1 + Reputasi/200)). */
+export function visitorCount(hype: number, reputation: number, econ: EconomyData): number {
+  const league = econ.leagueMult[econ.league] ?? 1;
+  return Math.max(0, roundHalfEven(econ.visitorsBase * league * (1 + hype / 100) * (1 + reputation / 200)));
+}
+
+/** Faktor bajet: dalam bajet 1.0; sedikit lebih 0.5; terlalu mahal 0. */
+export function budgetFactor(price: number, budget: number, p: CustomersData['budgetParams']): number {
+  if (price <= budget) return 1;
+  if (price <= budget * p.stretchLimit) return p.stretchMult;
+  return 0;
+}
+
+export type VisitOutcome = 'bought' | 'budget' | 'no_buy' | 'no_menu';
+
+export interface Visit {
+  /** Masa tiba, 0 (buka) hingga 1 (tutup). */
+  t: number;
+  customerId: string;
+  groupSize: number;
+  drinkId: string | null;
+  outcome: VisitOutcome;
+  /** Kumpulan komen: kuadran drink kalau beli, atau 'tak_cukup_duit' / 'takde_menu_sesuai'. */
+  commentGroup: string;
+  /** Kunci emoji dalam day_summary.bubble. */
+  bubble: string;
+  price: number;
+  revenue: number;
+  cost: number;
+}
+
+export interface DayResult {
+  visits: Visit[];
+  visitors: number;
+  sold: number;
+  revenue: number;
+  cost: number;
+  profit: number;
+  soldBy: Record<string, number>;
+  profitBy: Record<string, number>;
+  /** Pelanggan puas (beli JACKPOT/Steady) ikut jenis. */
+  happyBy: Record<string, number>;
+  hypeGain: number;
+  reputationDelta: number;
+  roastSold: boolean;
+}
+
+export interface SimInput {
+  menu: MenuDrink[];
+  customers: CustomersData;
+  econ: EconomyData;
+  hype: number;
+  reputation: number;
+  event: DayEvent | null;
+  rng: Rng;
+}
+
+const HAPPY: Kuadran[] = ['JACKPOT', 'Steady'];
+
+export function simulateDay(input: SimInput): DayResult {
+  const { menu, customers, econ, event, rng } = input;
+  const total = visitorCount(input.hype, input.reputation, econ);
+  const shareMult = event?.shareMult ?? {};
+  const shares = customers.customers.map((c) => c.share * (shareMult[c.id] ?? 1));
+  const bentukMult = (b: Bentuk) => event?.bentukDemandMult?.[b] ?? 1;
+
+  const res: DayResult = {
+    visits: [],
+    visitors: 0,
+    sold: 0,
+    revenue: 0,
+    cost: 0,
+    profit: 0,
+    soldBy: {},
+    profitBy: {},
+    happyBy: {},
+    hypeGain: 0,
+    reputationDelta: 0,
+    roastSold: false,
+  };
+
+  let remaining = total;
+  while (remaining > 0) {
+    const c = customers.customers[weightedIndex(shares, rng)];
+    const group = c.groupSize ? Math.min(remaining, randInt(rng, c.groupSize[0], c.groupSize[1])) : 1;
+    remaining -= group;
+
+    const visit: Visit = {
+      t: 0,
+      customerId: c.id,
+      groupSize: group,
+      drinkId: null,
+      outcome: 'no_menu',
+      commentGroup: 'takde_menu_sesuai',
+      bubble: 'no_buy',
+      price: 0,
+      revenue: 0,
+      cost: 0,
+    };
+
+    // 1–2. Pilih drink ikut tarikan = gradeDemand × selera × novelty
+    const demand = menu.map((d) => econ.gradeDemand[d.gred] * bentukMult(d.recipe.bentuk));
+    const sel = menu.map((d) => selera(c, d.profile, d.crazy, customers.seleraParams));
+    const pull = menu.map((d, i) => demand[i] * sel[i] * d.novelty);
+    const idx = weightedIndex(pull, rng);
+    if (idx >= 0) {
+      const d = menu[idx];
+      visit.drinkId = d.id;
+      visit.price = d.price;
+      // 3. Peluang beli
+      const bf = budgetFactor(d.price, c.budget, customers.budgetParams);
+      const chance = Math.min(econ.buyCap, econ.buyBase * pull[idx] * bf);
+      if (bf > 0 && rng() < chance) {
+        // 4. Beli (seluruh kumpulan order drink sama)
+        visit.outcome = 'bought';
+        visit.commentGroup = d.kuadran;
+        visit.bubble = d.kuadran;
+        visit.revenue = roundTo(d.price * group, 2);
+        visit.cost = roundTo(d.kos * group, 2);
+        res.sold += group;
+        res.revenue += visit.revenue;
+        res.cost += visit.cost;
+        res.soldBy[d.id] = (res.soldBy[d.id] ?? 0) + group;
+        res.profitBy[d.id] = roundTo((res.profitBy[d.id] ?? 0) + visit.revenue - visit.cost, 2);
+        if (HAPPY.includes(d.kuadran)) {
+          res.reputationDelta += econ.reputationPerHappyCustomer * group;
+          res.happyBy[c.id] = (res.happyBy[c.id] ?? 0) + group;
+        } else if (d.kuadran === 'Flop') {
+          res.reputationDelta += econ.reputationPerUnhappyCustomer * group;
+        } else {
+          res.roastSold = true;
+        }
+      } else if (bf === 0) {
+        visit.outcome = 'budget';
+        visit.commentGroup = 'tak_cukup_duit';
+        visit.bubble = 'budget';
+      } else {
+        visit.outcome = 'no_buy';
+        visit.commentGroup = 'takde_menu_sesuai';
+        visit.bubble = 'no_buy';
+      }
+    }
+    res.visits.push(visit);
+  }
+
+  // Sebar lawatan rata sepanjang hari
+  res.visits.forEach((v, i) => (v.t = (i + 0.5) / res.visits.length));
+  res.visitors = total;
+  res.revenue = roundTo(res.revenue, 2);
+  res.cost = roundTo(res.cost, 2);
+  res.profit = roundTo(res.revenue - res.cost, 2);
+
+  // Hype: Σ(cawan × CRAZY/100 × gradeHype), Viral Roast ×hypeMult
+  for (const d of menu) {
+    const cups = res.soldBy[d.id] ?? 0;
+    const mult = d.kuadran === 'Viral Roast' ? econ.viralRoast.hypeMult : 1;
+    res.hypeGain += cups * (d.crazy / 100) * econ.gradeHype[d.gred] * mult;
+  }
+  return res;
+}
+
+export interface DayEndSummary {
+  day: number;
+  result: DayResult;
+  hypeBefore: number;
+  hypeAfter: number;
+  repBefore: number;
+  repAfter: number;
+  /** Tolakan Viral Roast semalam yang dikenakan hari ini (0 kalau tiada). */
+  roastHitApplied: number;
+  bestSellerId: string | null;
+  nextEvent: string;
+  newAchievements: string[];
+}
+
+/** Hujung hari: kemas kini duit, hype, reputasi, novelty, event esok, hari++. UBAH `state`. */
+export function applyDayEnd(state: GameState, result: DayResult, econ: EconomyData, rng: Rng): DayEndSummary {
+  const hypeBefore = state.hype;
+  const repBefore = state.reputation;
+  const [repMin, repMax] = econ.reputationRange;
+
+  state.money = roundTo(state.money + result.profit, 2);
+  state.hype = Math.max(0, Math.min(econ.hypeMax, state.hype * (1 - econ.hypeDecayPerDay) + result.hypeGain));
+  const roastHitApplied = state.pendingReputationHit;
+  state.reputation = Math.max(repMin, Math.min(repMax, state.reputation + result.reputationDelta + roastHitApplied));
+  state.pendingReputationHit = result.roastSold ? econ.viralRoast.reputationHit : 0;
+
+  decayNovelty(state, econ);
+
+  // Pencapaian
+  const newAchievements: string[] = [];
+  if ((result.happyBy['makcik'] ?? 0) >= econ.achievementRules.makcikApprovedCount && !state.achievements.includes('makcik_approved')) {
+    state.achievements.push('makcik_approved');
+    newAchievements.push('makcik_approved');
+  }
+
+  let bestSellerId: string | null = null;
+  for (const [id, n] of Object.entries(result.soldBy)) {
+    if (bestSellerId === null || n > result.soldBy[bestSellerId]) bestSellerId = id;
+  }
+
+  // Event esok (teaser mesti betul-betul berlaku)
+  const keys = Object.keys(econ.dayEvents);
+  const nextEvent = keys[Math.floor(rng() * keys.length) % keys.length];
+  state.todayEvent = nextEvent;
+
+  const day = state.day;
+  state.day += 1;
+  return {
+    day,
+    result,
+    hypeBefore,
+    hypeAfter: state.hype,
+    repBefore,
+    repAfter: state.reputation,
+    roastHitApplied,
+    bestSellerId,
+    nextEvent,
+    newAchievements,
+  };
+}

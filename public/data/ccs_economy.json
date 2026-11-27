@@ -26,8 +26,16 @@
   "menuMinDrinks": 1,
   "labTestCostShare": 0.1,
   "mataIlmu": {"perTest": 1, "bonusIfCrazyAbove": 60, "bonus": 1, "failStreakForAchievement": 5, "failStreakBonus": 5},
-  "achievementRules": {"beraniMatiCrazyMin": 95},
+  "achievementRules": {"beraniMatiCrazyMin": 95, "makcikApprovedCount": 10, "bukuSeparuhCount": 45},
   "hintCostMI": [3, 6, 10],
+  "noveltyResetDays": 3,
+  "league": "taman",
+  "dayEvents": {
+    "student_exam": {"shareMult": {"student": 2}},
+    "hari_panas": {"bentukDemandMult": {"iced": 1.5, "blended": 1.5, "sparkling": 1.5}},
+    "makcik_majlis": {"shareMult": {"makcik": 2}},
+    "mat_motor_konvoi": {"shareMult": {"mat_motor": 2}}
+  },
   "dayLengthSeconds": 60,
   "daySpeedOptions": [1, 2, 4]
 }

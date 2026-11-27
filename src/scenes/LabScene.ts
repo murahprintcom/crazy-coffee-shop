@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import { addToMenu } from '../core/economy';
 import { type LabOutcome, labTestCost, runLabTest } from '../core/lab';
+import { recipeId } from '../core/recipe';
 import type { Bentuk, Ingredient, RecipeKey } from '../data/types';
 import { type GameContext, type LabPick, getContext } from '../game';
 import { Button } from '../ui/Button';
@@ -149,8 +151,8 @@ export class LabScene extends Phaser.Scene {
     const by = Y.bottomBar + 6;
     const opts = { fontSize: FONT.small };
     this.bookBtn = new Button(this, 4, by, bw, 36, '', () => this.scene.start('Book'), { ...opts, fill: PALETTE.blue2 });
-    new Button(this, 8 + bw, by, bw, 36, t.ui('add_to_menu'), () => this.toast(t.ui('coming_soon')), { ...opts, fill: PALETTE.green1 });
-    new Button(this, 12 + bw * 2, by, bw, 36, `${t.ui('open_shop')} ▶`, () => this.toast(t.ui('coming_soon')), { ...opts, fill: PALETTE.coffee3 });
+    new Button(this, 8 + bw, by, bw, 36, t.ui('add_to_menu'), () => this.addCurrentToMenu(), { ...opts, fill: PALETTE.green1 });
+    new Button(this, 12 + bw * 2, by, bw, 36, `${t.ui('open_shop')} ▶`, () => this.scene.start('Menu'), { ...opts, fill: PALETTE.coffee3 });
 
     this.refreshTopBar();
     this.refreshSelection();
@@ -356,6 +358,24 @@ export class LabScene extends Phaser.Scene {
   }
 
   // ---------------------------------------------------------------- tetapan & toast
+
+  private addCurrentToMenu(): void {
+    const t = this.ctx.texts;
+    const r = this.recipe;
+    if (!r) {
+      this.toast(t.ui('pick_prompt'));
+      return;
+    }
+    const id = recipeId(r);
+    const res = addToMenu(this.ctx.state, id, this.ctx.economy);
+    if (res === 'not_tested') this.toast(t.ui('menu_need_test'), PALETTE.red2);
+    else if (res === 'already') this.toast(t.ui('menu_already'));
+    else if (res === 'full') this.toast(t.ui('menu_full', { max: this.ctx.economy.menuMaxDrinks }), PALETTE.red2);
+    else {
+      this.ctx.save();
+      this.toast(t.ui('menu_added', { nama: this.ctx.drinkName(id) }), PALETTE.green3);
+    }
+  }
 
   private openSettings(): void {
     if (this.busy) return;

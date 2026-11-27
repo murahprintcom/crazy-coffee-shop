@@ -37,6 +37,13 @@ export class Texts {
     return pick(this.data.radar[message], rng);
   }
 
+  /** Ayat dari day_summary (string tunggal). */
+  day(key: string, vars?: Record<string, string | number>): string {
+    const v = this.data.day_summary[key];
+    if (typeof v !== 'string') throw new Error(`Teks tiada dalam JSON: day_summary.${key}`);
+    return fmt(v, vars);
+  }
+
   achievement(id: string): { name: string; desc: string } {
     return this.data.achievements[id];
   }
