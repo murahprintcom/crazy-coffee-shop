@@ -1,6 +1,6 @@
 # Crazy Coffee Shop — Spec Prototype 2 ("Pasar & Stok")
 
-_v0.1 (draf) · 27 Nov 2026 · Rujukan: GDD v0.4 §5, Ekonomi & Ketagihan v0.2 §A6/B5/B6, SPEC Prototype 1_
+_v0.2 (muktamad) · 27 Nov 2026 · Rujukan: GDD v0.4 §5, Ekonomi & Ketagihan v0.2 §A6/B5/B6, SPEC Prototype 1_
 
 > Prototype 1 dah buktikan **Lab seronok**. Prototype 2 tambah satu lapisan sahaja: **bahan ada harga, stok dan tarikh luput**, dan pemain beli bahan di **Pasar Borong** setiap pagi.
 
@@ -27,8 +27,8 @@ Buktikan SATU benda: **adakah urus bahan (beli, simpan, guna sebelum luput) tamb
 **Luar skop (prototype seterusnya)**
 Mini-game cari bahan (memancing, hutan), **gred bahan** (C→S), kebun sendiri, upgrade peti sejuk, rival & ranking, liga, app Riuh, Cabaran Harian, staf, cawangan, pemain set harga jual, muzik.
 
-## 2. Keputusan default (boleh tukar — lihat §12)
-1. **Aliran hari baru bermula di Pasar.** Hari 1 pun mula di Pasar dengan RM200 dan stor kosong.
+## 2. Keputusan (dijawab Hemsem, 27 Nov 2026 — lihat §12)
+1. **Hari 1 mula di Lab dengan stok permulaan percuma** (`starterStock`: 5 unit × 10 bahan biasa Pasar Borong) + RM200, supaya pemain terus boleh test. **Hari 2 dan seterusnya bermula di Pasar.** Pasar juga boleh dibuka dari Lab bila-bila sebelum kedai dibuka.
 2. **Harga jual drink TIDAK ikut harga pasar.** Harga jual kekal = kos asas bahan (`basePrice`) × markup gred (macam P1), supaya harga menu stabil. Untung datang dari beli murah, jual stabil.
 3. **Test di Lab:** guna **1 unit setiap bahan dari stor** + bayaran tunai **kos asas × 2** (jadi jumlah kos ≈ ×3 macam keputusan Hemsem). Had **5 test sehari** kekal.
 4. **Satu cawan terjual** guna 1 unit base + 1 flavour + 1 topping dari stor. Kos cawan tak ditolak lagi masa jualan (dah dibayar di pasar).
@@ -37,7 +37,7 @@ Mini-game cari bahan (memancing, hutan), **gred bahan** (C→S), kebun sendiri, 
 
 ## 3. Fail data (sumber kebenaran — JANGAN hardcode nombor)
 - **BARU** `public/data/ccs_market.json` — harga harian, stok pasar, hari pembekal, jangka hayat bahan, kapasiti stor, tawaran istimewa
-- `ccs_economy.json` — tambah: `labTestCashShare`, event pasar dalam `dayEvents`
+- `ccs_economy.json` — tambah: `labTestCashShare: 2.0` (ganti `labTestCostShare` bila test guna stok), event pasar dalam `dayEvents`
 - `ccs_ingredients.json` — tiada ubah formula; guna medan `source` & `family` yang dah ada
 - `ccs_text_bm.json` — semua teks baru (Pasar, Stor, luput, habis, nama hari)
 
@@ -61,6 +61,10 @@ Cadangan isi `ccs_market.json` (nilai default):
   },
   "shelfLifeOverride": { "ikan_bilis": 10, "keropok_lekor": 3 },
   "dailyDeal": { "count": 1, "discount": 0.5 },
+  "starterStock": {
+    "units": 5,
+    "items": ["espresso", "teh_hitam", "susu_segar", "soda", "milo", "mangga", "kurma", "cheese_foam", "brown_sugar_pearl", "ais_krim"]
+  },
   "refillOptions": [5, 10, 15]
 }
 ```
@@ -128,6 +132,7 @@ Untung bersih    RM 222.30
 ```
 
 ## 7. Aliran skrin
+Hari 1: `[Title] → [Lab Rasa]` (ada stok permulaan). Hari 2+: `[Ringkasan] → [Pasar Borong] → [Lab Rasa]`.
 ```
 [Title] → [Pasar Borong] → [Lab Rasa] ⇄ [Buku Resepi]
                 ↑               ↓
@@ -174,6 +179,7 @@ Tambah ke `GameState` (dan `deserialize` isi default untuk save P1):
 - [ ] Semua test P1 masih lulus (formula, radar, ekonomi) + test baru untuk pasar & stor
 - [ ] Harga & stok pasar sama selepas refresh pada hari yang sama (seed)
 - [ ] Bahan hanya dijual pada hari pembekal; event pasar betul-betul ubah harga/stok
+- [ ] Hari 1 ada stok permulaan dan terus boleh test; save P1 lama dapat stok permulaan juga
 - [ ] Stor tak boleh lebih kapasiti; FIFO betul; bahan luput dibuang dan rugi dikira
 - [ ] Test Lab & setiap cawan terjual tolak stok; drink HABIS bila stok habis; jualan terlepas dikira
 - [ ] "Isi semula menu" beli jumlah betul dan tak lebih duit / ruang / stok pasar
@@ -182,12 +188,14 @@ Tambah ke `GameState` (dan `deserialize` isi default untuk save P1):
 - [ ] Semua teks dari `ccs_text_bm.json`, semua nombor dari JSON
 - [ ] Pautan main dikemas kini
 
-## 12. Soalan untuk Hemsem (perlu jawapan sebelum M7)
-1. **Test Lab:** setuju guna 1 unit setiap bahan dari stor + bayar tunai kos asas × 2? Atau test guna stok sahaja (tiada bayaran tunai)?
-2. **Kapasiti stor 80 unit** — terlalu kecil / besar?
-3. **Hari 1:** mula dengan stor kosong, atau beri "stok permulaan" percuma (contoh 5 unit untuk 10 bahan biasa)?
-4. **Harga jual:** kekal ikut harga asas (stabil), atau ikut harga pasar hari tu?
-5. **Drink HABIS:** perlu tolak reputasi sikit, atau cukup dengan jualan terlepas?
+## 12. Keputusan Hemsem (dijawab 27 Nov 2026)
+| # | Soalan | Jawapan |
+|---|---|---|
+| 1 | Test Lab tolak apa? | **1 unit setiap bahan dari stor + tunai kos asas × 2** (jumlah ≈ ×3, test kekal mahal) |
+| 2 | Kapasiti stor | **80 unit** |
+| 3 | Hari 1 | **Stok permulaan percuma** (5 unit × 10 bahan biasa), mula di Lab |
+| 4 | Harga jual | **Ikut harga asas, stabil** (tak ikut harga pasar) |
+| 5 | Drink HABIS | **Jualan terlepas sahaja**, tiada penalti reputasi |
 
 ## 13. Susunan kerja (milestone untuk Claude Code)
 Sambung nombor dari P1 (M0–M6):
