@@ -66,6 +66,14 @@ export class SlotPicker {
     return this.selectedId;
   }
 
+  /** Pilih bahan dari luar (cth pulihkan pilihan bila balik ke Lab). Tak panggil onPick. */
+  select(id: string | null): void {
+    this.selectedId = id;
+    const idx = id ? this.items.findIndex((i) => i.id === id) : -1;
+    if (idx >= 0) this.page = Math.floor(idx / this.perPage);
+    this.render();
+  }
+
   private turn(dir: number): void {
     this.page = (this.page + dir + this.pageCount) % this.pageCount;
     this.render();

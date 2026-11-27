@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
+import { BookScene } from './scenes/BookScene';
 import { LabScene } from './scenes/LabScene';
 import { TitleScene } from './scenes/TitleScene';
 
@@ -16,5 +17,5 @@ new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, TitleScene, LabScene],
+  scene: [BootScene, TitleScene, LabScene, BookScene],
 });

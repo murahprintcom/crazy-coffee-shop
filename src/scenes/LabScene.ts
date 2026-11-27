@@ -1,14 +1,16 @@
 import Phaser from 'phaser';
 import { type LabOutcome, labTestCost, runLabTest } from '../core/lab';
 import type { Bentuk, Ingredient, RecipeKey } from '../data/types';
-import { type GameContext, getContext } from '../game';
+import { type GameContext, type LabPick, getContext } from '../game';
 import { Button } from '../ui/Button';
+import { showDialog } from '../ui/Dialog';
 import { FAMILY_COLOR, GRADE_COLOR, PALETTE, hex, mixToPalette } from '../ui/palette';
 import { ICON, SlotPicker } from '../ui/SlotPicker';
 import { FONT, makeText } from '../ui/text';
+import { toast } from '../ui/toast';
 
 // Masa animasi UI (ms)
-const ANIM = { bar: 600, toast: 1400, shake: 200, flash: 300 };
+const ANIM = { bar: 600, shake: 200, flash: 300 };
 const W = 270;
 const BAR_W = 150;
 // Kedudukan menegak (portrait 270x480), atas ke bawah
@@ -30,18 +32,17 @@ const Y = {
 /** Lab Rasa (SPEC §9.1) — versi placeholder M2: kotak warna, tiada sprite. */
 export class LabScene extends Phaser.Scene {
   private ctx!: GameContext;
-  private pick: { base: Ingredient | null; flavour: Ingredient | null; topping: Ingredient | null; bentuk: Bentuk | null } = {
-    base: null,
-    flavour: null,
-    topping: null,
-    bentuk: null,
-  };
+  private get pick(): LabPick {
+    return this.ctx.labPick;
+  }
 
   private topBar!: Phaser.GameObjects.Text;
   private selectionText!: Phaser.GameObjects.Text;
   private testBtn!: Button;
   private bookBtn!: Button;
   private bentukBtns = new Map<Bentuk, Button>();
+  private pickers: SlotPicker[] = [];
+  private saveWarned = false;
   private cup!: Phaser.GameObjects.Graphics;
   private sedapBar!: Phaser.GameObjects.Rectangle;
   private crazyBar!: Phaser.GameObjects.Rectangle;
@@ -61,11 +62,17 @@ export class LabScene extends Phaser.Scene {
   create(): void {
     this.ctx = getContext(this);
     const t = this.ctx.texts;
+    // Scene Phaser diguna semula bila dibuka balik: kosongkan senarai lama
+    this.bentukBtns = new Map();
+    this.pickers = [];
+    this.radarBoxes = [];
+    this.busy = false;
     this.cameras.main.setBackgroundColor(PALETTE.uiDark);
 
     // ---- Bar atas
     this.add.rectangle(0, 0, W, Y.topBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
     this.topBar = makeText(this, 4, Y.topBar / 2, '', { fontSize: FONT.small }).setOrigin(0, 0.5);
+    new Button(this, W - 34, 0, 34, 32, '⚙', () => this.openSettings(), { fill: PALETTE.coffee2, fontSize: FONT.big });
 
     // ---- Panel kiri: pilih bahan
     const ings = this.ctx.ingredients.ingredients;
@@ -76,10 +83,12 @@ export class LabScene extends Phaser.Scene {
       ['topping', 'slot_topping'],
     ];
     rows.forEach(([slot, labelKey], i) => {
-      new SlotPicker(this, 4, Y.firstRow + i * (ICON + 4), t.ui(labelKey).toUpperCase(), bySlot(slot), 4, (ing) => {
-        (this.pick as Record<string, unknown>)[slot] = ing;
+      const picker = new SlotPicker(this, 4, Y.firstRow + i * (ICON + 4), t.ui(labelKey).toUpperCase(), bySlot(slot), 4, (ing) => {
+        (this.pick as unknown as Record<string, unknown>)[slot] = ing;
         this.refreshSelection();
       });
+      picker.select((this.pick[slot] as Ingredient | null)?.id ?? null);
+      this.pickers.push(picker);
     });
 
     const bentukY = Y.firstRow + 3 * (ICON + 4);
@@ -90,7 +99,7 @@ export class LabScene extends Phaser.Scene {
         this.bentukBtns.forEach((other, key) => other.setSelected(key === b));
         this.refreshSelection();
       }, { fill: PALETTE.blue1, fontSize: FONT.small });
-      this.bentukBtns.set(b, btn);
+      this.bentukBtns.set(b, btn.setSelected(this.pick.bentuk === b));
     });
 
     this.selectionText = makeText(this, 4, Y.selection, '', { fontSize: FONT.small, color: PALETTE.beige, wordWrapWidth: W - 8 });
@@ -139,12 +148,17 @@ export class LabScene extends Phaser.Scene {
     const bw = (W - 16) / 3;
     const by = Y.bottomBar + 6;
     const opts = { fontSize: FONT.small };
-    this.bookBtn = new Button(this, 4, by, bw, 36, '', () => this.toast(t.ui('coming_soon')), { ...opts, fill: PALETTE.blue2 });
+    this.bookBtn = new Button(this, 4, by, bw, 36, '', () => this.scene.start('Book'), { ...opts, fill: PALETTE.blue2 });
     new Button(this, 8 + bw, by, bw, 36, t.ui('add_to_menu'), () => this.toast(t.ui('coming_soon')), { ...opts, fill: PALETTE.green1 });
     new Button(this, 12 + bw * 2, by, bw, 36, `${t.ui('open_shop')} ▶`, () => this.toast(t.ui('coming_soon')), { ...opts, fill: PALETTE.coffee3 });
 
     this.refreshTopBar();
     this.refreshSelection();
+
+    const msg = (this.sys.settings.data as { toast?: string } | undefined)?.toast;
+    if (msg) this.toast(msg, PALETTE.yellow);
+    // Phaser simpan data lama kalau scene dibuka tanpa data baru: kosongkan
+    this.sys.settings.data = {};
   }
 
   // ---------------------------------------------------------------- state -> UI
@@ -200,6 +214,11 @@ export class LabScene extends Phaser.Scene {
     if (!out.ok) {
       this.toast(t.ui('not_enough_money'), PALETTE.red2);
       return;
+    }
+    // Auto-save selepas setiap test (SPEC §11)
+    if (!this.ctx.save() && !this.saveWarned) {
+      this.saveWarned = true;
+      this.toast(t.ui('save_failed'), PALETTE.red2);
     }
     this.busy = true;
     this.testBtn.setEnabled(false);
@@ -336,24 +355,33 @@ export class LabScene extends Phaser.Scene {
     g.strokeRect(x, y, w, h);
   }
 
-  // ---------------------------------------------------------------- toast
+  // ---------------------------------------------------------------- tetapan & toast
+
+  private openSettings(): void {
+    if (this.busy) return;
+    const t = this.ctx.texts;
+    showDialog(this, t.ui('settings'), [
+      {
+        label: t.ui('reset_game'),
+        fill: PALETTE.red1,
+        onClick: () =>
+          showDialog(this, t.ui('reset_confirm'), [
+            {
+              label: t.ui('reset_yes'),
+              fill: PALETTE.red2,
+              onClick: () => {
+                this.ctx.reset();
+                this.scene.restart({ toast: t.ui('reset_done') });
+              },
+            },
+            { label: t.ui('cancel'), onClick: () => {} },
+          ]),
+      },
+      { label: t.ui('close'), onClick: () => {} },
+    ]);
+  }
 
   private toast(msg: string, color: string = PALETTE.cream): void {
-    const txt = makeText(this, W / 2, Y.toast, msg, { fontSize: FONT.normal, color, align: 'center' }).setOrigin(0.5).setDepth(20);
-    const bg = this.add
-      .rectangle(W / 2, Y.toast, txt.width + 10, txt.height + 4, hex(PALETTE.uiDark))
-      .setStrokeStyle(1, hex(color))
-      .setDepth(19);
-    this.tweens.add({
-      targets: [txt, bg],
-      y: Y.toast - 14,
-      alpha: 0,
-      delay: ANIM.toast * 0.6,
-      duration: ANIM.toast * 0.4,
-      onComplete: () => {
-        txt.destroy();
-        bg.destroy();
-      },
-    });
+    toast(this, W / 2, Y.toast, msg, color);
   }
 }

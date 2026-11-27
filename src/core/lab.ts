@@ -27,6 +27,12 @@ export interface GameState {
   /** Bilangan test gred F berturut-turut. */
   failStreak: number;
   achievements: string[];
+  /** Bilangan petunjuk Legendary yang dah dibuka, kunci = id resepi Legendary. */
+  hintsOpened: Record<string, number>;
+  /** Menu kedai (id resepi), dipakai mulai M4. */
+  menu: string[];
+  /** Novelty setiap drink dalam menu (0.5–1.0), dipakai mulai M4. */
+  novelty: Record<string, number>;
 }
 
 export function newGameState(econ: EconomyData): GameState {
@@ -40,6 +46,9 @@ export function newGameState(econ: EconomyData): GameState {
     discovered: [],
     failStreak: 0,
     achievements: [],
+    hintsOpened: {},
+    menu: [],
+    novelty: {},
   };
 }
 

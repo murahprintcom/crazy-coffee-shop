@@ -27,6 +27,7 @@
   "labTestCostShare": 0.1,
   "mataIlmu": {"perTest": 1, "bonusIfCrazyAbove": 60, "bonus": 1, "failStreakForAchievement": 5, "failStreakBonus": 5},
   "achievementRules": {"beraniMatiCrazyMin": 95},
+  "hintCostMI": [3, 6, 10],
   "dayLengthSeconds": 60,
   "daySpeedOptions": [1, 2, 4]
 }

@@ -1,0 +1,90 @@
+// Save/load ke localStorage (SPEC §11). TULEN: storage dihantar dari luar
+// supaya boleh di-test tanpa browser.
+
+import type { EconomyData } from '../data/types';
+import { type GameState, newGameState } from './lab';
+
+export const SAVE_KEY = 'ccs_save_v1';
+export const SAVE_VERSION = 1;
+
+/** Apa-apa yang ada getItem/setItem/removeItem (localStorage, atau palsu dalam test). */
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+interface SaveFile {
+  v: number;
+  savedAt: number;
+  state: GameState;
+}
+
+export function serialize(state: GameState, now: number = Date.now()): string {
+  const file: SaveFile = { v: SAVE_VERSION, savedAt: now, state };
+  return JSON.stringify(file);
+}
+
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/**
+ * Baca save. Pulangkan null kalau rosak atau versi tak dikenali.
+ * Medan yang tiada (save lama) diisi dengan nilai default.
+ */
+export function deserialize(raw: string | null, econ: EconomyData): GameState | null {
+  if (!raw) return null;
+  let file: unknown;
+  try {
+    file = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!isObj(file) || file.v !== SAVE_VERSION || !isObj(file.state)) return null;
+
+  const base = newGameState(econ);
+  const s = file.state;
+  const num = (k: keyof GameState) => (typeof s[k] === 'number' && Number.isFinite(s[k]) ? (s[k] as number) : (base[k] as number));
+  const arr = (k: keyof GameState) => (Array.isArray(s[k]) ? (s[k] as string[]).filter((x) => typeof x === 'string') : []);
+  const rec = <T>(k: keyof GameState) => (isObj(s[k]) ? (s[k] as Record<string, T>) : {});
+
+  return {
+    day: num('day'),
+    money: num('money'),
+    hype: num('hype'),
+    reputation: num('reputation'),
+    mataIlmu: num('mataIlmu'),
+    failStreak: num('failStreak'),
+    tested: rec('tested'),
+    discovered: arr('discovered'),
+    achievements: arr('achievements'),
+    hintsOpened: rec('hintsOpened'),
+    menu: arr('menu'),
+    novelty: rec('novelty'),
+  };
+}
+
+/** Simpan. Pulangkan false kalau browser tak benarkan (cth mod private penuh). */
+export function saveGame(storage: StorageLike, state: GameState): boolean {
+  try {
+    storage.setItem(SAVE_KEY, serialize(state));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadGame(storage: StorageLike, econ: EconomyData): GameState | null {
+  try {
+    return deserialize(storage.getItem(SAVE_KEY), econ);
+  } catch {
+    return null;
+  }
+}
+
+export function clearSave(storage: StorageLike): void {
+  try {
+    storage.removeItem(SAVE_KEY);
+  } catch {
+    // abaikan
+  }
+}

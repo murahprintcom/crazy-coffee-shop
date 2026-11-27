@@ -121,6 +121,8 @@ export interface EconomyData {
     failStreakBonus: number;
   };
   achievementRules: { beraniMatiCrazyMin: number };
+  /** Kos Mata Ilmu untuk petunjuk ke-1, ke-2, ke-3 Legendary. */
+  hintCostMI: number[];
   [key: string]: unknown;
 }
 
@@ -129,5 +131,7 @@ export interface TextData {
   barista_reaction: Record<string, string[]>;
   radar: Record<string, string[]>;
   achievements: Record<string, { name: string; desc: string }>;
+  recipe_book_hints: Record<string, string[]>;
+  drink_name_generator: { prefix: string[]; style: string[]; templates: string[] };
   [key: string]: unknown;
 }
