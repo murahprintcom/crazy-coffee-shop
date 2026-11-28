@@ -1,6 +1,6 @@
 # Crazy Coffee Shop — Spec Prototype 3 ("Rival & Liga Taman")
 
-_v0.2 (muktamad) · 28 Nov 2026 · Rujukan: GDD v0.4 §8–§10, Ekonomi & Ketagihan v0.2 §B8, SPEC Prototype 2_
+_v0.2 (muktamad, SIAP 28 Nov 2026 — tinggal playtest phone) · 28 Nov 2026 · Rujukan: GDD v0.4 §8–§10, Ekonomi & Ketagihan v0.2 §B8, SPEC Prototype 2_
 
 > Prototype 1 buktikan **Lab seronok**. Prototype 2 tambah **Pasar & Stok**. Prototype 3 tambah **matlamat jangka panjang**: lawan kedai lain dalam **ranking mingguan Liga Taman**, naik ke **Liga Daerah**, dan **guna duit** untuk upgrade kedai.
 
@@ -125,15 +125,17 @@ Pasar (pagi) → Lab → Menu → Kedai → Ringkasan Hari → [Ahad?] Ringkasan
 Tambah ke `GameState` (dan `deserialize` isi default untuk save P2): `league`, `week`, `weekPoints`, `rivalPoints`, `rivalBoost`, `upgrades` (tahap setiap upgrade), `leagueSeed`.
 
 ## 10. Syarat siap (acceptance)
-- [ ] Semua test P1/P2 masih lulus + test baru liga, rival, upgrade
-- [ ] Mata liga & rival sama selepas refresh (seed)
-- [ ] Ringkasan Minggu keluar tepat lepas hari Ahad; mata reset awal minggu
-- [ ] No. 1 → naik Liga Daerah; pengunjung ikut `leagueMult`; rival liga baru
-- [ ] Setiap upgrade betul-betul ubah stor / luput / pengunjung / hype
+- [x] Semua test P1/P2 masih lulus + test baru liga, rival, upgrade
+- [x] Mata liga & rival sama selepas refresh (seed)
+- [x] Ringkasan Minggu keluar tepat lepas hari Ahad; mata reset awal minggu
+- [x] No. 1 → naik Liga Daerah; pengunjung ikut `leagueMult`; rival liga baru
+- [x] Setiap upgrade betul-betul ubah stor / luput / pengunjung / hype
 - [x] **Bot 28 hari:** pemain bijak naik Daerah dalam 7–14 hari; beli sekurang-kurangnya 2 upgrade; tak bankrap. Pemain kedekut tak crash.
-- [ ] Save P2 lama boleh dimuat (mula Liga Taman, minggu 1)
-- [ ] Semua teks dari JSON; tiada nama/logo jenama sebenar
-- [ ] Pautan main dikemas kini
+- [x] Save P2 lama boleh dimuat (mula Liga Taman, minggu 1)
+- [x] Semua teks dari JSON; tiada nama/logo jenama sebenar
+- [x] Pautan main dikemas kini
+
+- [ ] Main 1–2 minggu di phone sebenar tanpa error _(Hemsem)_
 
 ## 11. Risiko
 - Ranking terasa "tak adil" kalau rival terlalu rawak → had naik turun rival harian.
@@ -155,6 +157,6 @@ Sambung nombor dari P2 (M7–M12):
 3. **M15 Skrin Ranking & Kedai Saya:** UI, butang dari Lab/Pasar/Ringkasan. _(Siap 28 Nov 2026. 🏆 di Lab & Pasar, 🏪 di Pasar & dari skrin Ranking; Ringkasan Hari tunjuk kedudukan liga & teaser drink baru rival.)_
 4. **M16 Ringkasan Minggu & naik liga:** skrin, animasi, Liga Daerah. _(Siap 28 Nov 2026. Hari Ahad: Ringkasan Hari → butang "Keputusan Minggu" → papan ranking akhir, untung minggu & drink terlaris; No. 1 = confetti + banner liga baru.)_
 5. **M17 Imbang:** bot 28 hari, laras nombor, logo rival & ikon upgrade. _(Siap 28 Nov 2026. Rival Taman dinaikkan (mata sehari ~17/15/12/10, pertumbuhan 4%/minggu) sebab asal terlalu senang. Bot 28 hari, 20 seed: pemain biasa (5 cawan) No. 2–3 minggu pertama & tak naik; pemain bijak + upgrade naik Daerah dalam 14 hari ~45% seed (bot tak cipta resepi baru, pemain sebenar patut lebih mudah); tiada bankrap; harga upgrade kekal.)_
-6. **M18 Polish & terbit:** ujian phone, pautan main, kemas kini GDD/Ekonomi.
+6. **M18 Polish & terbit:** ujian phone, pautan main, kemas kini GDD/Ekonomi. _(Siap 28 Nov 2026: Claude main 14 hari dalam browser (2 Ringkasan Minggu, Ranking & Kedai Saya setiap hari, beli upgrade) tanpa ralat; build subfolder /ccs/ muat semua 22 fail; tinggal Hemsem uji di phone sebenar.)_
 
 Selepas setiap milestone: commit; push bila Hemsem minta.

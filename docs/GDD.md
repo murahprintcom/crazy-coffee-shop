@@ -1,6 +1,6 @@
 # Crazy Coffee Shop (CCS) — Game Design Doc v0.4
 
-_Status: Prototype 1 & 2 siap (menunggu playtest phone). Last update: 28 Nov 2026._
+_Status: Prototype 1, 2 & 3 siap (menunggu playtest phone). Last update: 28 Nov 2026._
 
 ## 1. Ringkasan
 
@@ -195,7 +195,9 @@ Skop Prototype 1 ("Lab & Satu Hari") ada dalam `claude/prototype/SPEC-Prototype1
 
 **Pengajaran dari bot simulasi P2:** duit terkumpul cepat (RM200 → ~RM1,800 dalam 14 hari) sebab belum ada benda nak dibelanja selain bahan. Prototype seterusnya perlu **tempat belanja duit** (upgrade kedai, naik liga, staf).
 
-**Fasa seterusnya:** app Riuh → rival & ranking liga Taman → mini-game memancing/hutan → liga Daerah & Bandar → staf → event → cawangan → liga Negeri & Nasional + ending → influencer boss → muzik penuh.
+**Prototype 3 ("Rival & Liga Taman", siap 28 Nov 2026):** skop dalam `docs/SPEC-Prototype3.md`. Minggu 7 hari (Isnin–Ahad), ranking mingguan vs 4 rival kecil (Kopi Sudut, Teh Bang Long, Kafe Kucing Oren, Warung Kak Yah) ikut **Mata Liga = cawan × gred**, rival keluar drink baru dengan teaser, No. 1 hujung minggu naik **Liga Daerah** (pengunjung ×1.8, rival 2× lebih kuat, BobaBomb & Lepak Corner). **Upgrade kedai** 4 jenis × 3 tahap (Stor, Peti Sejuk, Kerusi, Papan Tanda) jadi tempat belanja duit. Rival tak curi customer (P3). Liga Daerah ialah liga terakhir buat masa ni.
+
+**Fasa seterusnya:** app Riuh → mini-game memancing/hutan → liga Daerah & Bandar → staf → event → cawangan → liga Negeri & Nasional + ending → influencer boss → muzik penuh.
 
 ## 16. Keputusan yang dah dibuat
 
@@ -214,4 +216,5 @@ Skop Prototype 1 ("Lab & Satu Hari") ada dalam `claude/prototype/SPEC-Prototype1
 - Gred ikut rasa (80% SEDAP + 20% CRAZY). CRAZY bagi hype & viral
 - Istilah: meter kedua dipanggil **CRAZY** (dulu "GILA"). Topping "Kanten" ditukar jadi **Crystal Boba**
 - Prototype 1: hari jualan auto, harga auto ikut gred, bahan unlimited (ada kos setiap test & cawan)
+- Prototype 3: ranking mingguan ikut cawan × gred, No. 1 naik liga, rival tak curi customer, 4 upgrade × 3 tahap (RM150–1,500), Liga Taman → Daerah
 - Prototype 2: bahan dari Pasar (stok terhad, luput), harga jual kekal ikut gred (tak ikut harga pasar), test Lab = 1 unit setiap bahan + tunai kos asas × 2, 5 test sehari, stor 200 (asal 80, dinaikkan 28 Nov 2026), Hari 1 dapat stok percuma, drink habis cuma hilang jualan (tiada denda reputasi)

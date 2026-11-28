@@ -76,6 +76,12 @@ Hype harian += Σ (cawan dijual × CRAZY/100 × Faktor Hype Gred)
 - **Event pasar:** 35% sehari (`eventChance`), hanya event yang ada kesan pada hari tu, dipilih dari seed jadi teaser semalam mesti betul.
 - **Keputusan bot (14 hari, 20 seed):** pemain bijak (3 drink, isi semula 10 cawan sehari) RM200 → purata ~RM1,830, tiada bankrap. Semua nombor dalam `ccs_market.json` & `ccs_economy.json`; jalankan `BOT_REPORT=1 npx vitest run tests/bot.test.ts` untuk laporan penuh selepas ubah nombor.
 
+### A8. Prototype 3: Liga & upgrade (28 Nov 2026)
+- **Mata Liga** sehari = Σ cawan terjual × `gradePoints` (F 0.5, D 0.7, C 1, B 1.3, A 1.6, S 2, SS 2.5, SSS 3). Minggu tamat hari Ahad; No. 1 naik liga.
+- **Rival** sehari = rawak(`basePoints`) × (1 + `growthPerWeek` × (minggu − 1)) × kekuatan liga × boost drink baru (×1.2–1.3 selama 3 hari, diumum sehari sebelum). Liga Taman: Kopi Sudut 14–20, Teh Bang Long 12–18, Kafe Kucing Oren 9–15, Warung Kak Yah 7–13, +4% seminggu. Liga Daerah ×2.
+- **Upgrade** (`ccs_upgrades.json`): Stor +50/+120/+200 unit (RM250/600/1,200), Peti Sejuk bahan segar +1/+2/+3 hari (RM300/700/1,500), Kerusi pengunjung ×1.1/1.2/1.35 (RM200/500/1,100), Papan Tanda hype jatuh ×0.85/0.7/0.55 (RM150/400/900). Jumlah semua tahap RM7,800, jadi duit ada tempat guna untuk berminggu-minggu.
+- **Bot 28 hari (20 seed):** pemain biasa (isi 5 cawan) No. 2–3 minggu pertama & tak naik; pemain bijak + upgrade naik Daerah dalam 14 hari ~45% seed, beli purata 7–8 tahap upgrade, tiada bankrap. Laporan: `BOT_REPORT=1 npx vitest run tests/bot.test.ts`.
+
 ## BAHAGIAN B — SISTEM "NAK CUBA LAGI"
 
 ### B1. Lab Rasa: percubaan berharga, maklum balas segera
