@@ -82,6 +82,13 @@ Hype harian += Σ (cawan dijual × CRAZY/100 × Faktor Hype Gred)
 - **Upgrade** (`ccs_upgrades.json`): Stor +50/+120/+200 unit (RM250/600/1,200), Peti Sejuk bahan segar +1/+2/+3 hari (RM300/700/1,500), Kerusi pengunjung ×1.1/1.2/1.35 (RM200/500/1,100), Papan Tanda hype jatuh ×0.85/0.7/0.55 (RM150/400/900). Jumlah semua tahap RM7,800, jadi duit ada tempat guna untuk berminggu-minggu.
 - **Bot 28 hari (20 seed):** pemain biasa (isi 5 cawan) No. 2–3 minggu pertama & tak naik; pemain bijak + upgrade naik Daerah dalam 14 hari ~45% seed, beli purata 7–8 tahap upgrade, tiada bankrap. Laporan: `BOT_REPORT=1 npx vitest run tests/bot.test.ts`.
 
+### A9. Prototype 4: App Riuh (28 Nov 2026)
+- **Post:** 3–6 sehari, dipilih berwajaran dari lawatan (JACKPOT 0.35, Viral Roast 0.4, Flop 0.2, HABIS 0.15, Steady 0.08). Like = rawak 5–40 + Hype × 2; viral × 25.
+- **Viral** (JACKPOT / Steady / Viral Roast sahaja, maks 1 sehari): peluang = 0.01 + CRAZY × 0.0015 + Hype × 0.001 (had 0.25), × 2.5 kalau di-boost. Kesan: Hype +8, pengunjung esok ×1.15.
+- **Kutuk** (Flop / HABIS): −0.5 reputasi setiap post.
+- **Boost** RM40 & **Influencer** RM250 untuk kedai hari tu: influencer = pengunjung ×1.3; gred A ke atas → viral positif Hype +20; lebih rendah → roast reputasi −12.
+- **Bot 28 hari (20 seed, influencer setiap 5 hari):** asal terlalu senang (viral 2.3×/minggu, Hype ~83, naik liga ≤14 hari 17/20) → dilaras: viral ~1.2×/minggu, Hype ~46 hari 28, naik liga 12/20, tiada bankrap.
+
 ## BAHAGIAN B — SISTEM "NAK CUBA LAGI"
 
 ### B1. Lab Rasa: percubaan berharga, maklum balas segera

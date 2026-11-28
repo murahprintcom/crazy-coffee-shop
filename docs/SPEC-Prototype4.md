@@ -1,6 +1,6 @@
 # Crazy Coffee Shop — Spec Prototype 4 ("App Riuh")
 
-_v0.2 (muktamad) · 28 Nov 2026 · Rujukan: GDD v0.4 §7, Ekonomi & Ketagihan v0.2 §A5/B5, SPEC Prototype 3_
+_v0.2 (muktamad, SIAP 28 Nov 2026 — tinggal playtest phone) · 28 Nov 2026 · Rujukan: GDD v0.4 §7, Ekonomi & Ketagihan v0.2 §A5/B5, SPEC Prototype 3_
 
 > P1 Lab, P2 Pasar & Stok, P3 Rival & Liga dah siap. Prototype 4 tambah **media sosial dalam game — app "Riuh"** (nama original, bukan platform sebenar): customer post pasal drink kita, post boleh jadi **VIRAL**, dan pemain boleh **boost post** atau **upah influencer**.
 
@@ -106,14 +106,16 @@ Pasar → Lab ⇄ 📱 Riuh → Menu → Kedai → Ringkasan Hari (📱 post bar
 Tambah ke `GameState`: `riuh` = { posts (7 hari), unread, boostTomorrow, influencerTomorrow, viralVisitorMult }. Save P3 lama: feed kosong.
 
 ## 10. Syarat siap (acceptance)
-- [ ] Semua test P1–P3 lulus + test baru Riuh
-- [ ] Post sama selepas refresh (seed); feed simpan 7 hari sahaja
-- [ ] Viral betul-betul tambah Hype & pengunjung esok
-- [ ] Boost & influencer tolak duit, kesan esok betul; influencer roast bila gred rendah
-- [ ] Post kutuk tolak reputasi sikit (−0.5 setiap post)
+- [x] Semua test P1–P3 lulus + test baru Riuh
+- [x] Post sama selepas refresh (seed); feed simpan 7 hari sahaja
+- [x] Viral betul-betul tambah Hype & pengunjung esok
+- [x] Boost & influencer tolak duit, kesan hari tu betul (keputusan M21); influencer roast bila gred rendah
+- [x] Post kutuk tolak reputasi sikit (−0.5 setiap post)
 - [x] **Bot 28 hari:** ekonomi P3 tak rosak (tiada bankrap, naik liga masih munasabah)
-- [ ] Semua teks dari JSON; tiada nama/logo platform sebenar
-- [ ] Pautan main dikemas kini
+- [x] Semua teks dari JSON; tiada nama/logo platform sebenar
+- [x] Pautan main dikemas kini
+
+- [ ] Main 1–2 minggu di phone sebenar tanpa error _(Hemsem)_
 
 ## 11. Risiko
 - Post berulang → bosan: perlukan banyak variasi ayat (sekurang-kurangnya 6 setiap kuadran).
@@ -135,4 +137,4 @@ Sambung dari P3 (M13–M18):
 3. **M21 Boost & influencer:** beli, kesan esok, roast + test. _(Siap 28 Nov 2026. Diubah sikit: boost & influencer dibeli di Riuh pada waktu pagi dan berkesan untuk **kedai hari tu** (bukan esok) — lebih mudah difahami. Review influencer dikira sebagai viral hari tu; roast tak bagi hype atau pengunjung tambahan.)_
 4. **M22 Ringkasan & rival post:** baris Riuh dalam ringkasan, post rival, notifikasi viral. _(Siap 28 Nov 2026. Rival post pengumuman drink baru esok (sambung teaser P3) + sindiran ~35% sehari; kad teal dengan logo rival. Ringkasan: "📱 Riuh: N post baru · 🔥 VIRAL! (+12 hype)", baris keputusan influencer, bunyi bila viral.)_
 5. **M23 Imbang & juice:** bot 28 hari, laras nombor, banyak ayat post, animasi. _(Siap 28 Nov 2026. Nombor asal terlalu murah hati: viral 2.3×/minggu, Hype ~83 hari 28, naik liga ≤14 hari 17/20. Dilaras: viral baseChance 0.01, perCrazy 0.0015, perHype 0.001, maxChance 0.25, hypeGain 8 → viral ~1.2×/minggu, Hype ~46, naik liga 12/20, tiada bankrap walaupun upah influencer setiap 5 hari. Juice: kad meluncur masuk, like naik dari 0, bingkai viral berkilau.)_
-6. **M24 Polish & terbit:** ujian phone, pautan main, kemas kini GDD/Ekonomi.
+6. **M24 Polish & terbit:** ujian phone, pautan main, kemas kini GDD/Ekonomi. _(Siap 28 Nov 2026: Claude main 14 hari dalam browser (Lab dramatik, Riuh setiap hari, boost & influencer, 2 Ringkasan Minggu) tanpa ralat — 4 viral, influencer puji; build /ccs/ muat 24 fail; tinggal Hemsem uji di phone sebenar.)_
