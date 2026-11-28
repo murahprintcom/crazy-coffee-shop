@@ -1,8 +1,9 @@
 // Buku Resepi: statistik koleksi, petunjuk Legendary, nama drink.
 // TULEN: tiada Phaser, tiada DOM.
 
-import type { EconomyData, Ingredient, TextData } from '../data/types';
+import type { EconomyData, Ingredient, RecipeKey, TextData } from '../data/types';
 import type { GameState } from './lab';
+import type { Grade } from './recipe';
 import type { TopRecipe, TopTier } from './radar';
 import { fmt } from './text';
 
@@ -51,6 +52,61 @@ export function buyHint(state: GameState, top: TopRecipe, hintsAvailable: number
   const index = state.hintsOpened[top.id] ?? 0;
   state.hintsOpened[top.id] = index + 1;
   return { ok: true, cost, index };
+}
+
+// ---------------------------------------------------------------- senarai & tapisan buku
+
+/** Susunan gred dalam buku (tinggi ke rendah). */
+export const BOOK_GRADES: Grade[] = ['SSS', 'SS', 'S', 'A', 'B', 'C', 'D', 'F'];
+
+/** Satu slot dalam buku: resepi Top 90 (mungkin masih rahsia) atau drink gred A–F yang dah ditest. */
+export interface BookEntry {
+  id: string;
+  grade: Grade;
+  /** Resepi Top 90 (null untuk drink gred A–F). */
+  top: TopRecipe | null;
+  /** Dah dijumpai / dah ditest (resepi boleh dilihat). */
+  found: boolean;
+  /** Resepi penuh kalau dah diketahui; null kalau masih rahsia. */
+  recipe: RecipeKey | null;
+}
+
+export type StockFilter = 'all' | 'can' | 'cannot';
+
+/**
+ * Semua slot buku ikut tapisan:
+ * - gred SSS/SS/S = slot Top 90 (yang belum jumpa jadi "?")
+ * - gred A–F = drink yang dah ditest dengan gred tu (SEDAP tinggi dulu)
+ * - stok: 'can' / 'cannot' hanya tunjuk resepi yang diketahui (rahsia disembunyikan)
+ */
+export function bookEntries(
+  top90: readonly TopRecipe[],
+  state: Pick<GameState, 'discovered' | 'tested'>,
+  grade: Grade | null,
+  stock: StockFilter,
+  cupsOf: (r: RecipeKey) => number,
+): BookEntry[] {
+  const found = new Set(state.discovered);
+  const topIds = new Set(top90.map((t) => t.id));
+  const out: BookEntry[] = [];
+  for (const g of BOOK_GRADES) {
+    if (grade && g !== grade) continue;
+    if (g === 'SSS' || g === 'SS' || g === 'S') {
+      for (const t of top90) {
+        if (t.tier !== g) continue;
+        const f = found.has(t.id);
+        const { base, flavour, topping, bentuk } = t;
+        out.push({ id: t.id, grade: g, top: t, found: f, recipe: f ? { base, flavour, topping, bentuk } : null });
+      }
+    } else {
+      Object.entries(state.tested)
+        .filter(([id, e]) => e.gred === g && !topIds.has(id))
+        .sort((a, b) => b[1].sedap - a[1].sedap)
+        .forEach(([id, e]) => out.push({ id, grade: g, top: null, found: true, recipe: { ...e.recipe } }));
+    }
+  }
+  if (stock === 'all') return out;
+  return out.filter((e) => e.recipe !== null && (cupsOf(e.recipe) > 0) === (stock === 'can'));
 }
 
 /** Hash ringkas & stabil (FNV-1a) supaya nama drink sama setiap kali. */
