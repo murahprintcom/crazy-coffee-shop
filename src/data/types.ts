@@ -16,10 +16,14 @@ export interface Ingredient {
   note: string;
 }
 
+/**
+ * Satu resepi: 1 base, 1–3 flavour (disusun ikut id), 0–1 topping, 1 bentuk.
+ * topping null = tanpa topping.
+ */
 export interface RecipeKey {
   base: string;
-  flavour: string;
-  topping: string;
+  flavours: string[];
+  topping: string | null;
   bentuk: Bentuk;
 }
 
@@ -29,6 +33,7 @@ export interface LegendaryRecipe extends RecipeKey {
 
 export interface Synergy {
   base: string | null;
+  /** Flavour yang mesti ada dalam resepi. */
   flavour: string;
   topping: string | null;
   bentuk: Bentuk | null;
@@ -44,9 +49,17 @@ export interface Range {
 export interface ScoringRules {
   tags: string[];
   toppingWeight: number;
+  /** Berat setiap flavour ikut bilangan flavour: [1 flavour, 2 flavour, 3 flavour]. */
+  flavourWeights: number[];
+  /** Had bilangan flavour dalam satu resepi. */
+  flavourCount: Range;
+  /** Drink tanpa topping: sedapAsas & weirdness ganti (supaya tiada penalti). */
+  noTopping: { sedapAsas: number; weirdness: number };
   sedap: {
     start: number;
     asasMult: number;
+    /** Tolak SEDAP untuk setiap flavour selepas yang pertama. */
+    extraFlavourPenalty: number;
     clamp: Range;
     manisMasin: { manisMin: number; masin: Range; bonus: number };
     manisPedas: { manisMin: number; pedas: Range; bonus: number };
@@ -82,6 +95,8 @@ export interface ScoringRules {
   };
   crazy: {
     weights: Record<Slot, number>;
+    /** CRAZY tambahan untuk setiap flavour selepas yang pertama. */
+    extraFlavourBonus: number;
     clamp: Range;
     savoury: string[];
     savouryBonus: number[];

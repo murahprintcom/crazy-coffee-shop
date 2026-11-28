@@ -88,7 +88,7 @@ describe('Stor', () => {
     addStock(inv, I('espresso'), 5, 1, 1, mkt);
     addStock(inv, I('gula_melaka'), 3, 1, 1, mkt);
     addStock(inv, I('cheese_foam'), 4, 1, 1, mkt);
-    const r = { base: 'espresso', flavour: 'gula_melaka', topping: 'cheese_foam' };
+    const r = { base: 'espresso', flavours: ['gula_melaka'], topping: 'cheese_foam' };
     expect(canMake(inv, r)).toBe(3);
     expect(consumeRecipe(inv, r, 4)).toBe(false);
     expect(consumeRecipe(inv, r, 2)).toBe(true);
@@ -219,7 +219,7 @@ describe('Pasar', () => {
     s.money = 1000;
     openDay(s, ings, mkt, null);
     const md = s.market!;
-    const r = { base: 'espresso', flavour: 'kurma', topping: 'cheese_foam' };
+    const r = { base: 'espresso', flavours: ['kurma'], topping: 'cheese_foam' };
     addStock(s.inventory, I('espresso'), 4, s.day, 1, mkt);
     const plan = refillPlan(s, md, [r], 10, byId, mkt);
     const line = (id: string) => plan.find((l) => l.ingredientId === id)!;
@@ -237,8 +237,8 @@ describe('Pasar', () => {
     openDay(s, ings, mkt, null);
     const md = s.market!;
     const menu = [
-      { base: 'espresso', flavour: 'kurma', topping: 'cheese_foam' },
-      { base: 'teh_hitam', flavour: 'mangga', topping: 'ais_krim' },
+      { base: 'espresso', flavours: ['kurma'], topping: 'cheese_foam' },
+      { base: 'teh_hitam', flavours: ['mangga'], topping: 'ais_krim' },
     ];
     const plan = refillPlan(s, md, menu, 15, byId, mkt);
     expect(planTotal(plan)).toBeLessThanOrEqual(20);

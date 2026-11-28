@@ -25,23 +25,24 @@
 
   "radar": {
     "0": ["Jauh lagi... cuba arah lain.", "Radar senyap. Langsung tak dekat."],
-    "1": ["Ada bau-bau sikit... 🔍", "Satu bahan kena. Teruskan!"],
-    "2": ["PANAS! Dah dekat sangat! 🔥", "2 bahan betul. Tinggal satu lagi!"],
+    "1": ["Ada bau-bau sikit... 🔍", "Ada yang kena. Teruskan!"],
+    "2": ["PANAS! Dah dekat sangat! 🔥", "Separuh dah betul. Sikit lagi!"],
+    "lebih": ["Semua bahan dah ada... tapi ada yang LEBIH! Buang satu.", "Hampir! Resepi rahsia ni tak perlukan semua tu."],
     "3_bentuk_salah": ["Bahan dah betul semua! Cuba bentuk lain... 🧊☕🌀🫧", "Hampir! Tukar cara hidang."],
     "jumpa": ["DISCOVERY! 🎉", "RESEPI RAHSIA DIJUMPAI!"]
   },
 
   "recipe_book_hints": {
-    "Pantai Timur Special": ["Kelantan punya bangga.", "Yang busuk dari laut... kena sejuk.", "Kelapa, budu, dan kawan dari Terengganu."],
+    "Pantai Timur Special": ["Kelantan punya bangga.", "Yang busuk dari laut perlukan kawan masam. Kena sejuk.", "Kelapa, budu, limau kecil, dan kawan rangup dari Terengganu."],
     "Rendang Raya Latte": ["Bau pagi raya.", "Susu panas jumpa rempah raya.", "Taburan yang selalu ada atas pulut."],
     "Petai Keju Misteri": ["Yang hijau dan busuk... perlukan keju.", "Coklat malt kena blend.", "Kalau berani, jangan cakap kat mak."],
     "Sushi Latte": ["Jepun datang Malaysia.", "Teh hijau + ikan oren.", "Atasnya masin-lemak, kena sejuk."],
-    "Malt Pedas Mexico": ["Coklat yang menggigit.", "Panas di lidah, panas di cawan.", "Manis lemak untuk sejukkan pedas."],
+    "Malt Pedas Mexico": ["Coklat yang menggigit.", "Panas di lidah, panas di cawan. Ada manis kampung berasap.", "Dua flavour: yang pedas & yang karamel. Atasnya manis lemak."],
     "Durian Kaw Boba": ["Raja buah jumpa kopi.", "Ada bola kenyal manis di bawah.", "Kena blend, jangan tanya kenapa."],
-    "Kimchi Fizz": ["Korea punya kubis... berbuih.", "Bukan air kelapa. Air yang meletup.", "Crystal boba menari dalam buih."],
-    "Rojak Kelapa": ["Rojak tapi boleh sedut.", "Sambal jumpa kelapa.", "Kacang rangup, kena sejuk."],
+    "Kimchi Fizz": ["Korea punya kubis... dalam foam.", "Bukan air kelapa. Air yang meletup, dengan sedikit masam limau.", "Tiada topping. Biar buih yang bercakap."],
+    "Rojak Kelapa": ["Rojak tapi boleh sedut.", "Sambal jumpa kelapa... dan buah tropika manis.", "Kacang rangup, kena sejuk."],
     "Mango Lekor Smoothie": ["Mangga dari selatan, lekor dari timur.", "Susu dari kacang, bukan lembu.", "Blend sampai licin."],
-    "Teh Kurma Serunding": ["Ramadan dalam cawan.", "Teh hitam panas.", "Kurma dan taburan raya."],
+    "Teh Tarik Raya": ["Ramadan dalam cawan.", "Teh hitam panas, TIGA flavour manis kampung.", "Kurma, gula berasap, daun wangi... dan taburan raya."],
     "_signature_generic": ["Flavour utama: {bahan}.", "Bentuk: rahsia... tapi bukan {bahan}.", "Ada satu bahan rangup / kenyal / lemak."]
   },
 
@@ -119,7 +120,11 @@
     "test_button": "TEST! RM{n}  ({left}/{max})",
     "tests_left_none": "Test habis hari ni",
     "no_tests_left": "Test hari ni dah habis ({max}/{max})! Buka kedai untuk mula hari baru.",
-    "selection": "{base} + {flavour} + {topping} ({bentuk})",
+    "recipe_text": "{bahan} ({bentuk})",
+    "no_topping": "tiada topping",
+    "no_topping_short": "Tiada",
+    "flavour_max": "Maksimum {n} flavour! Tekan flavour yang dipilih untuk buang.",
+    "radar_count": "({n}/{total} bahan)",
     "pick_prompt": "Pilih base, flavour, topping & bentuk dulu bos!",
     "selection_label": "Pilihan:",
     "sedap": "SEDAP",
@@ -244,7 +249,7 @@
     "slot_flavour": "Flavour",
     "slot_topping": "Topping",
     "slot_bentuk": "Bentuk",
-    "bentuk": {"hot": "Panas", "iced": "Ais", "blended": "Blended", "sparkling": "Berbuih"},
+    "bentuk": {"hot": "Panas", "iced": "Ais", "blended": "Blended", "sparkling": "Foam"},
     "add_to_menu": "Masuk Menu",
     "remove_from_menu": "Buang",
     "price": "Harga",

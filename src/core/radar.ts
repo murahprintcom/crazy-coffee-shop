@@ -1,8 +1,9 @@
 // Radar Rasa (SPEC §5): bagi petunjuk berapa dekat resepi yang ditest dengan
 // resepi Top 90 yang BELUM dijumpai. TULEN: tiada Phaser, tiada DOM.
+// v0.6: resepi ada 2–5 bahan; Radar kira berapa bahan sasaran yang ada dalam resepi ditest.
 
 import type { IngredientsData, RecipeKey } from '../data/types';
-import { recipeId } from './recipe';
+import { normRecipe, recipeId, recipeIngredients } from './recipe';
 
 export type TopTier = 'SSS' | 'SS' | 'S';
 
@@ -13,20 +14,29 @@ export interface TopRecipe extends RecipeKey {
   name: string | null;
 }
 
-export type RadarMessage = '0' | '1' | '2' | '3_bentuk_salah' | 'jumpa';
+/**
+ * 0 = langsung tak dekat; 1 = sikit (bawah separuh); 2 = panas (separuh atau lebih);
+ * 3_bentuk_salah = semua bahan betul, bentuk salah; lebih = semua bahan sasaran ada tapi ada bahan lebih;
+ * jumpa = tepat.
+ */
+export type RadarMessage = '0' | '1' | '2' | '3_bentuk_salah' | 'lebih' | 'jumpa';
 
 export interface RadarResult {
   /** null kalau semua Top 90 dah dijumpai. */
   target: TopRecipe | null;
+  /** Bilangan bahan sasaran yang ada dalam resepi ditest. */
   padan: number;
-  slots: { base: boolean; flavour: boolean; topping: boolean };
+  /** Jumlah bahan dalam resepi sasaran (2–5). */
+  total: number;
+  /** Bahan lebih (dalam resepi ditest tapi bukan dalam sasaran). */
+  lebih: number;
   bentukMatch: boolean;
   message: RadarMessage;
 }
 
 /** Senarai Top 90 ikut keutamaan: SSS, SS, S, kemudian susunan dalam JSON. */
 export function buildTop90(data: IngredientsData): TopRecipe[] {
-  const pick = (r: RecipeKey): RecipeKey => ({ base: r.base, flavour: r.flavour, topping: r.topping, bentuk: r.bentuk });
+  const pick = (r: RecipeKey): RecipeKey => normRecipe({ base: r.base, flavours: r.flavours, topping: r.topping, bentuk: r.bentuk });
   return [
     ...data.legendary.map((r) => ({ ...pick(r), id: recipeId(r), tier: 'SSS' as const, name: r.name })),
     ...data.signatureSS.map((r) => ({ ...pick(r), id: recipeId(r), tier: 'SS' as const, name: null })),
@@ -39,31 +49,35 @@ export function buildTop90(data: IngredientsData): TopRecipe[] {
  * `discovered` = id resepi Top 90 yang dah dijumpai SEBELUM test ini.
  */
 export function radar(tested: RecipeKey, top90: readonly TopRecipe[], discovered: ReadonlySet<string>): RadarResult {
+  const mine = new Set(recipeIngredients(tested));
   let best: TopRecipe | null = null;
-  let bestPadan = -1;
+  let bestScore = -1;
+  let bestPadan = 0;
   for (const t of top90) {
     if (discovered.has(t.id)) continue;
-    const padan = Number(t.base === tested.base) + Number(t.flavour === tested.flavour) + Number(t.topping === tested.topping);
-    // Strictly lebih besar: kalau seri, yang awal dalam senarai (gred lebih tinggi) menang
-    if (padan > bestPadan) {
+    const ings = recipeIngredients(t);
+    const padan = ings.filter((id) => mine.has(id)).length;
+    // Kedekatan = peratus bahan sasaran yang dah ada. Seri: yang awal dalam senarai (gred lebih tinggi) menang
+    const score = padan / ings.length;
+    if (score > bestScore) {
       best = t;
+      bestScore = score;
       bestPadan = padan;
     }
   }
 
   if (!best) {
-    return { target: null, padan: 0, slots: { base: false, flavour: false, topping: false }, bentukMatch: false, message: '0' };
+    return { target: null, padan: 0, total: 0, lebih: 0, bentukMatch: false, message: '0' };
   }
 
-  const slots = {
-    base: best.base === tested.base,
-    flavour: best.flavour === tested.flavour,
-    topping: best.topping === tested.topping,
-  };
+  const total = recipeIngredients(best).length;
+  const lebih = mine.size - bestPadan;
   const bentukMatch = best.bentuk === tested.bentuk;
   let message: RadarMessage;
-  if (bestPadan === 3) message = bentukMatch ? 'jumpa' : '3_bentuk_salah';
-  else message = String(bestPadan) as RadarMessage;
+  if (bestPadan === total && lebih === 0) message = bentukMatch ? 'jumpa' : '3_bentuk_salah';
+  else if (bestPadan === total) message = 'lebih';
+  else if (bestPadan === 0) message = '0';
+  else message = bestPadan * 2 >= total ? '2' : '1';
 
-  return { target: best, padan: bestPadan, slots, bentukMatch, message };
+  return { target: best, padan: bestPadan, total, lebih, bentukMatch, message };
 }

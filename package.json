@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "sprites": "node scripts/gen-sprites.ts",
+    "recipes": "node scripts/gen-recipes.mjs",
     "preview:ccs": "node scripts/serve-subfolder.mjs"
   },
   "dependencies": {

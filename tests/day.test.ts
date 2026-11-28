@@ -24,7 +24,7 @@ function findGrade(gred: string): RecipeKey {
     for (const f of by('flavour'))
       for (const t of by('topping'))
         for (const bentuk of data.bentuk) {
-          const r = { base: b.id, flavour: f.id, topping: t.id, bentuk };
+          const r = { base: b.id, flavours: [f.id], topping: t.id, bentuk };
           if (scorer.score(r).gred === gred) return r;
         }
   throw new Error('tiada gred ' + gred);
@@ -102,7 +102,7 @@ describe('Customer', () => {
   it('selera sentiasa dalam julat 0.7–1.3', () => {
     const p = customers.seleraParams;
     const leg = data.legendary[0];
-    const prof = scorer.profile(scorer.ingredient(leg.base), scorer.ingredient(leg.flavour), scorer.ingredient(leg.topping));
+    const prof = scorer.profileOf(leg);
     for (const c of customers.customers) {
       for (const crazy of [0, 50, 100]) {
         const v = selera(c, prof, crazy, p);

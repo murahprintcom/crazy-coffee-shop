@@ -3,7 +3,7 @@ import { setupCamera } from '../ui/view';
 import { addToMenu } from '../core/economy';
 import { unitsOf } from '../core/inventory';
 import { type LabOutcome, labTestCost, missingStock, runLabTest, testsLeft } from '../core/lab';
-import { type Grade, recipeId } from '../core/recipe';
+import { type Grade, normRecipe, recipeId } from '../core/recipe';
 import { type SfxName, isSoundOn, playSfx, setSoundOn } from '../audio/sfx';
 import type { Bentuk, Ingredient, RecipeKey } from '../data/types';
 import { type GameContext, type LabPick, getContext } from '../game';
@@ -96,20 +96,49 @@ export class LabScene extends Phaser.Scene {
     // ---- Panel kiri: pilih bahan
     const ings = this.ctx.ingredients.ingredients;
     const bySlot = (s: string) => ings.filter((i) => i.slot === s);
-    const rows: [keyof typeof this.pick, string][] = [
-      ['base', 'slot_base'],
-      ['flavour', 'slot_flavour'],
-      ['topping', 'slot_topping'],
-    ];
-    rows.forEach(([slot, labelKey], i) => {
-      const picker = new SlotPicker(this, 4, Y.firstRow + i * (ICON + 4), t.ui(labelKey).toUpperCase(), bySlot(slot), 4, (ing) => {
-        (this.pick as unknown as Record<string, unknown>)[slot] = ing;
-        this.refreshSelection();
-      });
-      picker.countOf = (id) => unitsOf(this.ctx.state.inventory, id);
-      picker.select((this.pick[slot] as Ingredient | null)?.id ?? null);
-      this.pickers.push(picker);
+    const byId = this.ctx.ingredientById;
+    const maxFlavour = this.ctx.ingredients.scoring.flavourCount.max;
+    const rowY = (i: number) => Y.firstRow + i * (ICON + 4);
+    // Base: pilih 1
+    const basePicker = new SlotPicker(this, 4, rowY(0), t.ui('slot_base').toUpperCase(), bySlot('base'), 4, (ids) => {
+      this.pick.base = ids[0] ? byId.get(ids[0])! : null;
+      this.refreshSelection();
     });
+    basePicker.select(this.pick.base ? [this.pick.base.id] : []);
+    // Flavour: pilih 1–3 (tekan sekali lagi untuk buang)
+    const flavourPicker = new SlotPicker(
+      this,
+      4,
+      rowY(1),
+      t.ui('slot_flavour').toUpperCase(),
+      bySlot('flavour'),
+      4,
+      (ids) => {
+        this.pick.flavours = ids.map((id) => byId.get(id)!);
+        this.refreshSelection();
+      },
+      { max: maxFlavour, onFull: () => this.toast(t.ui('flavour_max', { n: maxFlavour }), PALETTE.yellow) },
+    );
+    flavourPicker.select(this.pick.flavours.map((f) => f.id));
+    // Topping: pilih 0–1 (petak "Tiada" = tanpa topping)
+    const toppingPicker = new SlotPicker(
+      this,
+      4,
+      rowY(2),
+      t.ui('slot_topping').toUpperCase(),
+      bySlot('topping'),
+      4,
+      (ids) => {
+        this.pick.topping = ids[0] ? byId.get(ids[0])! : null;
+        this.refreshSelection();
+      },
+      { noneLabel: t.ui('no_topping_short') },
+    );
+    toppingPicker.select(this.pick.topping ? [this.pick.topping.id] : []);
+    for (const p of [basePicker, flavourPicker, toppingPicker]) {
+      p.countOf = (id) => unitsOf(this.ctx.state.inventory, id);
+      this.pickers.push(p);
+    }
 
     const bentukY = Y.firstRow + 3 * (ICON + 4);
     makeText(this, 4, bentukY + ICON / 2, t.ui('slot_bentuk').toUpperCase(), { fontSize: FONT.small, color: PALETTE.beige }).setOrigin(0, 0.5);
@@ -155,12 +184,13 @@ export class LabScene extends Phaser.Scene {
 
     // Radar
     makeText(this, 6, Y.radar, t.ui('radar_label'), { fontSize: FONT.small, color: PALETTE.beige }).setOrigin(0, 0.5);
-    for (let i = 0; i < 3; i++) {
-      const box = this.add.rectangle(51 + i * 14, Y.radar, 11, 11, hex(PALETTE.cream)).setStrokeStyle(1, hex(PALETTE.outline));
+    // Satu kotak setiap bahan resepi sasaran (2–5), + kotak warna gred sasaran
+    for (let i = 0; i < 5; i++) {
+      const box = this.add.rectangle(48 + i * 11, Y.radar, 9, 9, hex(PALETTE.cream)).setStrokeStyle(1, hex(PALETTE.outline));
       this.radarBoxes.push(box);
     }
-    this.radarTarget = this.add.rectangle(101, Y.radar, 11, 11, hex(PALETTE.brown1)).setStrokeStyle(1, hex(PALETTE.outline));
-    this.radarMsg = makeText(this, 112, Y.radar, '', { fontSize: FONT.small, wordWrapWidth: W - 116 }).setOrigin(0, 0.5);
+    this.radarTarget = this.add.rectangle(108, Y.radar, 9, 9, hex(PALETTE.brown1)).setStrokeStyle(1, hex(PALETTE.outline));
+    this.radarMsg = makeText(this, 117, Y.radar, '', { fontSize: FONT.small, wordWrapWidth: W - 120 }).setOrigin(0, 0.5);
     this.setRadarIdle();
 
     this.reaction = makeText(this, 6, Y.reaction, t.ui('lab_hint'), {
@@ -190,9 +220,9 @@ export class LabScene extends Phaser.Scene {
   // ---------------------------------------------------------------- state -> UI
 
   private get recipe(): RecipeKey | null {
-    const { base, flavour, topping, bentuk } = this.pick;
-    if (!base || !flavour || !topping || !bentuk) return null;
-    return { base: base.id, flavour: flavour.id, topping: topping.id, bentuk };
+    const { base, flavours, topping, bentuk } = this.pick;
+    if (!base || flavours.length === 0 || !bentuk) return null;
+    return normRecipe({ base: base.id, flavours: flavours.map((f) => f.id), topping: topping?.id ?? null, bentuk });
   }
 
   private refreshTopBar(): void {
@@ -208,14 +238,10 @@ export class LabScene extends Phaser.Scene {
   private refreshSelection(): void {
     const t = this.ctx.texts;
     const r = this.recipe;
-    const { base, flavour, topping, bentuk } = this.pick;
+    const { base, flavours, topping, bentuk } = this.pick;
     const dash = '?';
-    const sel = t.ui('selection', {
-      base: base?.name ?? dash,
-      flavour: flavour?.name ?? dash,
-      topping: topping?.name ?? dash,
-      bentuk: bentuk ? t.bentuk(bentuk) : dash,
-    });
+    const parts = [base?.name ?? dash, ...(flavours.length ? flavours.map((f) => f.name) : [dash]), topping?.name ?? t.ui('no_topping')];
+    const sel = t.ui('recipe_text', { bahan: parts.join(' + '), bentuk: bentuk ? t.bentuk(bentuk) : dash });
     this.selectionText.setText(`${t.ui('selection_label')} ${sel}`);
 
     const left = testsLeft(this.ctx.state, this.ctx.economy);
@@ -332,7 +358,7 @@ export class LabScene extends Phaser.Scene {
   }
 
   private setRadarIdle(): void {
-    this.radarBoxes.forEach((b) => b.setFillStyle(hex(PALETTE.cream)));
+    this.radarBoxes.forEach((b, i) => b.setVisible(i < 3).setFillStyle(hex(PALETTE.cream)));
     this.radarTarget.setFillStyle(hex(PALETTE.brown1));
     this.radarMsg.setText('');
   }
@@ -345,10 +371,10 @@ export class LabScene extends Phaser.Scene {
       this.radarMsg.setText(t.ui('radar_all_found'));
       return;
     }
-    const on = [rad.slots.base, rad.slots.flavour, rad.slots.topping];
-    this.radarBoxes.forEach((b, i) => b.setFillStyle(hex(on[i] ? PALETTE.green3 : PALETTE.cream)));
+    // Kotak hijau = bahan betul, krim = belum; kotak lebih disembunyikan
+    this.radarBoxes.forEach((b, i) => b.setVisible(i < rad.total).setFillStyle(hex(i < rad.padan ? PALETTE.green3 : PALETTE.cream)));
     this.radarTarget.setFillStyle(hex(PALETTE[GRADE_COLOR[rad.target.tier]]));
-    this.radarMsg.setText(t.radar(rad.message));
+    this.radarMsg.setText(`${t.radar(rad.message)} ${t.ui('radar_count', { n: rad.padan, total: rad.total })}`);
 
     // Bentuk salah: butang bentuk berkelip
     if (rad.message === '3_bentuk_salah') {
@@ -410,10 +436,10 @@ export class LabScene extends Phaser.Scene {
   // ---------------------------------------------------------------- cawan (sprite berlapis)
 
   private drawCup(): void {
-    const { base, flavour, topping, bentuk } = this.pick;
+    const { base, flavours, topping, bentuk } = this.pick;
     const colorOf = (i: Ingredient | null): string | null => (i ? PALETTE[FAMILY_COLOR[i.family] ?? 'tan'] : null);
     const b = bentuk ?? 'iced';
-    const liquidSrc = [colorOf(base), colorOf(flavour)].filter((c): c is string => c !== null);
+    const liquidSrc = [colorOf(base), ...flavours.map(colorOf)].filter((c): c is string => c !== null);
     this.cupLiquid.setFrame(frame(this, 'cups', b + '_liquid')).setVisible(liquidSrc.length > 0);
     if (liquidSrc.length) this.cupLiquid.setTint(hex(mixToPalette(liquidSrc)));
     const top = colorOf(topping);

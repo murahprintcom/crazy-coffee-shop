@@ -95,14 +95,14 @@ export function bookEntries(
       for (const t of top90) {
         if (t.tier !== g) continue;
         const f = found.has(t.id);
-        const { base, flavour, topping, bentuk } = t;
-        out.push({ id: t.id, grade: g, top: t, found: f, recipe: f ? { base, flavour, topping, bentuk } : null });
+        const { base, flavours, topping, bentuk } = t;
+        out.push({ id: t.id, grade: g, top: t, found: f, recipe: f ? { base, flavours: [...flavours], topping, bentuk } : null });
       }
     } else {
       Object.entries(state.tested)
         .filter(([id, e]) => e.gred === g && !topIds.has(id))
         .sort((a, b) => b[1].sedap - a[1].sedap)
-        .forEach(([id, e]) => out.push({ id, grade: g, top: null, found: true, recipe: { ...e.recipe } }));
+        .forEach(([id, e]) => out.push({ id, grade: g, top: null, found: true, recipe: { ...e.recipe, flavours: [...e.recipe.flavours] } }));
     }
   }
   if (stock === 'all') return out;
@@ -123,13 +123,18 @@ function hash(str: string): number {
  * Nama drink. Legendary guna nama tetap; lain-lain dijana dari
  * `drink_name_generator` secara tetap (resepi sama = nama sama).
  */
-export function drinkName(top: Pick<TopRecipe, 'id' | 'name' | 'flavour' | 'topping'>, byId: Map<string, Ingredient>, gen: TextData['drink_name_generator']): string {
+export function drinkName(top: Pick<TopRecipe, 'id' | 'name' | 'flavours' | 'topping'>, byId: Map<string, Ingredient>, gen: TextData['drink_name_generator']): string {
   if (top.name) return top.name;
   const h = hash(top.id);
   const template = gen.templates[h % gen.templates.length];
+  const nm = (id: string) => byId.get(id)?.name ?? id;
+  // Flavour utama dipilih tetap dari id; tanpa topping: guna flavour lain (atau flavour sama)
+  const fl = top.flavours;
+  const main = fl[h % fl.length];
+  const second = top.topping ?? fl[(h + 1) % fl.length];
   return fmt(template, {
-    flavour: byId.get(top.flavour)?.name ?? top.flavour,
-    topping: byId.get(top.topping)?.name ?? top.topping,
+    flavour: nm(main),
+    topping: second === main ? (gen.style[(h >>> 4) % gen.style.length] ?? nm(main)) : nm(second),
     prefix: gen.prefix[(h >>> 8) % gen.prefix.length],
     style: gen.style[(h >>> 16) % gen.style.length],
   });

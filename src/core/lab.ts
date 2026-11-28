@@ -4,7 +4,7 @@
 import type { EconomyData, RecipeKey } from '../data/types';
 import { type Inventory, consumeRecipe, unitsOf } from './inventory';
 import type { MarketDay } from './market';
-import { type Grade, type RecipeResult, type RecipeScorer, recipeId, roundTo } from './recipe';
+import { type Grade, type RecipeResult, type RecipeScorer, normRecipe, recipeId, recipeIngredients, roundTo } from './recipe';
 import { type RadarResult, type TopRecipe, radar } from './radar';
 
 export interface TestedEntry {
@@ -93,10 +93,9 @@ export function labTestCost(kos: number, econ: EconomyData): number {
   return roundTo(kos * econ.labTestCashShare, 2);
 }
 
-/** Bahan resepi yang takde langsung dalam stor (id unik, ikut susunan base→flavour→topping). */
-export function missingStock(inv: Inventory, recipe: Pick<RecipeKey, 'base' | 'flavour' | 'topping'>): string[] {
-  // Setiap slot datang dari senarai bahan berbeza, jadi 3 id sentiasa unik.
-  return [recipe.base, recipe.flavour, recipe.topping].filter((id) => unitsOf(inv, id) < 1);
+/** Bahan resepi yang takde langsung dalam stor (ikut susunan base → flavour → topping). */
+export function missingStock(inv: Inventory, recipe: Pick<RecipeKey, 'base' | 'flavours' | 'topping'>): string[] {
+  return recipeIngredients(recipe).filter((id) => unitsOf(inv, id) < 1);
 }
 
 export interface LabOutcome {
@@ -152,7 +151,7 @@ export function runLabTest(
   const id = recipeId(recipe);
   const prev = state.tested[id];
   state.tested[id] = {
-    recipe: { ...recipe },
+    recipe: normRecipe(recipe),
     gred: result.gred,
     sedap: result.sedap,
     crazy: result.crazy,
@@ -196,4 +195,30 @@ export function runLabTest(
   state.dayMI += miGained;
 
   return { ok: true, result, radar: rad, cost, miGained, discovery, newAchievements };
+}
+
+/**
+ * Save lama → formula v0.6 (1–3 flavour, topping pilihan):
+ * tukar resepi format lama (flavour tunggal), kira semula gred/SEDAP/CRAZY/kos dengan formula baru,
+ * dan "dijumpai" = resepi rahsia yang memang pernah ditest tepat. UBAH `state`.
+ */
+export function migrateTested(state: GameState, scorer: RecipeScorer, top90: readonly TopRecipe[]): void {
+  const next: Record<string, TestedEntry> = {};
+  for (const e of Object.values(state.tested)) {
+    const old = e.recipe as unknown as { flavour?: string; flavours?: string[] } & RecipeKey;
+    const recipe = normRecipe({
+      base: old.base,
+      flavours: old.flavours ?? (old.flavour ? [old.flavour] : []),
+      topping: old.topping ?? null,
+      bentuk: old.bentuk,
+    });
+    if (scorer.validate(recipe)) continue; // data rosak: buang
+    const r = scorer.score(recipe);
+    const id = recipeId(recipe);
+    next[id] = { recipe, gred: r.gred, sedap: r.sedap, crazy: r.crazy, kos: r.kos, timesTested: (next[id]?.timesTested ?? 0) + e.timesTested };
+  }
+  state.tested = next;
+  const topIds = new Set(top90.map((t) => t.id));
+  state.discovered = Object.keys(next).filter((id) => topIds.has(id));
+  state.menu = state.menu.filter((id) => next[id]);
 }

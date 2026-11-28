@@ -3,7 +3,7 @@ import { setupCamera } from '../ui/view';
 import { BOOK_GRADES, type BookEntry, type StockFilter, bookEntries, bookStats, buyHint, drinkName, nextHintCost } from '../core/book';
 import { canMake, unitsOf } from '../core/inventory';
 import type { TopRecipe } from '../core/radar';
-import type { Grade } from '../core/recipe';
+import { type Grade, recipeIngredients } from '../core/recipe';
 import type { RecipeKey } from '../data/types';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
@@ -159,7 +159,7 @@ export class BookScene extends Phaser.Scene {
       const color = PALETTE[GRADE_COLOR[e.grade]];
       btn.setVisible(true).setSelected(e.id === this.selected?.id);
       if (e.found && e.recipe) {
-        const fill = mixToPalette([e.recipe.base, e.recipe.flavour].map((id) => PALETTE[FAMILY_COLOR[this.ctx.ingredientById.get(id)!.family] ?? 'tan']));
+        const fill = mixToPalette([e.recipe.base, e.recipe.flavours[0]].map((id) => PALETTE[FAMILY_COLOR[this.ctx.ingredientById.get(id)!.family] ?? 'tan']));
         // Top 90 = ★, drink biasa = huruf gred
         btn.setFill(fill).setText(e.top ? '★' : e.grade);
         btn.label.setColor(color).setStroke(PALETTE.outline, 3);
@@ -195,7 +195,7 @@ export class BookScene extends Phaser.Scene {
   private stockLine(r: RecipeKey): string {
     const t = this.ctx.texts;
     const inv = this.ctx.state.inventory;
-    const parts = [r.base, r.flavour, r.topping].map((id) => {
+    const parts = recipeIngredients(r).map((id) => {
       const n = unitsOf(inv, id);
       const nama = this.ctx.ingredientById.get(id)?.name ?? id;
       return t.ui(n > 0 ? 'book_stock_item' : 'book_stock_item_none', { nama, n });
@@ -210,9 +210,8 @@ export class BookScene extends Phaser.Scene {
 
     if (e.found && e.recipe) {
       const r = e.recipe;
-      const ing = (id: string) => this.ctx.ingredientById.get(id)?.name ?? id;
       const name = e.top ? drinkName(e.top, this.ctx.ingredientById, t.data.drink_name_generator) : this.ctx.drinkName(e.id);
-      const recipe = t.ui('selection', { base: ing(r.base), flavour: ing(r.flavour), topping: ing(r.topping), bentuk: t.bentuk(r.bentuk) });
+      const recipe = this.ctx.recipeText(r);
       const tested = this.ctx.state.tested[e.id];
       const stats = tested ? t.ui('recipe_stats', { grade: tested.gred, sedap: tested.sedap, crazy: tested.crazy }) : e.grade;
       const star = e.top ? '★ ' : '';

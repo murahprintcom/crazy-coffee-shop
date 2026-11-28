@@ -9,7 +9,7 @@ import { type GameState, labTestCost, missingStock, newGameState, runLabTest } f
 import { giveStarterStock } from '../src/core/market';
 import { buildTop90 } from '../src/core/radar';
 import { seededRng } from '../src/core/random';
-import { RecipeScorer, recipeId } from '../src/core/recipe';
+import { RecipeScorer, recipeId, recipeIngredients } from '../src/core/recipe';
 import type { CustomersData, EconomyData, IngredientsData, MarketData, RecipeKey } from '../src/data/types';
 import { giveAllStock } from './helpers';
 
@@ -21,11 +21,11 @@ const customers = readJson<CustomersData>('public/data/ccs_customers.json');
 const scorer = new RecipeScorer(data);
 const top90 = buildTop90(data);
 const byId = new Map(data.ingredients.map((i) => [i.id, i]));
-const R = (base: string, flavour: string, topping: string, bentuk: RecipeKey['bentuk']): RecipeKey => ({ base, flavour, topping, bentuk });
+const R = (base: string, flavour: string, topping: string, bentuk: RecipeKey['bentuk']): RecipeKey => ({ base, flavours: [flavour], topping, bentuk });
 
 /** Stor dengan N unit tepat untuk 3 bahan resepi. */
 function exactStock(s: GameState, r: RecipeKey, n: number): void {
-  s.inventory = [r.base, r.flavour, r.topping].map((id) => ({ ingredientId: id, units: n, boughtDay: 1, lastDay: 99, unitCost: 1 }));
+  s.inventory = recipeIngredients(r).map((id) => ({ ingredientId: id, units: n, boughtDay: 1, lastDay: 99, unitCost: 1 }));
 }
 
 describe('Lab guna stok', () => {
@@ -34,12 +34,12 @@ describe('Lab guna stok', () => {
   it('test tolak 1 unit setiap bahan + tunai kos asas x labTestCashShare', () => {
     const s = newGameState(econ);
     giveStarterStock(s.inventory, 1, byId, mkt);
-    const before = [recipe.base, recipe.flavour, recipe.topping].map((id) => unitsOf(s.inventory, id));
+    const before = recipeIngredients(recipe).map((id) => unitsOf(s.inventory, id));
     const out = runLabTest(s, scorer, top90, recipe, econ);
     expect(out.ok).toBe(true);
     expect(out.cost).toBeCloseTo(scorer.cost(recipe) * econ.labTestCashShare, 2);
     expect(s.money).toBeCloseTo(econ.startMoney - labTestCost(scorer.cost(recipe), econ), 2);
-    [recipe.base, recipe.flavour, recipe.topping].forEach((id, i) => expect(unitsOf(s.inventory, id)).toBe(before[i] - 1));
+    recipeIngredients(recipe).forEach((id, i) => expect(unitsOf(s.inventory, id)).toBe(before[i] - 1));
   });
 
   it('stok tak cukup -> ditolak, senarai bahan yang takde, state tak berubah', () => {
@@ -78,7 +78,7 @@ describe('Kedai guna stok', () => {
     addToMenu(s, recipeId(legend), econ);
     s.inventory = [];
     for (const r of [sig, legend]) {
-      for (const id of [r.base, r.flavour, r.topping]) {
+      for (const id of recipeIngredients(r)) {
         const b = s.inventory.find((x) => x.ingredientId === id);
         if (b) b.units += stock;
         else s.inventory.push({ ingredientId: id, units: stock, boughtDay: 1, lastDay: 99, unitCost: 1 });
@@ -101,7 +101,7 @@ describe('Kedai guna stok', () => {
     applyDayEnd(s, r, econ, seededRng(1));
     for (const [id, n] of initial) {
       const used = [sig, legend]
-        .filter((d) => [d.base, d.flavour, d.topping].includes(id))
+        .filter((d) => recipeIngredients(d).includes(id))
         .reduce((a, d) => a + (r.soldBy[recipeId(d)] ?? 0), 0);
       expect(unitsOf(s.inventory, id)).toBe(n - used);
     }

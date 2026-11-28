@@ -16,7 +16,7 @@ _Status: Prototype 1 & 2 siap (menunggu playtest phone). Last update: 28 Nov 202
 ## 2. Inspirasi pasaran sebenar (research Nov 2026)
 
 Chain besar Malaysia dah buat "local twist", tapi masih main selamat: gula melaka latte, buttercream latte, kurma milk tea, durian milk tea, drink apam balik / kaya toast, bandung lychee, kopi kaw latte, ais kepal frappé.
-Semua drink ikut formula: **Base + Flavour + Topping/Texture + Bentuk**. Ini jadi asas sistem recipe.
+Semua drink ikut formula: **1 Base + 1–3 Flavour + 0–1 Topping + Bentuk** (sejak 28 Nov 2026). Ini jadi asas sistem recipe.
 **Punchline game:** dunia sebenar berhenti di durian. Kita pergi sampai budu.
 
 ## 3. Core Loop (1 hari dalam game)
@@ -31,14 +31,18 @@ Satu hari dalam game ≈ 5–8 minit main supaya sesuai untuk mobile/browser.
 
 ## 4. Sistem Recipe
 
-> Data penuh: `claude/data/ccs_ingredients.json` · Formula: `claude/data/ccs_recipe_scorer.py` · Sheet "CCS – Database Bahan & Kombinasi" (semua 6,776 kombinasi).
+> Data penuh: `public/data/ccs_ingredients.json` · Formula: `src/core/recipe.ts` (sumber kebenaran; `reference/ccs_recipe_scorer.py` = dokumentasi) · Jana resepi rahsia & kes ujian: `npm run recipes`.
 
 ### Slot (36 bahan)
 - **Base (11):** Espresso, Teh Hitam, Matcha, Susu Segar, Air Kelapa, Air Soda, Malt Coklat, Susu Soya, Santan, Air Tebu, Susu Kambing
 - **Flavour (14):** Gula Melaka, Pandan, Durian, Mangga, Strawberry, Kurma, Cili Padi, Sambal Belacan, Petai, Salmon, Kimchi, Budu, Rempah Rendang, Limau Kasturi
 - **Topping (11):** Cheese Foam, Buttercream, Pearl Gula Perang, Crystal Boba, Jeli Kopi, Keropok Lekor, Serunding, Kacang Tanah, Cendol, Ais Krim Vanila, Ikan Bilis Goreng
-- **Bentuk (4):** Panas, Ais, Blended, Berbuih
-- **Jumlah kombinasi:** 11 × 14 × 11 × 4 = **6,776**
+- **Bentuk (4):** Panas, Ais, Blended, Foam
+- **Satu resepi:** 1 base, 1–3 flavour (susunan tak penting), 0–1 topping, 1 bentuk
+- **Jumlah kombinasi:** 11 base × 469 set flavour (14 + 91 + 364) × 12 (11 topping + tiada) × 4 = **247,632**
+- **Campur flavour:** setiap flavour dikira lebih kecil bila ramai (1 = 100%, 2 = 60% setiap satu, 3 = 45% setiap satu) untuk rasa & kos; markah asas guna purata flavour; setiap flavour tambahan −2 SEDAP ("susah nak seimbang").
+- **Tanpa topping:** tiada penalti (markah asas guna nilai neutral).
+- **Had gred formula (28 Nov 2026):** A ≥ 58, B ≥ 50, C ≥ 42, D ≥ 34 (dulu 64/57/49/40), supaya kombinasi "selamat" kebanyakannya dapat A/B.
 
 ### Tag rasa (setiap bahan ada nilai 0–10)
 manis, masin, pedas, masam, umami, pahit, busuk, creamy, segar
@@ -202,7 +206,9 @@ Skop Prototype 1 ("Lab & Satu Hari") ada dalam `claude/prototype/SPEC-Prototype1
 - Audio: dijana oleh Claude Code
 - Monetization: free dulu
 - Endgame: ada, jadi No. 1 Malaysia (+ mod endless selepas tamat)
-- Bahan: 36 (11 Base, 14 Flavour, 11 Topping) + 4 bentuk = 6,776 kombinasi
+- Bahan: 36 (11 Base, 14 Flavour, 11 Topping) + 4 bentuk. Resepi: 1 base + 1–3 flavour + 0–1 topping = 247,632 kombinasi (dulu 6,776)
+- 90 resepi rahsia direka semula (28 Nov 2026): 10 Legendary (5 kekal, 5 guna 2–3 flavour / tanpa topping, "Teh Kurma Serunding" jadi "Teh Tarik Raya"), 30 SS + 50 S dijana auto (~45% 1 flavour, ~25% 2 flavour, ~10–15% 3 flavour, ~15% tanpa topping), mana-mana 2 resepi rahsia kongsi paling banyak 1 bahan
+- Bentuk "Berbuih" kini dipanggil **Foam**
 - Gred drink: SSS 10 Legendary, SS 30, S 50. Semua 90 resepi unik, tiada 2 kongsi lebih 1 bahan
 - Signature SEDAP minimum: SS 92, S 85. Gred lebih tinggi = jualan lebih tinggi
 - Gred ikut rasa (80% SEDAP + 20% CRAZY). CRAZY bagi hype & viral

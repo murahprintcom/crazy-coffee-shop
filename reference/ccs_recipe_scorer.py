@@ -1,4 +1,18 @@
-"""Crazy Coffee Shop - ingredient database + combination scorer (v0.5: gred ikut rasa; 36 bahan; 10 Legendary SSS + 30 SS + 50 S, all strictly distinct)."""
+"""Crazy Coffee Shop - ingredient database + combination scorer.
+
+*** NOTA 28 Nov 2026: fail ini SEJARAH (v0.5, 1 base + 1 flavour + 1 topping). ***
+Formula sekarang (v0.6) ialah src/core/recipe.ts — itu sumber kebenaran. Perubahan v0.6:
+  - Resepi: 1 base + 1-3 flavour (set, susunan tak penting) + 0-1 topping + bentuk.
+  - Profil rasa: base + w(n) * setiap flavour + 0.7 * topping, w = [1.0, 0.6, 0.45] ikut bilangan flavour.
+  - SEDAP asas: 20 + 2 * (base + PURATA flavour + 0.7 * topping); tanpa topping guna sedapAsas neutral 6.
+  - Setiap flavour tambahan: -2 SEDAP. Synergy padan kalau flavour-nya ada dalam set.
+  - CRAZY: weirdness flavour = purata; tanpa topping guna weirdness 20; bonus savoury [0,10,20,20,20].
+  - Kos: base + w(n) * setiap flavour + topping.
+  - Had gred: A 58, B 50, C 42, D 34 (dulu 64/57/49/40).
+  - Legendary baru (10) dalam public/data/ccs_ingredients.json; SS/S dijana oleh scripts/gen-recipes-core.ts
+    (greedy ikut skor, kuota bentuk resepi, mana-mana 2 resepi rahsia kongsi <= 1 bahan).
+Semua nombor ada dalam public/data/ccs_ingredients.json -> scoring.
+"""
 import json, itertools, csv, math, collections
 
 TAGS = ["manis", "masin", "pedas", "masam", "umami", "pahit", "busuk", "creamy", "segar"]

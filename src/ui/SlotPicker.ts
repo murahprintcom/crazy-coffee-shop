@@ -7,6 +7,8 @@ import { FONT, makeText } from './text';
 
 export const ICON = 32; // saiz butang ikon (min 32x32 untuk jari)
 const GAP = 2;
+/** Id dalaman untuk petak "tiada" (cth tanpa topping). */
+const NONE = '';
 
 /** Nama pendek 1 baris di bawah ikon (cth "Susu S", "Budu"). */
 function shortName(name: string): string {
@@ -14,9 +16,19 @@ function shortName(name: string): string {
   return b ? `${a.slice(0, 4)} ${b[0]}` : a.slice(0, 6);
 }
 
+export interface SlotPickerOptions {
+  /** Berapa bahan boleh dipilih serentak (1 = pilih satu sahaja). Tekan sekali lagi untuk buang. */
+  max?: number;
+  /** Ada petak "tiada" di depan (cth "Tiada" untuk tanpa topping). */
+  noneLabel?: string;
+  /** Dipanggil bila cuba pilih lebih dari `max`. */
+  onFull?: () => void;
+}
+
 /**
  * Satu baris pilihan bahan: [label] [◀] [ikon x N] [▶]
  * Ikon boleh diselak ke kiri/kanan dengan butang anak panah.
+ * Mod banyak pilihan (max > 1) untuk flavour; petak "tiada" untuk topping.
  */
 export class SlotPicker {
   private page = 0;
@@ -27,19 +39,36 @@ export class SlotPicker {
   countOf: ((id: string) => number) | null = null;
   private readonly prev: Button;
   private readonly next: Button;
-  private selectedId: string | null = null;
+  private readonly labelText: Phaser.GameObjects.Text;
+  private readonly label: string;
+  private chosen: string[] = [];
   private readonly scene: Phaser.Scene;
-  private readonly items: Ingredient[];
+  /** null = petak "tiada". */
+  private readonly items: (Ingredient | null)[];
   private readonly perPage: number;
-  private readonly onPick: (ing: Ingredient) => void;
+  private readonly max: number;
+  private readonly opts: SlotPickerOptions;
+  private readonly onChange: (ids: string[]) => void;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, label: string, items: Ingredient[], perPage: number, onPick: (ing: Ingredient) => void) {
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    label: string,
+    items: Ingredient[],
+    perPage: number,
+    onChange: (ids: string[]) => void,
+    opts: SlotPickerOptions = {},
+  ) {
     this.scene = scene;
-    this.items = items;
+    this.items = opts.noneLabel ? [null, ...items] : items;
     this.perPage = perPage;
-    this.onPick = onPick;
+    this.onChange = onChange;
+    this.max = opts.max ?? 1;
+    this.opts = opts;
+    this.label = label;
     const labelW = 40;
-    makeText(scene, x, y + ICON / 2, label, { fontSize: FONT.small, color: PALETTE.beige }).setOrigin(0, 0.5);
+    this.labelText = makeText(scene, x, y + ICON / 2, label, { fontSize: FONT.small, color: PALETTE.beige, wordWrapWidth: labelW - 2 }).setOrigin(0, 0.5);
 
     let cx = x + labelW;
     this.prev = new Button(scene, cx, y, ICON, ICON, '◀', () => this.turn(-1), { fill: PALETTE.brown1 });
@@ -63,8 +92,9 @@ export class SlotPicker {
     return Math.ceil(this.items.length / this.perPage);
   }
 
-  get selected(): string | null {
-    return this.selectedId;
+  /** Id bahan yang dipilih (kosong = tiada / belum pilih). */
+  get selected(): string[] {
+    return [...this.chosen];
   }
 
   /** Lukis semula (cth selepas stok berubah). */
@@ -72,10 +102,11 @@ export class SlotPicker {
     this.render();
   }
 
-  /** Pilih bahan dari luar (cth pulihkan pilihan bila balik ke Lab). Tak panggil onPick. */
-  select(id: string | null): void {
-    this.selectedId = id;
-    const idx = id ? this.items.findIndex((i) => i.id === id) : -1;
+  /** Pilih bahan dari luar (cth pulihkan pilihan bila balik ke Lab). Tak panggil onChange. */
+  select(ids: string[]): void {
+    this.chosen = ids.slice(0, this.max);
+    const first = this.chosen[0] ?? (this.opts.noneLabel ? NONE : null);
+    const idx = first === null ? -1 : this.items.findIndex((i) => (i?.id ?? NONE) === first);
     if (idx >= 0) this.page = Math.floor(idx / this.perPage);
     this.render();
   }
@@ -86,25 +117,49 @@ export class SlotPicker {
   }
 
   private pickSlot(i: number): void {
-    const ing = this.items[this.page * this.perPage + i];
-    if (!ing) return;
-    this.selectedId = ing.id;
+    const idx = this.page * this.perPage + i;
+    if (idx >= this.items.length) return;
+    const ing = this.items[idx];
+    if (!ing) {
+      // Petak "tiada"
+      this.chosen = [];
+    } else if (this.max === 1) {
+      this.chosen = [ing.id];
+    } else if (this.chosen.includes(ing.id)) {
+      this.chosen = this.chosen.filter((x) => x !== ing.id);
+    } else if (this.chosen.length >= this.max) {
+      this.opts.onFull?.();
+      return;
+    } else {
+      this.chosen = [...this.chosen, ing.id];
+    }
     this.render();
-    this.onPick(ing);
+    this.onChange(this.selected);
   }
 
   private render(): void {
+    // Mod banyak pilihan: label tunjuk bilangan dipilih (cth "FLAVOUR 2/3")
+    this.labelText.setText(this.max > 1 ? `${this.label}\n${this.chosen.length}/${this.max}` : this.label);
     this.icons.forEach((btn, i) => {
-      const ing = this.items[this.page * this.perPage + i];
+      const idx = this.page * this.perPage + i;
       const img = this.images[i];
       const count = this.counts[i];
-      if (!ing) {
+      if (idx >= this.items.length) {
         btn.setVisible(false);
         img.setVisible(false);
         count.setVisible(false);
         return;
       }
-      const sel = ing.id === this.selectedId;
+      const ing = this.items[idx];
+      if (!ing) {
+        const sel = this.chosen.length === 0;
+        btn.setVisible(true).setFill(sel ? PALETTE.brownLight : PALETTE.brown).setText(this.opts.noneLabel ?? '').setSelected(sel);
+        btn.label.setColor(PALETTE.cream);
+        img.setVisible(false);
+        count.setVisible(false);
+        return;
+      }
+      const sel = this.chosen.includes(ing.id);
       const n = this.countOf ? this.countOf(ing.id) : null;
       const empty = n === 0;
       btn.setVisible(true).setFill(sel ? PALETTE.brownLight : empty ? PALETTE.uiDark : PALETTE.brown).setText(shortName(ing.name)).setSelected(sel);

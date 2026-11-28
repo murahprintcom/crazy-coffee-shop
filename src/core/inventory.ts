@@ -2,7 +2,7 @@
 // TULEN: tiada Phaser, tiada DOM. Semua nombor dari ccs_market.json.
 
 import type { Ingredient, MarketData, RecipeKey } from '../data/types';
-import { roundTo } from './recipe';
+import { recipeIngredients, roundTo } from './recipe';
 
 /** Satu kelompok bahan yang dibeli pada hari yang sama. */
 export interface Batch {
@@ -76,16 +76,14 @@ export function consume(inv: Inventory, id: string, n: number): boolean {
 }
 
 /** Berapa cawan resepi ni boleh dibuat dengan stok sekarang. */
-export function canMake(inv: Inventory, r: Pick<RecipeKey, 'base' | 'flavour' | 'topping'>): number {
-  return Math.min(unitsOf(inv, r.base), unitsOf(inv, r.flavour), unitsOf(inv, r.topping));
+export function canMake(inv: Inventory, r: Pick<RecipeKey, 'base' | 'flavours' | 'topping'>): number {
+  return Math.min(...recipeIngredients(r).map((id) => unitsOf(inv, id)));
 }
 
 /** Guna bahan untuk `cups` cawan (1 unit setiap slot). Semua atau tiada. */
-export function consumeRecipe(inv: Inventory, r: Pick<RecipeKey, 'base' | 'flavour' | 'topping'>, cups = 1): boolean {
+export function consumeRecipe(inv: Inventory, r: Pick<RecipeKey, 'base' | 'flavours' | 'topping'>, cups = 1): boolean {
   if (canMake(inv, r) < cups) return false;
-  consume(inv, r.base, cups);
-  consume(inv, r.flavour, cups);
-  consume(inv, r.topping, cups);
+  for (const id of recipeIngredients(r)) consume(inv, id, cups);
   return true;
 }
 

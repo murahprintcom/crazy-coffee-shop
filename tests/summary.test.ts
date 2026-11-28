@@ -72,7 +72,7 @@ describe('Perakaunan hari', () => {
   it('untung bersih = jualan − belanja pasar − kos test Lab; MI hari ni dikira', () => {
     const s = newGameState(econ, 3);
     ensureDayOpen(s, ings, mkt, byId); // stok permulaan
-    const recipe: RecipeKey = { base: 'espresso', flavour: 'mangga', topping: 'cheese_foam', bentuk: 'iced' };
+    const recipe: RecipeKey = { base: 'espresso', flavours: ['mangga'], topping: 'cheese_foam', bentuk: 'iced' };
     const lab = runLabTest(s, scorer, top90, recipe, econ);
     expect(lab.ok).toBe(true);
     const ing = byId.get('espresso')!;

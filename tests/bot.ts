@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { applyDayEnd, buildMenuDrinks, simulateDay } from '../src/core/daySim';
 import { addToMenu } from '../src/core/economy';
-import { canMake } from '../src/core/inventory';
 import { type GameState, newGameState, runLabTest, testsLeft } from '../src/core/lab';
 import { applyPlan, ensureDayOpen, refillPlan } from '../src/core/market';
 import { buildTop90 } from '../src/core/radar';
@@ -43,14 +42,13 @@ export interface BotDay {
 
 /** Resepi terbaik (ikut SEDAP, bukan Viral Roast/Flop) yang boleh dibuat dari stok sekarang. */
 function bestRecipes(s: GameState, n: number): RecipeKey[] {
-  const have = (slot: string) => ings.filter((i) => i.slot === slot && canMake(s.inventory, { base: i.id, flavour: i.id, topping: i.id }) >= 0)
-    .filter((i) => s.inventory.some((b) => b.ingredientId === i.id && b.units > 0));
+  const have = (slot: string) => ings.filter((i) => i.slot === slot && s.inventory.some((b) => b.ingredientId === i.id && b.units > 0));
   const out: { r: RecipeKey; v: number }[] = [];
   for (const b of have('base'))
     for (const f of have('flavour'))
       for (const t of have('topping'))
         for (const bentuk of data.bentuk as Bentuk[]) {
-          const r: RecipeKey = { base: b.id, flavour: f.id, topping: t.id, bentuk };
+          const r: RecipeKey = { base: b.id, flavours: [f.id], topping: t.id, bentuk };
           const res = scorer.score(r);
           if (res.kuadran === 'Flop' || res.kuadran === 'Viral Roast') continue;
           out.push({ r, v: econ.gradeDemand[res.gred] * res.sedap });
@@ -60,7 +58,7 @@ function bestRecipes(s: GameState, n: number): RecipeKey[] {
   const picked: RecipeKey[] = [];
   for (const { r } of out) {
     if (picked.length >= n) break;
-    if (picked.some((p) => p.flavour === r.flavour && p.base === r.base)) continue;
+    if (picked.some((p) => p.flavours[0] === r.flavours[0] && p.base === r.base)) continue;
     picked.push(r);
   }
   return picked;

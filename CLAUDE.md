@@ -40,7 +40,7 @@ docs/
 ## Peraturan kerja
 1. **Semua nombor & teks dari JSON.** Jangan hardcode harga, threshold, pengganda atau ayat dalam code. Kalau perlu nombor baru, tambah dalam JSON yang berkenaan.
 2. **Logik dalam `src/core/` mesti tulen** (tiada Phaser, tiada DOM) supaya boleh di-test.
-3. **Formula resepi mesti sama dengan `reference/ccs_recipe_scorer.py`.** Semua kes dalam `tests/ccs_test_cases.json` mesti lulus. Guna `roundHalfEven()` (macam Python `round()`), bukan `Math.round()`. Senarai Signature SS/S dibaca dari JSON, jangan kira semula.
+3. **Formula resepi: sumber kebenaran ialah `src/core/recipe.ts`** (sejak 28 Nov 2026, v0.6: 1 base + 1–3 flavour + 0–1 topping; komputer ni takde Python). `reference/ccs_recipe_scorer.py` cuma dokumentasi. Kalau ubah formula/nombor, jalankan `npm run recipes` (jana semula resepi rahsia SS/S + `tests/ccs_test_cases.json`) dan `npm test`. Guna `roundHalfEven()`, bukan `Math.round()`. Legendary (SSS) ditulis tangan dalam JSON.
 4. **Jalankan `npm test` sebelum kata "siap".** Kalau ada test gagal, betulkan dulu.
 5. **Mobile-first:** **portrait** (keputusan Hemsem, 27 Nov 2026), resolusi asas 270×480, di komputer keluar sebagai jalur tegak di tengah, butang minimum 32×32 px pada skala ×1, semua input tap/klik (tiada keyboard wajib).
 6. **Pixel-perfect:** `pixelArt: true`, tiada smoothing, guna palette dalam `ART-DIRECTION.md` sahaja.
@@ -55,6 +55,7 @@ docs/
 - `npm test` — jalan semua test
 - `BOT_REPORT=1 npx vitest run tests/bot.test.ts` — laporan bot ekonomi 14 hari (jalankan selepas ubah nombor ekonomi)
 - `npm run build` — hasilkan folder `dist/` untuk upload ke gilagames.com/ccs/
+- `npm run recipes` — jana semula 80 resepi rahsia SS/S & kes ujian golden dari formula game
 - `npm run sprites` — jana semula semua sprite (+ `docs/sprite-preview.png` & ikon app)
 - `npm run preview:ccs` — uji hasil build macam di gilagames.com/ccs/ (buka http://localhost:4199/ccs/)
 - Cara upload: lihat `docs/DEPLOY.md`

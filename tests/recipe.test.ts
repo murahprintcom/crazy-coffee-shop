@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { RecipeScorer, roundHalfEven } from '../src/core/recipe';
+import { RecipeScorer, familyKey, recipeIngredients, roundHalfEven } from '../src/core/recipe';
 import type { IngredientsData, RecipeKey } from '../src/data/types';
 
 const readJson = <T>(rel: string): T => JSON.parse(readFileSync(resolve(__dirname, '..', rel), 'utf8')) as T;
@@ -29,8 +29,10 @@ describe('roundHalfEven (macam Python round)', () => {
 });
 
 describe('Golden test cases (dari ccs_recipe_scorer.py)', () => {
-  it('ada 39 kes', () => {
-    expect(golden.cases).toHaveLength(39);
+  it('ada sekurang-kurangnya 40 kes, termasuk 2–3 flavour & tanpa topping', () => {
+    expect(golden.cases.length).toBeGreaterThanOrEqual(40);
+    expect(golden.cases.some((c) => c.input.flavours.length === 3)).toBe(true);
+    expect(golden.cases.some((c) => c.input.topping === null)).toBe(true);
   });
 
   it.each(golden.cases.map((c, i) => [i + 1, c.why, c] as const))('#%d %s', (_n, _why, c) => {
@@ -62,7 +64,8 @@ describe('Integriti data', () => {
       for (let j = i + 1; j < top.length; j++) {
         const a = top[i];
         const b = top[j];
-        const shared = Number(a.base === b.base) + Number(a.flavour === b.flavour) + Number(a.topping === b.topping);
+        const sa = recipeIngredients(a);
+        const shared = recipeIngredients(b).filter((x) => sa.includes(x)).length;
         expect(shared, `${JSON.stringify(a)} vs ${JSON.stringify(b)}`).toBeLessThanOrEqual(1);
       }
     }
@@ -76,21 +79,31 @@ describe('Integriti data', () => {
 
   it('resepi biasa (bukan Top 90) tak pernah lebih dari A', () => {
     const top = new Set(
-      [...data.legendary, ...data.signatureSS, ...data.signatureS].map((r) => `${r.base}|${r.flavour}|${r.topping}|${r.bentuk}`),
+      [...data.legendary, ...data.signatureSS, ...data.signatureS].map((r) => familyKey(r)),
     );
     const bySlot = (slot: string) => data.ingredients.filter((i) => i.slot === slot).map((i) => i.id);
+    const F = bySlot('flavour');
+    const flavourSets: string[][] = [];
+    for (let a = 0; a < F.length; a++) {
+      flavourSets.push([F[a]]);
+      for (let b = a + 1; b < F.length; b++) {
+        flavourSets.push([F[a], F[b]]);
+        for (let c = b + 1; c < F.length; c++) flavourSets.push([F[a], F[b], F[c]]);
+      }
+    }
     let count = 0;
     for (const base of bySlot('base'))
-      for (const flavour of bySlot('flavour'))
-        for (const topping of bySlot('topping'))
+      for (const flavours of flavourSets)
+        for (const topping of [...bySlot('topping'), null])
           for (const bentuk of data.bentuk) {
             count++;
-            if (top.has(`${base}|${flavour}|${topping}|${bentuk}`)) continue;
-            const r = scorer.score({ base, flavour, topping, bentuk });
+            if (top.has(familyKey({ base, flavours, topping })) ) continue;
+            const r = scorer.score({ base, flavours, topping, bentuk });
             expect(['A', 'B', 'C', 'D', 'F']).toContain(r.gred);
             expect(r.sedap).toBeGreaterThanOrEqual(0);
             expect(r.sedap).toBeLessThanOrEqual(100);
           }
-    expect(count).toBe(11 * 14 * 11 * 4);
-  });
+    // 11 base × (14 + 91 + 364 set flavour) × (11 topping + tiada) × 4 bentuk
+    expect(count).toBe(11 * 469 * 12 * 4);
+  }, 120000);
 });

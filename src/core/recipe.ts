@@ -1,7 +1,7 @@
-// Formula resepi Crazy Coffee Shop.
-// Port tepat dari reference/ccs_recipe_scorer.py (v0.5).
+// Formula resepi Crazy Coffee Shop (v0.6: 1 base, 1–3 flavour, 0–1 topping).
+// Fail ini SUMBER KEBENARAN formula (sejak 28 Nov 2026). reference/ccs_recipe_scorer.py
+// dikemas kini sebagai dokumentasi; kes ujian dijana oleh scripts/gen-recipes.ts.
 // TULEN: tiada Phaser, tiada DOM. Semua nombor datang dari ccs_ingredients.json.
-// Beza dengan Python: senarai Signature SS/S dibaca terus dari JSON (tiada algoritma greedy).
 
 import type { Bentuk, Ingredient, IngredientsData, RecipeKey } from '../data/types';
 
@@ -51,10 +51,31 @@ export interface RecipeResult {
   kos: number;
 }
 
-const familyKey = (b: string, f: string, t: string) => `${b}|${f}|${t}`;
+/** Tanda "tiada topping" dalam id resepi. */
+export const NO_TOPPING = '-';
+
+/** Susun flavour ikut id & buang berganda (susunan flavour tak penting). */
+export const normFlavours = (fl: readonly string[]): string[] => [...new Set(fl)].sort();
+
+/** Kunci keluarga (bahan sahaja, tanpa bentuk). Satu flavour = format lama "base|flavour|topping". */
+export const familyKey = (r: Pick<RecipeKey, 'base' | 'flavours' | 'topping'>): string =>
+  `${r.base}|${normFlavours(r.flavours).join('+')}|${r.topping ?? NO_TOPPING}`;
 
 /** Kunci unik satu resepi penuh (termasuk bentuk), untuk simpan & banding. */
-export const recipeId = (r: RecipeKey): string => `${r.base}|${r.flavour}|${r.topping}|${r.bentuk}`;
+export const recipeId = (r: RecipeKey): string => `${familyKey(r)}|${r.bentuk}`;
+
+/** Baca semula resepi dari id (format: base|f1+f2|topping|bentuk; topping "-" = tiada). */
+export function parseRecipeId(id: string): RecipeKey {
+  const [base, fl, top, bentuk] = id.split('|');
+  return { base, flavours: fl.split('+'), topping: top === NO_TOPPING ? null : top, bentuk: bentuk as Bentuk };
+}
+
+/** Semua bahan dalam resepi (base, flavour..., topping kalau ada). Setiap satu guna 1 unit. */
+export const recipeIngredients = (r: Pick<RecipeKey, 'base' | 'flavours' | 'topping'>): string[] =>
+  r.topping ? [r.base, ...r.flavours, r.topping] : [r.base, ...r.flavours];
+
+/** Normalkan resepi (flavour disusun). */
+export const normRecipe = <T extends RecipeKey>(r: T): T => ({ ...r, flavours: normFlavours(r.flavours) });
 
 /** Enjin formula. Bina sekali dari data JSON, kemudian panggil score() berulang kali. */
 export class RecipeScorer {
@@ -65,10 +86,10 @@ export class RecipeScorer {
   constructor(private readonly data: IngredientsData) {
     for (const ing of data.ingredients) this.byId.set(ing.id, ing);
     for (const l of data.legendary) {
-      this.legendaryByFamily.set(familyKey(l.base, l.flavour, l.topping), { bentuk: l.bentuk, name: l.name });
+      this.legendaryByFamily.set(familyKey(l), { bentuk: l.bentuk, name: l.name });
     }
     const addSig = (list: RecipeKey[], tier: SignatureTier) => {
-      for (const r of list) this.signatureByFamily.set(familyKey(r.base, r.flavour, r.topping), { tier, bentuk: r.bentuk });
+      for (const r of list) this.signatureByFamily.set(familyKey(r), { tier, bentuk: r.bentuk });
     };
     addSig(data.signatureSS, 'SS');
     addSig(data.signatureS, 'S');
@@ -80,21 +101,54 @@ export class RecipeScorer {
     return ing;
   }
 
-  /** Profil rasa = base + flavour + toppingWeight × topping. */
-  profile(b: Ingredient, f: Ingredient, t: Ingredient): Record<string, number> {
+  /** Berat setiap flavour bila ada n flavour (1 = penuh, 2–3 = dibahagi). */
+  flavourWeight(n: number): number {
+    const w = this.data.scoring.flavourWeights;
+    return w[Math.min(n, w.length) - 1];
+  }
+
+  /**
+   * Profil rasa = base + Σ(berat flavour × flavour) + toppingWeight × topping.
+   * Tanpa topping: tiada sumbangan tag dari topping.
+   */
+  profile(b: Ingredient, fs: readonly Ingredient[], t: Ingredient | null): Record<string, number> {
     const { tags, toppingWeight } = this.data.scoring;
+    const fw = this.flavourWeight(fs.length);
     const p: Record<string, number> = {};
-    for (const k of tags) p[k] = (b.tags[k] ?? 0) + (f.tags[k] ?? 0) + toppingWeight * (t.tags[k] ?? 0);
+    for (const k of tags) {
+      let v = b.tags[k] ?? 0;
+      for (const f of fs) v += fw * (f.tags[k] ?? 0);
+      if (t) v += toppingWeight * (t.tags[k] ?? 0);
+      p[k] = v;
+    }
     return p;
   }
 
-  /** SEDAP mentah sebelum bonus Legendary (score_raw dalam Python). */
-  private scoreRaw(b: Ingredient, f: Ingredient, t: Ingredient, bentuk: Bentuk) {
+  /** Profil rasa untuk satu resepi. */
+  profileOf(r: Pick<RecipeKey, 'base' | 'flavours' | 'topping'>): Record<string, number> {
+    return this.profile(
+      this.ingredient(r.base),
+      r.flavours.map((id) => this.ingredient(id)),
+      r.topping ? this.ingredient(r.topping) : null,
+    );
+  }
+
+  /** SEDAP mentah sebelum bonus Legendary. */
+  private scoreRaw(b: Ingredient, fs: readonly Ingredient[], t: Ingredient | null, bentuk: Bentuk) {
     const S = this.data.scoring.sedap;
     const tw = this.data.scoring.toppingWeight;
-    const p = this.profile(b, f, t);
+    const p = this.profile(b, fs, t);
     const notes: string[] = [];
-    let s = S.start + S.asasMult * (b.sedapAsas + f.sedapAsas + tw * t.sedapAsas);
+    // Tanpa topping: guna sedapAsas neutral supaya tiada penalti
+    const tAsas = t ? t.sedapAsas : this.data.scoring.noTopping.sedapAsas;
+    // Markah asas flavour = PURATA (campur flavour tak beri markah percuma; yang berubah ialah rasa/tag)
+    const fAsas = fs.reduce((a, f) => a + f.sedapAsas, 0) / fs.length;
+    let s = S.start + S.asasMult * (b.sedapAsas + fAsas + tw * tAsas);
+    // Setiap flavour tambahan: lebih susah nak seimbang
+    if (fs.length > 1) {
+      s -= (fs.length - 1) * S.extraFlavourPenalty;
+      notes.push('campur');
+    }
 
     if (p.manis >= S.manisMasin.manisMin && inRange(p.masin, S.manisMasin.masin)) {
       s += S.manisMasin.bonus;
@@ -175,8 +229,8 @@ export class RecipeScorer {
     for (const syn of this.data.synergies) {
       if (
         (syn.base === null || syn.base === b.id) &&
-        syn.flavour === f.id &&
-        (syn.topping === null || syn.topping === t.id) &&
+        fs.some((f) => f.id === syn.flavour) &&
+        (syn.topping === null || syn.topping === t?.id) &&
         (syn.bentuk === null || syn.bentuk === bentuk)
       ) {
         s += syn.bonus;
@@ -186,11 +240,16 @@ export class RecipeScorer {
     return { s, notes, synergies };
   }
 
-  private crazyRaw(b: Ingredient, f: Ingredient, t: Ingredient, bentuk: Bentuk): number {
+  private crazyRaw(b: Ingredient, fs: readonly Ingredient[], t: Ingredient | null, bentuk: Bentuk): number {
     const C = this.data.scoring.crazy;
-    let g = C.weights.base * b.weirdness + C.weights.flavour * f.weirdness + C.weights.topping * t.weirdness;
-    const sav = [f.id, t.id].filter((id) => C.savoury.includes(id)).length;
-    g += C.savouryBonus[sav];
+    // Flavour: purata weirdness semua flavour; setiap flavour tambahan = lebih gila sikit
+    const fWeird = fs.reduce((a, f) => a + f.weirdness, 0) / fs.length;
+    const tWeird = t ? t.weirdness : this.data.scoring.noTopping.weirdness;
+    let g = C.weights.base * b.weirdness + C.weights.flavour * fWeird + C.weights.topping * tWeird;
+    g += (fs.length - 1) * C.extraFlavourBonus;
+    const ids = t ? [...fs.map((f) => f.id), t.id] : fs.map((f) => f.id);
+    const sav = ids.filter((id) => C.savoury.includes(id)).length;
+    g += C.savouryBonus[Math.min(sav, C.savouryBonus.length - 1)];
     if (sav > 0 && C.savouryBentuk.includes(bentuk)) g += C.savouryBentukBonus;
     if (bentuk === 'hot' && b.id === C.hotBadBase) g += C.hotBadBaseBonus;
     return g;
@@ -222,20 +281,37 @@ export class RecipeScorer {
   }
 
   /** Kos bahan untuk satu cawan (RM, 2 tempat perpuluhan). */
-  cost(r: Pick<RecipeKey, 'base' | 'flavour' | 'topping'>): number {
-    return roundTo(this.ingredient(r.base).basePrice + this.ingredient(r.flavour).basePrice + this.ingredient(r.topping).basePrice, 2);
+  /**
+   * Kos bahan untuk satu cawan (RM, 2 tempat perpuluhan). Untuk harga jual & bayaran test.
+   * Drink 2–3 flavour: setiap flavour guna sukatan lebih kecil (berat sama macam rasa).
+   */
+  cost(r: Pick<RecipeKey, 'base' | 'flavours' | 'topping'>): number {
+    const fw = this.flavourWeight(r.flavours.length);
+    const flavours = r.flavours.reduce((a, id) => a + fw * this.ingredient(id).basePrice, 0);
+    const topping = r.topping ? this.ingredient(r.topping).basePrice : 0;
+    return roundTo(this.ingredient(r.base).basePrice + flavours + topping, 2);
+  }
+
+  /** Semak bentuk resepi: 1 base, 1–3 flavour unik, 0–1 topping, slot betul. Pulangkan mesej ralat atau null. */
+  validate(r: RecipeKey): string | null {
+    const C = this.data.scoring.flavourCount;
+    if (this.byId.get(r.base)?.slot !== 'base') return `base salah: ${r.base}`;
+    if (r.flavours.length < C.min || r.flavours.length > C.max) return `bilangan flavour ${r.flavours.length}`;
+    if (new Set(r.flavours).size !== r.flavours.length) return 'flavour berganda';
+    for (const f of r.flavours) if (this.byId.get(f)?.slot !== 'flavour') return `flavour salah: ${f}`;
+    if (r.topping !== null && this.byId.get(r.topping)?.slot !== 'topping') return `topping salah: ${r.topping}`;
+    return null;
   }
 
   /** Kira semua hasil untuk satu resepi. */
   score(r: RecipeKey): RecipeResult {
+    const bad = this.validate(r);
+    if (bad) throw new Error(`Resepi tak sah (${bad}): ${recipeId(r)}`);
     const b = this.ingredient(r.base);
-    const f = this.ingredient(r.flavour);
-    const t = this.ingredient(r.topping);
-    if (b.slot !== 'base' || f.slot !== 'flavour' || t.slot !== 'topping') {
-      throw new Error(`Bahan dalam slot salah: ${r.base}/${r.flavour}/${r.topping}`);
-    }
+    const f = normFlavours(r.flavours).map((id) => this.ingredient(id));
+    const t = r.topping ? this.ingredient(r.topping) : null;
     const bentuk = r.bentuk;
-    const fam = familyKey(b.id, f.id, t.id);
+    const fam = familyKey(r);
 
     let { s, notes, synergies } = this.scoreRaw(b, f, t, bentuk);
 

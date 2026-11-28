@@ -7,7 +7,7 @@ import { labTestCost, runLabTest, testsLeft } from '../src/core/lab';
 import { seededRng } from '../src/core/random';
 import { deserialize, serialize } from '../src/core/save';
 import { buildTop90, radar } from '../src/core/radar';
-import { RecipeScorer } from '../src/core/recipe';
+import { RecipeScorer, recipeId, recipeIngredients } from '../src/core/recipe';
 import { Texts, fmt } from '../src/core/text';
 import type { CustomersData, EconomyData, IngredientsData, RecipeKey, TextData } from '../src/data/types';
 
@@ -18,9 +18,9 @@ const text = readJson<TextData>('public/data/ccs_text_bm.json');
 const scorer = new RecipeScorer(data);
 const top90 = buildTop90(data);
 
-const R = (base: string, flavour: string, topping: string, bentuk: RecipeKey['bentuk']): RecipeKey => ({
+const R = (base: string, flavour: string | string[], topping: string | null, bentuk: RecipeKey['bentuk']): RecipeKey => ({
   base,
-  flavour,
+  flavours: (Array.isArray(flavour) ? flavour : [flavour]).sort(),
   topping,
   bentuk,
 });
@@ -32,42 +32,54 @@ describe('Radar Rasa', () => {
     expect(top90.filter((t) => t.tier === 'SS')).toHaveLength(30);
   });
 
-  it('2 bahan Legendary betul -> 2 kotak hijau, sasaran emas (acceptance SPEC §12)', () => {
-    // Pantai Timur Special = air_kelapa + budu + keropok_lekor (iced). Tukar topping.
-    const r = radar(R('air_kelapa', 'budu', 'cendol', 'iced'), top90, new Set());
-    expect(r.padan).toBe(2);
-    expect(r.slots).toEqual({ base: true, flavour: true, topping: false });
+  // Pantai Timur Special = air_kelapa + budu + limau_kasturi + keropok_lekor (Ais), 4 bahan
+  it('3 daripada 4 bahan Legendary betul -> PANAS, sasaran emas (acceptance SPEC §12)', () => {
+    const r = radar(R('air_kelapa', ['budu', 'limau_kasturi'], 'cendol', 'iced'), top90, new Set());
+    expect(r.padan).toBe(3);
+    expect(r.total).toBe(4);
     expect(r.target?.tier).toBe('SSS');
     expect(r.target?.name).toBe('Pantai Timur Special');
     expect(r.message).toBe('2');
   });
 
-  it('3 bahan betul, bentuk salah -> 3_bentuk_salah', () => {
-    const r = radar(R('air_kelapa', 'budu', 'keropok_lekor', 'hot'), top90, new Set());
-    expect(r.padan).toBe(3);
+  it('semua bahan betul, bentuk salah -> 3_bentuk_salah', () => {
+    const r = radar(R('air_kelapa', ['budu', 'limau_kasturi'], 'keropok_lekor', 'hot'), top90, new Set());
+    expect(r.padan).toBe(4);
     expect(r.bentukMatch).toBe(false);
     expect(r.message).toBe('3_bentuk_salah');
   });
 
-  it('semua betul -> jumpa', () => {
-    expect(radar(R('air_kelapa', 'budu', 'keropok_lekor', 'iced'), top90, new Set()).message).toBe('jumpa');
+  it('semua bahan sasaran ada + bahan lebih -> lebih', () => {
+    const r = radar(R('air_kelapa', ['budu', 'limau_kasturi', 'mangga'], 'keropok_lekor', 'iced'), top90, new Set());
+    expect(r.message).toBe('lebih');
+    expect(r.lebih).toBe(1);
+  });
+
+  it('semua betul (susunan flavour tak penting) -> jumpa', () => {
+    expect(radar(R('air_kelapa', ['limau_kasturi', 'budu'], 'keropok_lekor', 'iced'), top90, new Set()).message).toBe('jumpa');
+  });
+
+  it('tanpa topping: Kimchi Fizz = soda + kimchi + limau kasturi (Foam)', () => {
+    expect(radar(R('soda', ['kimchi', 'limau_kasturi'], null, 'sparkling'), top90, new Set()).message).toBe('jumpa');
+    // Tambah topping = bahan lebih
+    expect(radar(R('soda', ['kimchi', 'limau_kasturi'], 'cendol', 'sparkling'), top90, new Set()).message).toBe('lebih');
   });
 
   it('resepi yang dah dijumpai tak jadi sasaran lagi', () => {
     const found = new Set([top90[0].id]);
-    const r = radar(R('air_kelapa', 'budu', 'keropok_lekor', 'iced'), top90, found);
+    const r = radar(R('air_kelapa', ['budu', 'limau_kasturi'], 'keropok_lekor', 'iced'), top90, found);
     expect(r.target?.id).not.toBe(top90[0].id);
-    // Tiada 2 Top 90 kongsi > 1 bahan, jadi padan maksimum 1 sekarang
+    // Tiada 2 resepi rahsia kongsi > 1 bahan, jadi padan maksimum 1 sekarang
     expect(r.padan).toBeLessThanOrEqual(1);
   });
 
   it('seri -> keutamaan gred tinggi dulu', () => {
-    // padan 1 ada banyak calon; mesti pilih yang paling awal dalam senarai (SSS)
-    const r = radar(R('espresso', 'pandan', 'cendol', 'hot'), top90, new Set());
-    const firstWithSameScore = top90.find(
-      (t) => Number(t.base === 'espresso') + Number(t.flavour === 'pandan') + Number(t.topping === 'cendol') === r.padan,
-    );
-    expect(r.target?.id).toBe(firstWithSameScore?.id);
+    const tested = R('espresso', 'pandan', 'cendol', 'hot');
+    const r = radar(tested, top90, new Set());
+    const mine = recipeIngredients(tested);
+    const ratio = (t: (typeof top90)[number]) => recipeIngredients(t).filter((x) => mine.includes(x)).length / recipeIngredients(t).length;
+    const best = Math.max(...top90.map(ratio));
+    expect(r.target?.id).toBe(top90.find((t) => ratio(t) === best)?.id);
   });
 
   it('semua dah dijumpai -> tiada sasaran', () => {
@@ -99,7 +111,7 @@ describe('Test di Lab', () => {
 
   it('jumpa Legendary -> discovery + pencapaian first_sss, sekali sahaja', () => {
     const s = stockedState(econ);
-    const leg = R('air_kelapa', 'budu', 'keropok_lekor', 'iced');
+    const leg = R('air_kelapa', ['budu', 'limau_kasturi'], 'keropok_lekor', 'iced');
     const a = runLabTest(s, scorer, top90, leg, econ);
     if (!a.ok) throw new Error('patut ok');
     expect(a.discovery?.name).toBe('Pantai Timur Special');
@@ -112,7 +124,7 @@ describe('Test di Lab', () => {
     expect(b.discovery).toBeNull();
     expect(b.newAchievements).not.toContain('first_sss');
     expect(s.discovered).toHaveLength(1);
-    expect(s.tested[leg.base + '|' + leg.flavour + '|' + leg.topping + '|' + leg.bentuk].timesTested).toBe(2);
+    expect(s.tested[recipeId(leg)].timesTested).toBe(2);
   });
 
   it('Signature bentuk betul pun dikira discovery', () => {

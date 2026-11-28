@@ -55,7 +55,7 @@ Kelabu    : #4a4f66 #8b93ad #c9cfe0
 - **Panas:** mug dengan wap
 - **Ais:** cawan plastik lutsinar dengan ketulan ais
 - **Blended:** cawan tinggi dengan kubah krim
-- **Berbuih:** gelas tinggi dengan gelembung
+- **Foam:** gelas tinggi dengan gelembung
 - Warna air dalam cawan = campuran warna base + flavour (kira dalam code, ambil warna palette terdekat). Topping dilukis di atas.
 - Gred SSS: cawan berkilau (2 frame sparkle).
 

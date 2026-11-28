@@ -5,7 +5,7 @@ import type { Ingredient, MarketData, MarketEvent, RecipeKey } from '../data/typ
 import { type Inventory, type WasteLine, addStock, freeSpace, removeExpired, unitsOf } from './inventory';
 import type { GameState } from './lab';
 import { randInt, seededRng } from './random';
-import { roundHalfEven, roundTo } from './recipe';
+import { recipeIngredients, roundHalfEven, roundTo } from './recipe';
 import type { Rng } from './text';
 
 /** Keadaan pasar untuk satu hari. Disimpan dalam save supaya refresh tak ubah harga. */
@@ -176,7 +176,7 @@ export interface PlanLine {
 export function refillPlan(
   state: GameState,
   md: MarketDay,
-  recipes: readonly Pick<RecipeKey, 'base' | 'flavour' | 'topping'>[],
+  recipes: readonly Pick<RecipeKey, 'base' | 'flavours' | 'topping'>[],
   cups: number,
   byId: Map<string, Ingredient>,
   mkt: MarketData,
@@ -184,7 +184,7 @@ export function refillPlan(
   /** Unit tambahan yang perlu supaya setiap drink boleh buat `c` cawan. */
   const needFor = (c: number) => {
     const want = new Map<string, number>();
-    for (const r of recipes) for (const id of [r.base, r.flavour, r.topping]) want.set(id, (want.get(id) ?? 0) + c);
+    for (const r of recipes) for (const id of recipeIngredients(r)) want.set(id, (want.get(id) ?? 0) + c);
     return new Map([...want].map(([id, total]) => [id, Math.max(0, total - unitsOf(state.inventory, id))]));
   };
   const sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);

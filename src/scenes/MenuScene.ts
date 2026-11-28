@@ -3,7 +3,7 @@ import { setupCamera } from '../ui/view';
 import { addToMenu, noveltyOf, removeFromMenu, sellPrice } from '../core/economy';
 import { canMake, expiringToday } from '../core/inventory';
 import { type TestedEntry, missingStock } from '../core/lab';
-import { recipeId } from '../core/recipe';
+import { recipeId, recipeIngredients } from '../core/recipe';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
 import { GRADE_COLOR, PALETTE, hex } from '../ui/palette';
@@ -126,7 +126,7 @@ export class MenuScene extends Phaser.Scene {
     const s = this.ctx.state;
     const e = s.tested[id];
     const r = e.recipe;
-    const expiring = [r.base, r.flavour, r.topping].some((x) => expiringToday(s.inventory, x, s.day) > 0);
+    const expiring = recipeIngredients(r).some((x) => expiringToday(s.inventory, x, s.day) > 0);
     return (
       this.ctx.texts.ui('menu_line_stock', {
         gred: e.gred,

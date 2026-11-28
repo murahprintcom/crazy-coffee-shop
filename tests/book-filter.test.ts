@@ -6,7 +6,7 @@ import { bookEntries } from '../src/core/book';
 import { canMake } from '../src/core/inventory';
 import { newGameState, runLabTest } from '../src/core/lab';
 import { buildTop90 } from '../src/core/radar';
-import { RecipeScorer, recipeId } from '../src/core/recipe';
+import { RecipeScorer, recipeId, recipeIngredients } from '../src/core/recipe';
 import type { EconomyData, IngredientsData, RecipeKey } from '../src/data/types';
 import { giveAllStock } from './helpers';
 
@@ -20,9 +20,9 @@ const top90 = buildTop90(data);
 function setup() {
   const s = giveAllStock(newGameState(econ));
   const ordinary: RecipeKey[] = [
-    { base: 'espresso', flavour: 'mangga', topping: 'cheese_foam', bentuk: 'iced' },
-    { base: 'milo', flavour: 'kurma', topping: 'ais_krim', bentuk: 'blended' },
-    { base: 'air_tebu', flavour: 'budu', topping: 'keropok_lekor', bentuk: 'iced' },
+    { base: 'espresso', flavours: ['mangga'], topping: 'cheese_foam', bentuk: 'iced' },
+    { base: 'milo', flavours: ['kurma'], topping: 'ais_krim', bentuk: 'blended' },
+    { base: 'air_tebu', flavours: ['budu'], topping: 'keropok_lekor', bentuk: 'iced' },
   ];
   for (const r of [data.legendary[0], ...ordinary]) {
     s.testsToday = 0;
@@ -58,7 +58,7 @@ describe('Buku: senarai semua gred', () => {
     const { s, ordinary } = setup();
     // Kosongkan stor kecuali bahan drink pertama
     const keep = ordinary[0];
-    s.inventory = s.inventory.filter((b) => [keep.base, keep.flavour, keep.topping].includes(b.ingredientId));
+    s.inventory = s.inventory.filter((b) => recipeIngredients(keep).includes(b.ingredientId));
     const cups = (r: RecipeKey) => canMake(s.inventory, r);
     const can = bookEntries(top90, s, null, 'can', cups);
     const cannot = bookEntries(top90, s, null, 'cannot', cups);

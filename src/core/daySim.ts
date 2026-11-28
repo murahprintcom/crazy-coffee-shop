@@ -29,9 +29,6 @@ export function buildMenuDrinks(state: GameState, scorer: RecipeScorer, econ: Ec
     .map((id) => {
       const recipe = state.tested[id].recipe;
       const r = scorer.score(recipe);
-      const b = scorer.ingredient(recipe.base);
-      const f = scorer.ingredient(recipe.flavour);
-      const t = scorer.ingredient(recipe.topping);
       return {
         id,
         recipe,
@@ -42,7 +39,7 @@ export function buildMenuDrinks(state: GameState, scorer: RecipeScorer, econ: Ec
         kos: r.kos,
         price: sellPrice(r.kos, r.gred, econ),
         novelty: noveltyOf(state, id),
-        profile: scorer.profile(b, f, t),
+        profile: scorer.profileOf(recipe),
       };
     });
 }

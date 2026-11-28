@@ -1,18 +1,20 @@
 // Satu objek "konteks" yang dikongsi semua scene: data JSON, enjin formula, state pemain.
 import type Phaser from 'phaser';
-import { type GameState, newGameState } from './core/lab';
+import { type GameState, migrateTested, newGameState } from './core/lab';
 import { type TopRecipe, buildTop90 } from './core/radar';
-import { RecipeScorer } from './core/recipe';
+import { RecipeScorer, parseRecipeId } from './core/recipe';
 import { type StorageLike, clearSave, loadGame, saveGame } from './core/save';
 import { Texts } from './core/text';
 import { drinkName } from './core/book';
 import type { WasteLine } from './core/inventory';
 import { ensureDayOpen } from './core/market';
-import type { Bentuk, CustomersData, EconomyData, Ingredient, IngredientsData, MarketData, TextData } from './data/types';
+import type { Bentuk, CustomersData, EconomyData, Ingredient, IngredientsData, MarketData, RecipeKey, TextData } from './data/types';
 
 export interface LabPick {
   base: Ingredient | null;
-  flavour: Ingredient | null;
+  /** 1–3 flavour. */
+  flavours: Ingredient[];
+  /** null = tanpa topping. */
   topping: Ingredient | null;
   bentuk: Bentuk | null;
 }
@@ -26,6 +28,8 @@ export interface GameContext {
   openToday(): void;
   /** Nama drink untuk mana-mana resepi yang dah ditest. */
   drinkName(id: string): string;
+  /** Teks resepi: "Espresso + Mangga + Kurma + Cheese Foam (Ais)". */
+  recipeText(r: RecipeKey): string;
   ingredients: IngredientsData;
   ingredientById: Map<string, Ingredient>;
   economy: EconomyData;
@@ -71,6 +75,10 @@ export function initContext(scene: Phaser.Scene): GameContext {
   const ingredientById = new Map(ingredients.ingredients.map((i) => [i.id, i]));
   const top90 = buildTop90(ingredients);
   const topById = new Map(top90.map((t) => [t.id, t]));
+  const scorer = new RecipeScorer(ingredients);
+  // Save lama: tukar ke format resepi v0.6 & kira semula gred dengan formula baru
+  const loaded = loadGame(storage, economy);
+  if (loaded) migrateTested(loaded, scorer, top90);
 
   const ctx: GameContext = {
     customers,
@@ -81,27 +89,33 @@ export function initContext(scene: Phaser.Scene): GameContext {
       if (waste.length) ctx.wasteToday = waste;
       ctx.save();
     },
+    recipeText: (r: RecipeKey) => {
+      const t = ctx.texts;
+      const nm = (id: string) => ingredientById.get(id)?.name ?? id;
+      const parts = [nm(r.base), ...r.flavours.map(nm), r.topping ? nm(r.topping) : t.ui('no_topping')];
+      return t.ui('recipe_text', { bahan: parts.join(' + '), bentuk: t.bentuk(r.bentuk) });
+    },
     drinkName: (id: string) => {
       const top = topById.get(id);
       if (top) return drinkName(top, ingredientById, text.drink_name_generator);
-      const [, flavour, topping] = id.split('|');
-      return drinkName({ id, name: null, flavour, topping }, ingredientById, text.drink_name_generator);
+      const { flavours, topping } = parseRecipeId(id);
+      return drinkName({ id, name: null, flavours, topping }, ingredientById, text.drink_name_generator);
     },
     ingredients,
     ingredientById,
     economy,
     texts: new Texts(text),
-    scorer: new RecipeScorer(ingredients),
+    scorer,
     top90,
-    state: loadGame(storage, economy) ?? newGameState(economy, newSeed()),
-    labPick: { base: null, flavour: null, topping: null, bentuk: null },
+    state: loaded ?? newGameState(economy, newSeed()),
+    labPick: { base: null, flavours: [], topping: null, bentuk: null },
     save: () => saveGame(storage, ctx.state),
     reset: () => {
       clearSave(storage);
       ctx.state = newGameState(economy, newSeed());
       ctx.wasteToday = [];
       ctx.openToday();
-      ctx.labPick = { base: null, flavour: null, topping: null, bentuk: null };
+      ctx.labPick = { base: null, flavours: [], topping: null, bentuk: null };
     },
   };
   ctx.openToday();
