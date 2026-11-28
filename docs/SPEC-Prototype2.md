@@ -176,17 +176,17 @@ Tambah ke `GameState` (dan `deserialize` isi default untuk save P1):
 - Save P1 lama mesti boleh dimuat (stor kosong, mula di Pasar).
 
 ## 11. Syarat siap (acceptance)
-- [ ] Semua test P1 masih lulus (formula, radar, ekonomi) + test baru untuk pasar & stor
-- [ ] Harga & stok pasar sama selepas refresh pada hari yang sama (seed)
-- [ ] Bahan hanya dijual pada hari pembekal; event pasar betul-betul ubah harga/stok
-- [ ] Hari 1 ada stok permulaan dan terus boleh test; save P1 lama dapat stok permulaan juga
-- [ ] Stor tak boleh lebih kapasiti; FIFO betul; bahan luput dibuang dan rugi dikira
-- [ ] Test Lab & setiap cawan terjual tolak stok; drink HABIS bila stok habis; jualan terlepas dikira
-- [ ] "Isi semula menu" beli jumlah betul dan tak lebih duit / ruang / stok pasar
+- [x] Semua test P1 masih lulus (formula, radar, ekonomi) + test baru untuk pasar & stor
+- [x] Harga & stok pasar sama selepas refresh pada hari yang sama (seed)
+- [x] Bahan hanya dijual pada hari pembekal; event pasar betul-betul ubah harga/stok
+- [x] Hari 1 ada stok permulaan dan terus boleh test; save P1 lama dapat stok permulaan juga
+- [x] Stor tak boleh lebih kapasiti; FIFO betul; bahan luput dibuang dan rugi dikira
+- [x] Test Lab & setiap cawan terjual tolak stok; drink HABIS bila stok habis; jualan terlepas dikira
+- [x] "Isi semula menu" beli jumlah betul dan tak lebih duit / ruang / stok pasar
 - [x] **Bot simulasi:** pemain "bijak" (isi semula menu 10 cawan setiap hari) untung dan tak bankrap dalam 14 hari; pemain "tak beli apa-apa" tak crash
-- [ ] Main 10 hari berturut-turut di phone tanpa error
-- [ ] Semua teks dari `ccs_text_bm.json`, semua nombor dari JSON
-- [ ] Pautan main dikemas kini
+- [ ] Main 10 hari berturut-turut di phone tanpa error _(Claude dah main 10 hari dalam browser saiz phone tanpa ralat, 28 Nov 2026. Tinggal Hemsem uji di phone sebenar.)_
+- [x] Semua teks dari `ccs_text_bm.json`, semua nombor dari JSON
+- [x] Pautan main dikemas kini
 
 ## 12. Keputusan Hemsem (dijawab 27 Nov 2026)
 | # | Soalan | Jawapan |
@@ -204,6 +204,6 @@ Sambung nombor dari P1 (M0–M6):
 3. **M9 Lab & Kedai guna stok:** bilangan unit di ikon, test tolak stok, jualan tolak stok, HABIS, jualan terlepas. _(Siap 28 Nov 2026. Customer yang pilih drink HABIS: `habisSwitchChance` (50%) pilih drink lain, selebihnya kecewa 😢 dan dikira terlepas. Jualan tak lagi tolak kos bahan per cawan — bahan dah dibayar di Pasar.)_
 4. **M10 Ringkasan & teaser pasar:** perakaunan baru (belanja, luput, untung bersih), event pasar dalam teaser. _(Siap 28 Nov 2026. Untung bersih = jualan − belanja pasar − kos test Lab, iaitu perubahan duit hari tu. Rugi luput dipapar berasingan dan **tidak** ditolak lagi, sebab bahan tu dah dikira dalam belanja hari ia dibeli — elak tolak dua kali. Event pasar: peluang `eventChance` (35%) sehari, hanya event yang ada kesan pada hari minggu tu; dipilih dari seed, jadi teaser semalam mesti sama dengan pasar hari ni.)_
 5. **M11 Imbang ekonomi:** bot simulasi 14 hari, laras nombor dalam JSON, latar Pasar + ikon + juice. _(Siap 28 Nov 2026. Bot `tests/bot.ts`: pemain bijak (3 drink, isi semula 10 cawan sehari) berakhir hari 14 dengan purata ~RM1,830 (min ~RM1,600) dari RM200, tiada bankrap, hampir tiada jualan terlepas; pemain kedekut tak crash. Masalah dijumpai & dibetulkan: "Isi semula" dulu habiskan ruang stor pada drink pertama, sekarang dikurangkan sama rata untuk semua drink. Tiada nombor JSON ditukar — stor 80 & harga kekal ikut keputusan Hemsem. Catatan: duit terkumpul cepat kerana belum ada benda untuk dibelanja selain bahan; perlu "duit keluar" (upgrade/liga) dalam prototype akan datang.)_
-6. **M12 Polish & terbit:** ujian phone, kemas kini pautan main, kemas kini GDD/Ekonomi.
+6. **M12 Polish & terbit:** ujian phone, kemas kini pautan main, kemas kini GDD/Ekonomi. _(Siap 28 Nov 2026, kecuali ujian phone sebenar oleh Hemsem.)_
 
 Selepas setiap milestone: main sendiri 5 minit di pautan main, kemudian commit & push.

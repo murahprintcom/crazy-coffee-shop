@@ -1,6 +1,6 @@
 # Crazy Coffee Shop — Ekonomi & Sistem "Nak Cuba Lagi" v0.2
 
-_Pelengkap kepada GDD v0.4. Last update: 27 Nov 2026. Istilah: meter "GILA" kini dipanggil **CRAZY**._
+_Pelengkap kepada GDD v0.4. Last update: 28 Nov 2026. Istilah: meter "GILA" kini dipanggil **CRAZY**._
 
 Dua prinsip:
 1. **Lagi tinggi gred, lagi tinggi jualan.** Pemain mesti *rasa* beza antara drink C dan drink SSS dalam duit, queue dan hype.
@@ -67,6 +67,14 @@ Hype harian += Σ (cawan dijual × CRAZY/100 × Faktor Hype Gred)
 - **Menu maksimum 6 drink:** pemain kena pilih apa nak jual.
 
 ---
+
+### A7. Prototype 2: Pasar, stor & untung bersih (28 Nov 2026)
+- **Harga pasar** = harga asas × faktor harian (0.7–1.4, berubah ±0.15 sehari) × event × tawaran (−50%), bundar ke 10 sen. Harga **jual** drink tak ikut pasar (kekal ikut gred), jadi untung datang dari beli masa murah.
+- **Stor** 80 unit. Setiap famili bahan ada jangka hayat (tenusu 3 hari, laut 2, kopi/teh 14...). Guna yang paling hampir luput dulu (FIFO). Bahan luput dibuang awal pagi.
+- **Jualan** tak tolak kos bahan lagi (dah dibayar di Pasar). **Untung bersih = jualan − belanja pasar − kos test Lab.** Rugi luput dipapar sebagai amaran sahaja (dah termasuk dalam belanja hari ia dibeli).
+- **HABIS:** customer yang pilih drink habis, 50% pilih drink lain (`habisSwitchChance`), selebihnya kecewa dan dikira "terlepas".
+- **Event pasar:** 35% sehari (`eventChance`), hanya event yang ada kesan pada hari tu, dipilih dari seed jadi teaser semalam mesti betul.
+- **Keputusan bot (14 hari, 20 seed):** pemain bijak (3 drink, isi semula 10 cawan sehari) RM200 → purata ~RM1,830, tiada bankrap. Semua nombor dalam `ccs_market.json` & `ccs_economy.json`; jalankan `BOT_REPORT=1 npx vitest run tests/bot.test.ts` untuk laporan penuh selepas ubah nombor.
 
 ## BAHAGIAN B — SISTEM "NAK CUBA LAGI"
 

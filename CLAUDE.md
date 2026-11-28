@@ -5,7 +5,7 @@ Game browser 16-bit pixel art: urus kedai kopi di Malaysia dan cipta resepi drin
 Pemilik projek (Hemsem) **bukan programmer**. Terangkan apa yang kau buat dalam bahasa mudah (BM santai), tunjuk cara test, dan jangan anggap dia tahu istilah teknikal.
 
 ## Dokumen utama (baca dulu sebelum mula kerja besar)
-- `docs/SPEC-Prototype2.md` — **skop kerja semasa** ("Pasar & Stok", M7–M12, keputusan Hemsem dalam §12). Jangan buat feature di luar skop ini tanpa tanya.
+- `docs/SPEC-Prototype2.md` — Prototype 2 ("Pasar & Stok", M7–M12, keputusan Hemsem dalam §12). **Siap 28 Nov 2026**, tinggal playtest di phone sebenar. Prototype seterusnya perlu SPEC baru — jangan buat feature baru tanpa tanya Hemsem.
 - `docs/SPEC-Prototype1.md` — Prototype 1 (M0–M6, **siap**). Rujukan untuk sistem sedia ada.
 - `docs/GDD.md` — visi penuh game (untuk konteks, bukan untuk dibuat semua sekarang)
 - `docs/Ekonomi-Ketagihan.md` — formula ekonomi & sistem engagement
@@ -53,6 +53,7 @@ docs/
 - `npm install` — pasang dependency
 - `npm run dev` — jalan game di komputer (buka link yang keluar). Untuk test di phone dalam WiFi sama: `npm run dev -- --host`
 - `npm test` — jalan semua test
+- `BOT_REPORT=1 npx vitest run tests/bot.test.ts` — laporan bot ekonomi 14 hari (jalankan selepas ubah nombor ekonomi)
 - `npm run build` — hasilkan folder `dist/` untuk upload ke gilagames.com/ccs/
 - `npm run sprites` — jana semula semua sprite (+ `docs/sprite-preview.png` & ikon app)
 - `npm run preview:ccs` — uji hasil build macam di gilagames.com/ccs/ (buka http://localhost:4199/ccs/)
