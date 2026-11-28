@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { setupCamera } from '../ui/view';
 import type { DayEndSummary } from '../core/daySim';
 import type { LeagueDaySummary } from '../core/league';
+import type { RiuhDaySummary } from '../core/riuh';
+import { playSfx } from '../audio/sfx';
 import { weekdayName } from '../core/market';
 import { fmt, pick } from '../core/text';
 import { type GameContext, getContext } from '../game';
@@ -23,7 +25,7 @@ export class SummaryScene extends Phaser.Scene {
     super('Summary');
   }
 
-  create(data: { summary?: DayEndSummary; league?: LeagueDaySummary }): void {
+  create(data: { summary?: DayEndSummary; league?: LeagueDaySummary; riuh?: RiuhDaySummary }): void {
     this.ctx = getContext(this);
     const t = this.ctx.texts;
     const sum = data.summary;
@@ -53,6 +55,18 @@ export class SummaryScene extends Phaser.Scene {
     } else if (lg?.week) {
       // Hari Ahad: minggu tamat, keputusan di skrin seterusnya
       this.line(t.ui('summary_week_end'), PALETTE.yellow);
+    }
+    // App Riuh hari ni
+    const rh = data.riuh;
+    if (rh && rh.posts.length) {
+      const viralGood = rh.viral && rh.viral.kind !== 'influencer_bad';
+      this.line(t.ui('summary_riuh', { n: rh.posts.length }) + (viralGood ? t.ui('summary_riuh_viral', { h: rh.hypeGain }) : ''), viralGood ? PALETTE.pinkLight : PALETTE.lightYellow);
+      if (rh.influencer) {
+        const nama = this.ctx.drinkName(rh.influencer.drinkId);
+        const good = rh.influencer.kind === 'influencer_good';
+        this.line(good ? t.ui('summary_influencer_good', { nama }) : t.ui('summary_influencer_bad', { nama, n: rh.reputationDelta }), good ? PALETTE.limeLight : PALETTE.redLight);
+      }
+      if (viralGood) playSfx('discovery');
     }
     this.gap();
 

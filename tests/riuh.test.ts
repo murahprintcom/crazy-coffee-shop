@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { DayResult, Visit } from '../src/core/daySim';
 import { type GameState, newGameState } from '../src/core/lab';
-import { type PostKind, buyBoost, buyInfluencer, fmtLikes, newRiuhState, riuhDayEnd, riuhVisitorMult, viralChance } from '../src/core/riuh';
+import { type PostKind, RIVAL_PREFIX, addRivalPosts, buyBoost, buyInfluencer, fmtLikes, newRiuhState, riuhDayEnd, riuhVisitorMult, viralChance } from '../src/core/riuh';
 import { deserialize, serialize } from '../src/core/save';
 import type { EconomyData, RiuhData, TextData } from '../src/data/types';
 
@@ -174,6 +174,32 @@ describe('Boost & influencer', () => {
     expect(r.hypeGain).toBe(0);
     expect(s.reputation).toBeCloseTo(20 + data.influencer.badReputation, 6);
     expect(s.riuh.visitorMult).toBe(1);
+  });
+});
+
+describe('Post rival', () => {
+  const rivals = ['kopi_sudut', 'teh_bang_long', 'kafe_kucing_oren', 'warung_kak_yah'];
+  it('pengumuman drink baru rival sentiasa jadi post; ada ayat untuk post rival', () => {
+    expect(text.riuh.posts.rival_news.length).toBeGreaterThanOrEqual(6);
+    expect(text.riuh.posts.rival_taunt.length).toBeGreaterThanOrEqual(6);
+    const s = setup();
+    const out = addRivalPosts(s, 5, rivals, 'teh_bang_long', data, textCounts);
+    expect(out[0]).toMatchObject({ customerId: RIVAL_PREFIX + 'teh_bang_long', kind: 'rival_news', viral: false });
+    expect(s.riuh.posts[0]).toEqual(out[0]);
+    expect(s.riuh.unread).toBe(out.length);
+  });
+
+  it('sindiran rival kadang-kadang sahaja (ikut rivalPostChance), sama untuk seed + hari sama', () => {
+    let taunts = 0;
+    for (let d = 1; d <= 200; d++) {
+      const a = setup();
+      const b = setup();
+      const ra = addRivalPosts(a, d, rivals, null, data, textCounts);
+      expect(ra).toEqual(addRivalPosts(b, d, rivals, null, data, textCounts));
+      taunts += ra.filter((p) => p.kind === 'rival_taunt').length;
+    }
+    expect(taunts / 200).toBeGreaterThan(data.rivalPostChance * 0.6);
+    expect(taunts / 200).toBeLessThan(data.rivalPostChance * 1.4);
   });
 });
 

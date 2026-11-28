@@ -239,6 +239,22 @@
         "Kedai ni ada potensi tapi {nama} tu... tolong la R&D lagi bos 💀",
         "Kalau korang benci diri sendiri, try {nama} 😵",
         "{nama}?? Aku terus cari air kosong. Next!"
+      ],
+      "rival_news": [
+        "ESOK! Drink baru kami keluar. Siapa nak jadi orang pertama? 😎",
+        "Teaser: esok kami launch menu rahsia. Stay tuned 👀",
+        "Breaking news: drink baru kami sampai esok. Kedai lain boleh rehat 😏",
+        "Esok ada kejutan kat kedai kami. Jangan cakap tak bagitahu! 🎉",
+        "Resepi baru dah siap. Esok kami buka, jom serbu!",
+        "Esok kami keluarkan drink yang korang tak pernah rasa. Promise 🤞"
+      ],
+      "rival_taunt": [
+        "Kedai sebelah buat drink pelik-pelik. Kami? Konsisten sedap 😌",
+        "Orang kata ranking minggu ni ketat. Kami relaks je ☕",
+        "Terima kasih pelanggan setia! Minggu ni kami nak No. 1 lagi 💪",
+        "Ada kedai baru cuba ikut gaya kami. Comel 😏",
+        "Tak payah gimik, rasa yang bercakap. #KedaiKami",
+        "Barista kami dah tak cukup tangan. Ramai sangat orang datang! 🙌"
       ]
     },
     "viral_badge": "🔥 VIRAL",
@@ -256,7 +272,8 @@
     "influencer_active": "✅ Influencer datang",
     "bought_boost": "Boost aktif untuk kedai hari ni 🚀",
     "bought_influencer": "Influencer datang hari ni! Pastikan menu sedap 😅",
-    "no_money": "Duit tak cukup (perlu RM{n})"
+    "no_money": "Duit tak cukup (perlu RM{n})",
+    "rival_badge": "🏪 KEDAI RIVAL"
   },
 
   "ui": {
@@ -339,6 +356,10 @@
     "week_results_button": "🏆 Keputusan Minggu ▶",
     "go_ranking_label": "🏆 Ranking",
     "riuh_new": "BARU",
+    "summary_riuh": "📱 Riuh: {n} post baru",
+    "summary_riuh_viral": " · 🔥 VIRAL! (+{h} hype)",
+    "summary_influencer_good": "🤳 Influencer puji {nama}! Pengunjung esok bertambah.",
+    "summary_influencer_bad": "🤳 Influencer roast {nama}! Reputasi {n}",
     "go_upgrade_label": "🏪 Kedai Saya",
     "back": "⬅ Balik",
     "ranking_title": "🏆 {liga} · Minggu {n}",

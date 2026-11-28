@@ -10,5 +10,6 @@
   "negative": { "reputationPerPost": -0.5 },
   "boost": { "price": 40, "chanceMult": 2.5 },
   "influencer": { "price": 250, "visitorMult": 1.3, "goodGrades": ["SSS", "SS", "S", "A"], "hypeGain": 20, "badReputation": -12 },
-  "feedDays": 7
+  "feedDays": 7,
+  "rivalPostChance": 0.35
 }

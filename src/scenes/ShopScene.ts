@@ -4,7 +4,7 @@ import { type DayResult, type MenuDrink, type Visit, applyDayEnd, buildMenuDrink
 import { pick } from '../core/text';
 import { dayPoints, leagueDayEnd } from '../core/league';
 import { hypeDecayMult, visitorMult } from '../core/upgrades';
-import { type PostKind, riuhDayEnd, riuhVisitorMult } from '../core/riuh';
+import { type PostKind, addRivalPosts, riuhDayEnd, riuhVisitorMult } from '../core/riuh';
 import { weekdayOf } from '../core/market';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
@@ -238,6 +238,17 @@ export class ShopScene extends Phaser.Scene {
       net: summary.money.net,
       soldBy: this.result.soldBy,
     });
+    // Riuh: post rival (drink baru esok & sindiran), ikut liga semasa
+    riuh.posts.push(
+      ...addRivalPosts(
+        s,
+        summary.day,
+        this.ctx.league.leagues[s.league.league].rivals,
+        league.newsTomorrow,
+        this.ctx.riuh,
+        Object.fromEntries(Object.entries(R.posts).map(([k, v]) => [k, v.length])) as Record<PostKind, number>,
+      ),
+    );
     // Hari baru: buang bahan luput & buka pasar esok (SPEC P2 §5)
     this.ctx.wasteToday = [];
     this.ctx.openToday();

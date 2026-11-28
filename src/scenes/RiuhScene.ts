@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { INFLUENCER, type Post, buyBoost, buyInfluencer, fmtLikes, markRead } from '../core/riuh';
+import { INFLUENCER, type Post, RIVAL_PREFIX, buyBoost, buyInfluencer, fmtLikes, markRead } from '../core/riuh';
 import { playSfx } from '../audio/sfx';
 import { toast } from '../ui/toast';
 import { type GameContext, getContext } from '../game';
@@ -127,25 +127,29 @@ export class RiuhScene extends Phaser.Scene {
       this.dynamic.push(o);
       return o;
     };
+    const rival = p.customerId.startsWith(RIVAL_PREFIX) ? p.customerId.slice(RIVAL_PREFIX.length) : null;
     const negative = this.ctx.riuh.negativeKinds.includes(p.kind) || p.kind === 'influencer_bad';
-    const fill = p.viral ? PALETTE.purpleDark : negative ? PALETTE.redDark : PALETTE.brownDark;
+    const fill = p.viral ? PALETTE.purpleDark : negative ? PALETTE.redDark : rival ? PALETTE.tealDark : PALETTE.brownDark;
     const bg = add(this.add.rectangle(12, y, W - 24, CARD - 4, hex(fill)).setOrigin(0, 0));
     if (p.viral) bg.setStrokeStyle(2, hex(PALETTE.pink));
 
-    // Avatar: sprite customer, atau bintang untuk influencer
-    if (p.customerId === INFLUENCER) {
+    // Avatar: logo rival, bintang untuk influencer, atau sprite customer
+    if (rival) {
+      add(this.add.image(28, y + 28, 'logos', frame(this, 'logos', rival)).setScale(1.4));
+    } else if (p.customerId === INFLUENCER) {
       add(this.add.image(28, y + 28, 'fx', frame(this, 'fx', 'star')).setScale(1.4));
     } else {
       const sheet = 'customer_' + p.customerId;
       add(this.add.image(28, y + 30, sheet, frame(this, sheet, 'idle')).setScale(0.8));
     }
 
-    const handles = R.handles[p.customerId] ?? ['anon'];
-    const who = p.customerId === INFLUENCER ? R.influencer_badge : this.ctx.customers.customers.find((c) => c.id === p.customerId)?.name ?? '';
+    const rivalName = rival ? (t.data.league.rivals[rival] ?? rival) : '';
+    const handles = rival ? [rivalName.replace(/\s+/g, '')] : (R.handles[p.customerId] ?? ['anon']);
+    const who = rival ? R.rival_badge : p.customerId === INFLUENCER ? R.influencer_badge : this.ctx.customers.customers.find((c) => c.id === p.customerId)?.name ?? '';
     add(makeText(this, 42, y + 4, `@${handles[p.handle % handles.length]}${p.handleNum || ''}`, { fontSize: FONT.small, bold: true, color: PALETTE.cream }));
     add(makeText(this, 42, y + 14, `${who} · ${R.day.replace('{n}', String(p.day))}`, { fontSize: FONT.small, color: PALETTE.grey }));
     const lines = R.posts[p.kind] ?? [''];
-    const body = lines[p.text % lines.length].replace('{nama}', this.ctx.drinkName(p.drinkId));
+    const body = lines[p.text % lines.length].replace('{nama}', p.drinkId ? this.ctx.drinkName(p.drinkId) : '');
     add(makeText(this, 42, y + 25, body, { fontSize: FONT.small, color: negative ? PALETTE.redLight : PALETTE.lightYellow, wordWrapWidth: W - 64 }));
     add(makeText(this, W - 18, y + CARD - 9, R.likes.replace('{n}', fmtLikes(p.likes)), { fontSize: FONT.small, color: PALETTE.pinkLight }).setOrigin(1, 1));
 

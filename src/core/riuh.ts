@@ -12,8 +12,11 @@ import { roundHalfEven, roundTo } from './recipe';
 /** Garam seed supaya rawak Riuh tak sama dengan pasar & liga. */
 const RIUH_SALT = 0x7a3d91c5;
 
-/** Jenis post: kuadran drink yang dibeli, 'habis', atau review influencer. */
-export type PostKind = 'JACKPOT' | 'Steady' | 'Viral Roast' | 'Flop' | 'habis' | 'influencer_good' | 'influencer_bad';
+/** Jenis post: kuadran drink yang dibeli, 'habis', review influencer, atau post kedai rival. */
+export type PostKind = 'JACKPOT' | 'Steady' | 'Viral Roast' | 'Flop' | 'habis' | 'influencer_good' | 'influencer_bad' | 'rival_news' | 'rival_taunt';
+
+/** customerId post rival = "rival:<id rival>". */
+export const RIVAL_PREFIX = 'rival:';
 
 /** Id "customer" khas untuk post influencer. */
 export const INFLUENCER = 'influencer';
@@ -200,6 +203,39 @@ export function riuhDayEnd(
   rs.unread += posts.length;
 
   return { posts, viral, hypeGain, reputationDelta, visitorMultTomorrow, influencer };
+}
+
+/**
+ * Post kedai rival (selepas liga dikira): pengumuman drink baru esok (kalau ada)
+ * dan kadang-kadang sindiran. UBAH `state.riuh`. Pulangkan post yang ditambah.
+ */
+export function addRivalPosts(
+  state: GameState,
+  day: number,
+  rivals: readonly string[],
+  newsTomorrow: string | null,
+  data: RiuhData,
+  textCounts: Record<PostKind, number>,
+): Post[] {
+  const rng = dayRng(state.marketSeed ^ RIUH_SALT ^ 0x5151, day);
+  const mk = (rival: string, kind: PostKind): Post => ({
+    day,
+    customerId: RIVAL_PREFIX + rival,
+    handle: 0,
+    handleNum: 0,
+    kind,
+    drinkId: '',
+    text: Math.floor(rng() * Math.max(1, textCounts[kind] ?? 1)),
+    likes: randInt(rng, data.likes.base[0], data.likes.base[1]) * 3,
+    viral: false,
+  });
+  const out: Post[] = [];
+  if (newsTomorrow) out.push(mk(newsTomorrow, 'rival_news'));
+  const others = rivals.filter((r) => r !== newsTomorrow);
+  if (others.length && rng() < data.rivalPostChance) out.push(mk(others[Math.floor(rng() * others.length)], 'rival_taunt'));
+  state.riuh.posts = [...out, ...state.riuh.posts];
+  state.riuh.unread += out.length;
+  return out;
 }
 
 /** Tandakan semua post dah dibaca. */

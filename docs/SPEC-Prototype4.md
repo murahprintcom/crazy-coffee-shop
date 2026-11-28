@@ -133,6 +133,6 @@ Sambung dari P3 (M13–M18):
 1. **M19 Data & teras Riuh:** `ccs_riuh.json`, `src/core/riuh.ts` (post, like, viral, kesan) + test. _(Siap 28 Nov 2026. Hanya post JACKPOT/Steady/Viral Roast boleh viral; post kutuk (Flop/HABIS) tak viral. 6–7 ayat setiap jenis post. Skrin dalam M20.)_
 2. **M20 Skrin Riuh:** feed, avatar, lencana viral, butang 📱 & tanda belum baca. _(Siap 28 Nov 2026. Butang 📱 terapung di kiri atas Lab dengan bulatan merah; 5 post sehalaman; post kutuk merah, viral ungu berkelip, post baru tanda "BARU". Ruang butang Boost/Influencer disediakan untuk M21.)_
 3. **M21 Boost & influencer:** beli, kesan esok, roast + test. _(Siap 28 Nov 2026. Diubah sikit: boost & influencer dibeli di Riuh pada waktu pagi dan berkesan untuk **kedai hari tu** (bukan esok) — lebih mudah difahami. Review influencer dikira sebagai viral hari tu; roast tak bagi hype atau pengunjung tambahan.)_
-4. **M22 Ringkasan & rival post:** baris Riuh dalam ringkasan, post rival, notifikasi viral.
+4. **M22 Ringkasan & rival post:** baris Riuh dalam ringkasan, post rival, notifikasi viral. _(Siap 28 Nov 2026. Rival post pengumuman drink baru esok (sambung teaser P3) + sindiran ~35% sehari; kad teal dengan logo rival. Ringkasan: "📱 Riuh: N post baru · 🔥 VIRAL! (+12 hype)", baris keputusan influencer, bunyi bila viral.)_
 5. **M23 Imbang & juice:** bot 28 hari, laras nombor, banyak ayat post, animasi.
 6. **M24 Polish & terbit:** ujian phone, pautan main, kemas kini GDD/Ekonomi.

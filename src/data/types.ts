@@ -207,6 +207,8 @@ export interface RiuhData {
   boost: { price: number; chanceMult: number };
   influencer: { price: number; visitorMult: number; goodGrades: string[]; hypeGain: number; badReputation: number };
   feedDays: number;
+  /** Peluang satu rival post sindiran sehari (selain pengumuman drink baru). */
+  rivalPostChance: number;
 }
 
 export interface UpgradeLevel {
@@ -296,6 +298,7 @@ export interface TextData {
     bought_boost: string;
     bought_influencer: string;
     no_money: string;
+    rival_badge: string;
   };
   day_summary: {
     title: string;
