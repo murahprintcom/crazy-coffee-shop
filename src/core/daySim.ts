@@ -127,13 +127,15 @@ export interface SimInput {
   inventory?: Inventory;
   /** Liga semasa (pengganda pengunjung). Tiada = econ.league. */
   league?: string;
+  /** Pengganda pengunjung dari upgrade (cth kerusi). Tiada = 1. */
+  visitorMult?: number;
 }
 
 const HAPPY: Kuadran[] = ['JACKPOT', 'Steady'];
 
 export function simulateDay(input: SimInput): DayResult {
   const { menu, customers, econ, event, rng } = input;
-  const total = visitorCount(input.hype, input.reputation, econ, input.league);
+  const total = roundHalfEven(visitorCount(input.hype, input.reputation, econ, input.league) * (input.visitorMult ?? 1));
   const shareMult = event?.shareMult ?? {};
   const shares = customers.customers.map((c) => c.share * (shareMult[c.id] ?? 1));
   const bentukMult = (b: Bentuk) => event?.bentukDemandMult?.[b] ?? 1;
@@ -306,14 +308,20 @@ export interface DayMoney {
 }
 
 /** Hujung hari: kemas kini duit, hype, reputasi, novelty, event esok, hari++. UBAH `state`. */
-export function applyDayEnd(state: GameState, result: DayResult, econ: EconomyData, rng: Rng): DayEndSummary {
+/** Pilihan hujung hari dari upgrade. */
+export interface DayEndOptions {
+  /** Pengganda kadar hype jatuh (papan tanda). Tiada = 1. */
+  hypeDecayMult?: number;
+}
+
+export function applyDayEnd(state: GameState, result: DayResult, econ: EconomyData, rng: Rng, opts: DayEndOptions = {}): DayEndSummary {
   const hypeBefore = state.hype;
   const repBefore = state.reputation;
   const [repMin, repMax] = econ.reputationRange;
 
   state.money = roundTo(state.money + result.profit, 2);
   if (result.inventoryAfter) state.inventory = result.inventoryAfter.map((b) => ({ ...b }));
-  state.hype = Math.max(0, Math.min(econ.hypeMax, state.hype * (1 - econ.hypeDecayPerDay) + result.hypeGain));
+  state.hype = Math.max(0, Math.min(econ.hypeMax, state.hype * (1 - econ.hypeDecayPerDay * (opts.hypeDecayMult ?? 1)) + result.hypeGain));
   const roastHitApplied = state.pendingReputationHit;
   state.reputation = Math.max(repMin, Math.min(repMax, state.reputation + result.reputationDelta + roastHitApplied));
   state.pendingReputationHit = result.roastSold ? econ.viralRoast.reputationHit : 0;

@@ -123,6 +123,13 @@
     "rival_news": "Esok: {nama} keluar drink baru!"
   },
 
+  "upgrades": {
+    "stor": { "name": "Stor", "icon": "📦", "desc": "Muat lebih banyak bahan: +{n} unit" },
+    "peti_sejuk": { "name": "Peti Sejuk", "icon": "❄️", "desc": "Bahan segar tahan +{n} hari (bahan dibeli lepas ni)" },
+    "kerusi": { "name": "Kerusi", "icon": "🪑", "desc": "Pengunjung +{n}%" },
+    "papan_tanda": { "name": "Papan Tanda", "icon": "🪧", "desc": "Hype jatuh {n}% lebih perlahan" }
+  },
+
   "ui": {
     "title": "Crazy Coffee Shop",
     "tap_to_start": "Tekan untuk mula",

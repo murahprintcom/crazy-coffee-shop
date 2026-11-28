@@ -1,0 +1,12 @@
+{
+  "version": "0.1",
+  "note": "Upgrade kedai (SPEC Prototype 3 §5). Setiap upgrade ada 3 tahap; harga ikut tahap seterusnya. Kesan tahap N menggantikan tahap sebelumnya (bukan dicampur). Peti sejuk hanya untuk bahan segar (freshFamilies), dan hanya untuk bahan yang dibeli selepas upgrade. Nama & penerangan dalam ccs_text_bm.json.",
+  "order": ["stor", "peti_sejuk", "kerusi", "papan_tanda"],
+  "freshFamilies": ["tenusu", "tropika", "buah", "buah_kuat", "buah_masam", "herba", "sayur_busuk", "laut"],
+  "upgrades": {
+    "stor": { "levels": [ { "price": 250, "storageBonus": 50 }, { "price": 600, "storageBonus": 120 }, { "price": 1200, "storageBonus": 200 } ] },
+    "peti_sejuk": { "levels": [ { "price": 300, "shelfLifeBonus": 1 }, { "price": 700, "shelfLifeBonus": 2 }, { "price": 1500, "shelfLifeBonus": 3 } ] },
+    "kerusi": { "levels": [ { "price": 200, "visitorMult": 1.1 }, { "price": 500, "visitorMult": 1.2 }, { "price": 1100, "visitorMult": 1.35 } ] },
+    "papan_tanda": { "levels": [ { "price": 150, "hypeDecayMult": 0.85 }, { "price": 400, "hypeDecayMult": 0.7 }, { "price": 900, "hypeDecayMult": 0.55 } ] }
+  }
+}

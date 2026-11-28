@@ -61,6 +61,8 @@ export interface GameState {
   dayMI: number;
   // ---- Prototype 3: Liga & rival
   league: LeagueState;
+  /** Tahap setiap upgrade kedai (tiada = 0). */
+  upgrades: Record<string, number>;
 }
 
 export function newGameState(econ: EconomyData, marketSeed = 1): GameState {
@@ -89,6 +91,7 @@ export function newGameState(econ: EconomyData, marketSeed = 1): GameState {
     dayLabCost: 0,
     dayMI: 0,
     league: newLeagueState(econ.league),
+    upgrades: {},
   };
 }
 

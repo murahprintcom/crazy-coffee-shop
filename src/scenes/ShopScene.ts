@@ -3,6 +3,7 @@ import { setupCamera } from '../ui/view';
 import { type DayResult, type MenuDrink, type Visit, applyDayEnd, buildMenuDrinks, simulateDay } from '../core/daySim';
 import { pick } from '../core/text';
 import { dayPoints, leagueDayEnd } from '../core/league';
+import { hypeDecayMult, visitorMult } from '../core/upgrades';
 import { weekdayOf } from '../core/market';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
@@ -70,6 +71,7 @@ export class ShopScene extends Phaser.Scene {
       rng: Math.random,
       inventory: state.inventory,
       league: state.league.league,
+      visitorMult: visitorMult(state, this.ctx.upgrades),
     });
     this.visitIndex = new Map(this.result.visits.map((v, i) => [v, i]));
 
@@ -219,7 +221,7 @@ export class ShopScene extends Phaser.Scene {
     const s = this.ctx.state;
     // Liga: mata hari ni (gred dikira sebelum hari berubah)
     const gained = dayPoints(this.result, s.tested, this.ctx.league);
-    const summary = applyDayEnd(s, this.result, this.ctx.economy, Math.random);
+    const summary = applyDayEnd(s, this.result, this.ctx.economy, Math.random, { hypeDecayMult: hypeDecayMult(s, this.ctx.upgrades) });
     const league = leagueDayEnd(s.league, gained, summary.day, weekdayOf(summary.day, this.ctx.market), s.marketSeed, this.ctx.league);
     // Hari baru: buang bahan luput & buka pasar esok (SPEC P2 §5)
     this.ctx.wasteToday = [];

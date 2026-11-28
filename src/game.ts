@@ -8,7 +8,8 @@ import { Texts } from './core/text';
 import { drinkName } from './core/book';
 import type { WasteLine } from './core/inventory';
 import { ensureDayOpen } from './core/market';
-import type { Bentuk, CustomersData, EconomyData, Ingredient, IngredientsData, LeagueData, MarketData, RecipeKey, TextData } from './data/types';
+import type { Bentuk, CustomersData, EconomyData, Ingredient, IngredientsData, LeagueData, MarketData, RecipeKey, TextData, UpgradesData } from './data/types';
+import { effectiveMarket } from './core/upgrades';
 
 export interface LabPick {
   base: Ingredient | null;
@@ -21,7 +22,10 @@ export interface LabPick {
 
 export interface GameContext {
   customers: CustomersData;
-  market: MarketData;
+  /** Data pasar BERKESAN (termasuk upgrade stor & peti sejuk). */
+  readonly market: MarketData;
+  /** Data upgrade kedai (ccs_upgrades.json). */
+  upgrades: UpgradesData;
   /** Data liga & rival (ccs_league.json). */
   league: LeagueData;
   /** Bahan yang luput pagi ini (untuk papar di Pasar). */
@@ -73,7 +77,8 @@ export function initContext(scene: Phaser.Scene): GameContext {
   const text = scene.cache.json.get('text') as TextData;
   const storage = browserStorage();
   const customers = scene.cache.json.get('customers') as CustomersData;
-  const market = scene.cache.json.get('market') as MarketData;
+  const marketBase = scene.cache.json.get('market') as MarketData;
+  const upgrades = scene.cache.json.get('upgrades') as UpgradesData;
   const league = scene.cache.json.get('league') as LeagueData;
   const ingredientById = new Map(ingredients.ingredients.map((i) => [i.id, i]));
   const top90 = buildTop90(ingredients);
@@ -85,11 +90,14 @@ export function initContext(scene: Phaser.Scene): GameContext {
 
   const ctx: GameContext = {
     customers,
-    market,
+    get market() {
+      return effectiveMarket(marketBase, ctx.state, upgrades);
+    },
+    upgrades,
     league,
     wasteToday: [],
     openToday: () => {
-      const waste = ensureDayOpen(ctx.state, ingredients.ingredients, market, ingredientById);
+      const waste = ensureDayOpen(ctx.state, ingredients.ingredients, ctx.market, ingredientById);
       if (waste.length) ctx.wasteToday = waste;
       ctx.save();
     },

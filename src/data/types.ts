@@ -194,6 +194,21 @@ export interface LeagueData {
   rivals: Record<string, LeagueRival>;
 }
 
+export interface UpgradeLevel {
+  price: number;
+  storageBonus?: number;
+  shelfLifeBonus?: number;
+  visitorMult?: number;
+  hypeDecayMult?: number;
+}
+
+export interface UpgradesData {
+  order: string[];
+  /** Famili bahan yang dapat bonus peti sejuk. */
+  freshFamilies: string[];
+  upgrades: Record<string, { levels: UpgradeLevel[] }>;
+}
+
 export interface MarketData {
   weekdays: string[];
   startWeekday: number;
@@ -241,6 +256,7 @@ export interface TextData {
   drink_name_generator: { prefix: string[]; style: string[]; templates: string[] };
   customer_comment: Record<string, string[]>;
   league: { names: Record<string, string>; rivals: Record<string, string>; player: string; rival_news: string };
+  upgrades: Record<string, { name: string; icon: string; desc: string }>;
   day_summary: {
     title: string;
     good: string[];
