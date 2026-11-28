@@ -284,3 +284,93 @@ export function ensureDayOpen(state: GameState, ingredients: readonly Ingredient
   if (state.market.day !== state.day) return openDay(state, ingredients, mkt);
   return [];
 }
+
+// ---------------------------------------------------------------- troli (dikongsi Pasar & "Beli bahan ikut menu")
+
+/** Troli pasar: id bahan -> unit. */
+export type Cart = Map<string, number>;
+
+export function cartUnits(cart: Cart): number {
+  let n = 0;
+  for (const v of cart.values()) n += v;
+  return n;
+}
+
+export function cartCost(cart: Cart, md: MarketDay, byId: Map<string, Ingredient>, mkt: MarketData): number {
+  let c = 0;
+  for (const [id, n] of cart) c += marketPrice(byId.get(id)!, md, mkt) * n;
+  return roundTo(c, 2);
+}
+
+export interface RecipeCartLimit {
+  /** Cawan paling banyak yang boleh ditambah ke troli sekarang. */
+  cups: number;
+  /** Sebab terhad (null kalau tak terhad dalam had yang diminta). */
+  why: BuyFail | null;
+  /** Bahan yang menyekat (tutup hari ni / habis di pasar). */
+  blocked: string[];
+  /** Harga bahan untuk satu cawan di pasar hari ni (RM). */
+  pricePerCup: number;
+}
+
+/**
+ * Berapa cawan resepi ni boleh dibeli bahannya sekarang (1 unit setiap bahan / cawan),
+ * ikut stok pasar, ruang stor & duit — selepas ambil kira apa yang dah ada dalam troli.
+ */
+export function recipeCartLimit(
+  state: GameState,
+  md: MarketDay,
+  mkt: MarketData,
+  cart: Cart,
+  recipe: Pick<RecipeKey, 'base' | 'flavours' | 'topping'>,
+  byId: Map<string, Ingredient>,
+): RecipeCartLimit {
+  const ids = recipeIngredients(recipe);
+  const blocked: string[] = [];
+  let cups = Infinity;
+  let why: BuyFail | null = null;
+  const cap = (max: number, w: BuyFail) => {
+    if (max < cups) {
+      cups = Math.max(0, max);
+      why = w;
+    }
+  };
+  let pricePerCup = 0;
+  for (const id of ids) {
+    const ing = byId.get(id)!;
+    if (!isSupplied(ing, md.weekday, mkt)) {
+      blocked.push(id);
+      cap(0, 'not_supplied');
+      continue;
+    }
+    pricePerCup += marketPrice(ing, md, mkt);
+    const left = (md.stock[id] ?? 0) - (cart.get(id) ?? 0);
+    if (left <= 0) blocked.push(id);
+    cap(left, 'sold_out');
+  }
+  pricePerCup = roundTo(pricePerCup, 2);
+  cap(Math.floor((freeSpace(state.inventory, mkt) - cartUnits(cart)) / ids.length), 'no_space');
+  if (pricePerCup > 0) cap(Math.floor((state.money - cartCost(cart, md, byId, mkt) + 1e-9) / pricePerCup), 'no_money');
+  return { cups: Number.isFinite(cups) ? cups : 0, why, blocked, pricePerCup };
+}
+
+/** Tambah bahan untuk `cups` cawan ke troli. */
+export function addRecipeToCart(cart: Cart, recipe: Pick<RecipeKey, 'base' | 'flavours' | 'topping'>, cups: number): void {
+  if (cups <= 0) return;
+  for (const id of recipeIngredients(recipe)) cart.set(id, (cart.get(id) ?? 0) + cups);
+}
+
+/** Bayar semua dalam troli. UBAH `state` & kosongkan troli. Pulangkan unit & jumlah. */
+export function payCart(state: GameState, md: MarketDay, mkt: MarketData, cart: Cart, byId: Map<string, Ingredient>): { units: number; total: number } {
+  let units = 0;
+  let total = 0;
+  for (const [id, n] of cart) {
+    const r = buy(state, md, byId.get(id)!, n, mkt);
+    if (r.ok) {
+      units += r.units;
+      total += r.cost;
+    }
+  }
+  cart.clear();
+  return { units, total: roundTo(total, 2) };
+}

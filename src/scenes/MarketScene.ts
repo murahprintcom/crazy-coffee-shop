@@ -1,12 +1,11 @@
 import Phaser from 'phaser';
 import { playSfx } from '../audio/sfx';
 import { expiringToday, freeSpace, totalUnits, unitsOf } from '../core/inventory';
-import { type BuyFail, type MarketDay, applyPlan, buy, isSupplied, marketPrice, planTotal, priceTrend, refillPlan, supplyDays, weekdayName } from '../core/market';
+import { type BuyFail, type Cart, type MarketDay, cartCost, cartUnits, isSupplied, marketPrice, payCart, priceTrend, supplyDays, weekdayName } from '../core/market';
 import { roundTo } from '../core/recipe';
 import type { Ingredient, Slot } from '../data/types';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
-import { showDialog } from '../ui/Dialog';
 import { PALETTE, hex } from '../ui/palette';
 import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
@@ -24,9 +23,10 @@ export class MarketScene extends Phaser.Scene {
   private ctx!: GameContext;
   private slot: Slot = 'base';
   private page = 0;
-  private cart = new Map<string, number>();
-  /** Hari troli dibuat: troli kekal bila balik dari Buku pada hari sama. */
-  private cartDay = 0;
+  /** Troli dikongsi dalam konteks (kekal bila ke Buku / Beli ikut menu pada hari sama). */
+  private get cart(): Cart {
+    return this.ctx.cart;
+  }
   private dynamic: Phaser.GameObjects.GameObject[] = [];
   private topBar!: Phaser.GameObjects.Text;
   private tabBtns = new Map<Slot, Button>();
@@ -48,10 +48,9 @@ export class MarketScene extends Phaser.Scene {
   create(): void {
     this.ctx = getContext(this);
     this.ctx.openToday();
-    const wantRefill = (this.sys.settings.data as { refill?: boolean } | undefined)?.refill === true;
     this.sys.settings.data = {};
-    if (this.cartDay !== this.ctx.state.day) this.cart = new Map();
-    this.cartDay = this.ctx.state.day;
+    if (this.ctx.cartDay !== this.ctx.state.day) this.ctx.cart.clear();
+    this.ctx.cartDay = this.ctx.state.day;
     this.dynamic = [];
     this.tabBtns = new Map();
     this.page = 0;
@@ -122,12 +121,11 @@ export class MarketScene extends Phaser.Scene {
 
     // Bar bawah
     this.add.rectangle(0, Y.bottomBar, W, VIEW.H - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    new Button(this, 4, Y.bottomBar + 6, 136, 36, t.ui('refill_button'), () => this.refill(), { fill: PALETTE.blue2, fontSize: FONT.small });
+    new Button(this, 4, Y.bottomBar + 6, 136, 36, t.ui('buymenu_button'), () => this.scene.start('BuyMenu', { from: 'Market' }), { fill: PALETTE.blue2, fontSize: FONT.small });
     new Button(this, 144, Y.bottomBar + 6, 40, 36, t.ui('go_book'), () => this.scene.start('Book', { from: 'Market' }), { fill: PALETTE.purple1, fontSize: FONT.big });
     new Button(this, 188, Y.bottomBar + 6, 78, 36, t.ui('go_lab'), () => this.scene.start('Lab'), { fill: PALETTE.coffee3, fontSize: FONT.normal });
 
     this.render();
-    if (wantRefill) this.refill();
   }
 
   // ---------------------------------------------------------------- data
@@ -137,15 +135,11 @@ export class MarketScene extends Phaser.Scene {
   }
 
   private cartUnits(): number {
-    let n = 0;
-    for (const v of this.cart.values()) n += v;
-    return n;
+    return cartUnits(this.cart);
   }
 
   private cartCost(): number {
-    let c = 0;
-    for (const [id, n] of this.cart) c += marketPrice(this.ctx.ingredientById.get(id)!, this.md, this.ctx.market) * n;
-    return roundTo(c, 2);
+    return cartCost(this.cart, this.md, this.ctx.ingredientById, this.ctx.market);
   }
 
   /** Tambah ke troli, dihad oleh stok pasar, ruang stor & duit. */
@@ -179,16 +173,7 @@ export class MarketScene extends Phaser.Scene {
   private pay(): void {
     const t = this.ctx.texts;
     if (this.cart.size === 0) return;
-    let units = 0;
-    let total = 0;
-    for (const [id, n] of this.cart) {
-      const r = buy(this.ctx.state, this.md, this.ctx.ingredientById.get(id)!, n, this.ctx.market);
-      if (r.ok) {
-        units += r.units;
-        total += r.cost;
-      }
-    }
-    this.cart.clear();
+    const { units, total } = payCart(this.ctx.state, this.md, this.ctx.market, this.cart, this.ctx.ingredientById);
     this.ctx.save();
     if (units > 0) {
       playSfx('cash');
@@ -211,69 +196,6 @@ export class MarketScene extends Phaser.Scene {
         onComplete: () => coin.destroy(),
       });
     }
-  }
-
-  private reasonText(why: BuyFail): string {
-    return this.ctx.texts.ui(`market_limit_${why}`, { max: this.ctx.market.storageCapacity });
-  }
-
-  /** Isi semula menu: pilih bilangan cawan → semak rancangan → beli. */
-  private refill(): void {
-    const t = this.ctx.texts;
-    const s = this.ctx.state;
-    const recipes = s.menu.map((id) => s.tested[id]?.recipe).filter((r) => r !== undefined);
-    if (!recipes.length) {
-      toast(this, W / 2, Y.toast, t.ui('refill_menu_empty'), PALETTE.red);
-      return;
-    }
-    this.cart.clear();
-    this.render();
-    showDialog(this, t.ui('refill_choose'), [
-      ...this.ctx.market.refillOptions.map((cups) => ({
-        label: t.ui('refill_option', { n: cups }),
-        fill: PALETTE.blue2,
-        onClick: () => this.confirmRefill(cups),
-      })),
-      { label: t.ui('cancel'), onClick: () => {} },
-    ]);
-  }
-
-  private confirmRefill(cups: number): void {
-    const t = this.ctx.texts;
-    const s = this.ctx.state;
-    const recipes = s.menu.map((id) => s.tested[id]?.recipe).filter((r) => r !== undefined);
-    const plan = refillPlan(s, this.md, recipes, cups, this.ctx.ingredientById, this.ctx.market);
-    if (!plan.length) {
-      toast(this, W / 2, Y.toast, t.ui('refill_nothing', { n: cups }), PALETTE.lime);
-      return;
-    }
-    const units = plan.reduce((a, l) => a + l.units, 0);
-    const total = planTotal(plan);
-    const shortList = plan
-      .filter((l) => l.short)
-      .map((l) => `${this.ctx.ingredientById.get(l.ingredientId)?.name} (${this.reasonText(l.short!)})`)
-      .join(', ');
-    if (units === 0) {
-      toast(this, W / 2, Y.toast, t.ui('refill_cannot', { senarai: shortList }), PALETTE.red);
-      return;
-    }
-    const msg = [t.ui('refill_confirm', { units, total: total.toFixed(2) }), shortList ? t.ui('refill_short', { senarai: shortList }) : '']
-      .filter(Boolean)
-      .join('\n\n');
-    showDialog(this, msg, [
-      {
-        label: t.ui('refill_buy', { total: total.toFixed(2) }),
-        fill: PALETTE.green,
-        onClick: () => {
-          const spent = applyPlan(s, this.md, plan, this.ctx.ingredientById, this.ctx.market);
-          this.ctx.save();
-          playSfx('cash');
-          toast(this, W / 2, Y.toast, t.ui('market_paid', { n: units, total: spent.toFixed(2) }), PALETTE.lime);
-          this.render();
-        },
-      },
-      { label: t.ui('cancel'), onClick: () => {} },
-    ]);
   }
 
   private turn(dir: number): void {

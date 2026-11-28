@@ -63,7 +63,7 @@ export class MenuScene extends Phaser.Scene {
     this.prevBtn = new Button(this, 60, Y.pager, 40, 32, '◀', () => this.turn(-1), { fill: PALETTE.brown1 });
     this.pageText = makeText(this, W / 2, Y.pager + 16, '', { fontSize: FONT.small }).setOrigin(0.5);
     this.nextBtn = new Button(this, W - 100, Y.pager, 40, 32, '▶', () => this.turn(1), { fill: PALETTE.brown1 });
-    new Button(this, W - 54, Y.pager, 50, 32, t.ui('menu_refill'), () => this.scene.start('Market', { refill: true }), { fill: PALETTE.blue2, fontSize: FONT.small });
+    new Button(this, W - 54, Y.pager, 50, 32, t.ui('buymenu_short'), () => this.scene.start('BuyMenu', { from: 'Menu' }), { fill: PALETTE.blue2, fontSize: FONT.small });
 
     this.add.rectangle(0, Y.bottomBar, W, 480 - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
     new Button(this, 4, Y.bottomBar + 6, 80, 36, t.ui('back_to_lab'), () => this.scene.start('Lab'), {

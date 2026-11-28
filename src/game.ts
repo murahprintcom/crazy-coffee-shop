@@ -7,7 +7,7 @@ import { type StorageLike, clearSave, loadGame, saveGame } from './core/save';
 import { Texts } from './core/text';
 import { drinkName } from './core/book';
 import type { WasteLine } from './core/inventory';
-import { ensureDayOpen } from './core/market';
+import { type Cart, ensureDayOpen } from './core/market';
 import type { Bentuk, CustomersData, EconomyData, Ingredient, IngredientsData, LeagueData, MarketData, RecipeKey, RiuhData, TextData, UpgradesData } from './data/types';
 import { effectiveMarket } from './core/upgrades';
 
@@ -28,6 +28,9 @@ export interface GameContext {
   upgrades: UpgradesData;
   /** Data app Riuh (ccs_riuh.json). */
   riuh: RiuhData;
+  /** Troli pasar (dikongsi skrin Pasar & "Beli bahan ikut menu"). Kosong bila hari bertukar. */
+  cart: Cart;
+  cartDay: number;
   /** Data liga & rival (ccs_league.json). */
   league: LeagueData;
   /** Bahan yang luput pagi ini (untuk papar di Pasar). */
@@ -98,6 +101,8 @@ export function initContext(scene: Phaser.Scene): GameContext {
     },
     upgrades,
     riuh,
+    cart: new Map(),
+    cartDay: 0,
     league,
     wasteToday: [],
     openToday: () => {

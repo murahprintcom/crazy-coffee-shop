@@ -11,6 +11,7 @@ import { RankingScene } from './scenes/RankingScene';
 import { UpgradeScene } from './scenes/UpgradeScene';
 import { WeekScene } from './scenes/WeekScene';
 import { RiuhScene } from './scenes/RiuhScene';
+import { BuyMenuScene } from './scenes/BuyMenuScene';
 import { VIEW } from './ui/view';
 
 // Dunia 270x480 (portrait), dilukis ZOOM kali supaya teks tajam; pixel art kekal tajam
@@ -27,7 +28,7 @@ const game = new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, TitleScene, LabScene, BookScene, MenuScene, ShopScene, SummaryScene, MarketScene, RankingScene, UpgradeScene, WeekScene, RiuhScene],
+  scene: [BootScene, TitleScene, LabScene, BookScene, MenuScene, ShopScene, SummaryScene, MarketScene, RankingScene, UpgradeScene, WeekScene, RiuhScene, BuyMenuScene],
 });
 
 // Untuk debug semasa `npm run dev` sahaja (tiada dalam build sebenar)
