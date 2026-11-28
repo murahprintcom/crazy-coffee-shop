@@ -92,6 +92,7 @@ export class LabScene extends Phaser.Scene {
     this.topBar = makeText(this, 4, Y.topBar / 2, '', { fontSize: FONT.small }).setOrigin(0, 0.5);
     new Button(this, W - 34, 0, 34, 32, '⚙', () => this.openSettings(), { fill: PALETTE.coffee2, fontSize: FONT.big });
     new Button(this, W - 70, 0, 34, 32, t.ui('go_market'), () => this.scene.start('Market'), { fill: PALETTE.coffee2, fontSize: FONT.big });
+    new Button(this, W - 106, 0, 34, 32, t.ui('go_ranking'), () => this.scene.start('Ranking', { from: 'Lab' }), { fill: PALETTE.coffee2, fontSize: FONT.big });
 
     // ---- Panel kiri: pilih bahan
     const ings = this.ctx.ingredients.ingredients;
@@ -229,8 +230,8 @@ export class LabScene extends Phaser.Scene {
     const t = this.ctx.texts;
     const s = this.ctx.state;
     this.topBar.setText(
-      `${t.ui('day')} ${s.day}  ${t.ui('currency')}${s.money.toFixed(2)}  🔥${Math.round(s.hype)}  ` +
-        `⭐${Math.round(s.reputation)}  📘${s.mataIlmu} ${t.ui('mata_ilmu_short')}`,
+      `${t.ui('day')} ${s.day} ${t.ui('currency')}${s.money.toFixed(2)} 🔥${Math.round(s.hype)} ` +
+        `⭐${Math.round(s.reputation)} 📘${s.mataIlmu}`,
     );
     this.bookBtn.setText(`📘 ${t.ui('book_button', { n: s.discovered.length, total: this.ctx.top90.length })}`);
   }

@@ -120,14 +120,14 @@
       "lepak_corner": "Lepak Corner"
     },
     "player": "KEDAI KAU",
-    "rival_news": "Esok: {nama} keluar drink baru!"
+    "rival_news": "{nama} keluar drink baru!"
   },
 
   "upgrades": {
     "stor": { "name": "Stor", "icon": "📦", "desc": "Muat lebih banyak bahan: +{n} unit" },
     "peti_sejuk": { "name": "Peti Sejuk", "icon": "❄️", "desc": "Bahan segar tahan +{n} hari (bahan dibeli lepas ni)" },
     "kerusi": { "name": "Kerusi", "icon": "🪑", "desc": "Pengunjung +{n}%" },
-    "papan_tanda": { "name": "Papan Tanda", "icon": "🪧", "desc": "Hype jatuh {n}% lebih perlahan" }
+    "papan_tanda": { "name": "Papan Tanda", "icon": "📢", "desc": "Hype jatuh {n}% lebih perlahan" }
   },
 
   "ui": {
@@ -192,6 +192,33 @@
     "refill_menu_empty": "Menu kosong. Masukkan drink dalam menu dulu (Lab → Masuk Menu).",
     "go_lab": "Lab ▶",
     "go_market": "🛒",
+    "go_ranking": "🏆",
+    "go_upgrade": "🏪",
+    "ranking_news": "📣 Esok: {nama} keluar drink baru!",
+    "go_ranking_label": "🏆 Ranking",
+    "go_upgrade_label": "🏪 Kedai Saya",
+    "back": "⬅ Balik",
+    "ranking_title": "🏆 {liga} · Minggu {n}",
+    "ranking_days_left": "Tinggal {n} hari minggu ni (tamat hari Ahad)",
+    "ranking_last_day": "Hari ni hari terakhir minggu ni!",
+    "ranking_points": "{n} mata",
+    "ranking_new_drink": "🆕 drink baru",
+    "ranking_gap": "Kurang {n} mata untuk potong {nama}!",
+    "ranking_top": "Kau No. 1! Pertahankan sampai Ahad!",
+    "ranking_promo": "No. 1 hujung minggu = naik ke {liga}",
+    "ranking_last_league": "Liga terakhir dalam prototype ni. Jadi No. 1!",
+    "ranking_rule": "Mata = cawan terjual × gred drink (A 1.6, B 1.3, C 1 ...)",
+    "upgrade_title": "🏪 KEDAI SAYA",
+    "upgrade_level": "Tahap {n}/{max}",
+    "upgrade_max": "MAKS",
+    "upgrade_buy": "RM{n}",
+    "upgrade_next": "Seterusnya: {desc}",
+    "upgrade_now": "Sekarang: {desc}",
+    "upgrade_bought": "{nama} naik ke tahap {n}!",
+    "upgrade_no_money": "Duit tak cukup (perlu RM{n})",
+    "upgrade_hint": "Upgrade kekal selamanya, walaupun naik liga.",
+    "summary_league": "🏆 {liga}: No. {rank}{gap}",
+    "summary_league_gap": " (−{n} mata ke kedai atas)",
     "test_no_stock": "Stok tak cukup: {senarai}",
     "no_stock_toast": "Takde stok {senarai}. Beli kat Pasar 🛒",
     "menu_line_stock": "{gred} RM{harga} · Nov {nov}% · Boleh buat {n}",

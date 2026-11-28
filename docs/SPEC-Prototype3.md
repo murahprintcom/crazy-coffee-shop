@@ -152,7 +152,7 @@ Tambah ke `GameState` (dan `deserialize` isi default untuk save P2): `league`, `
 Sambung nombor dari P2 (M7–M12):
 1. **M13 Data & teras liga:** `ccs_league.json`, `src/core/league.ts` (mata, rival, minggu, naik liga) + test. _(Siap 28 Nov 2026. Liga permulaan = `econ.league`; mata dikira setiap hujung hari kedai; UI dalam M15/M16.)_
 2. **M14 Upgrade:** `ccs_upgrades.json`, `src/core/upgrades.ts`, sambung ke stor/luput/pengunjung/hype + test. _(Siap 28 Nov 2026. Peti sejuk cuma untuk famili bahan segar (`freshFamilies`) dan bahan yang dibeli selepas upgrade; bahan dengan `shelfLifeOverride` (ikan bilis, keropok lekor) tak terkesan. Skrin beli dalam M15.)_
-3. **M15 Skrin Ranking & Kedai Saya:** UI, butang dari Lab/Pasar/Ringkasan.
+3. **M15 Skrin Ranking & Kedai Saya:** UI, butang dari Lab/Pasar/Ringkasan. _(Siap 28 Nov 2026. 🏆 di Lab & Pasar, 🏪 di Pasar & dari skrin Ranking; Ringkasan Hari tunjuk kedudukan liga & teaser drink baru rival.)_
 4. **M16 Ringkasan Minggu & naik liga:** skrin, animasi, Liga Daerah.
 5. **M17 Imbang:** bot 28 hari, laras nombor, logo rival & ikon upgrade.
 6. **M18 Polish & terbit:** ujian phone, pautan main, kemas kini GDD/Ekonomi.

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { setupCamera } from '../ui/view';
 import type { DayEndSummary } from '../core/daySim';
+import type { LeagueDaySummary } from '../core/league';
 import { weekdayName } from '../core/market';
 import { fmt, pick } from '../core/text';
 import { type GameContext, getContext } from '../game';
@@ -22,7 +23,7 @@ export class SummaryScene extends Phaser.Scene {
     super('Summary');
   }
 
-  create(data: { summary?: DayEndSummary }): void {
+  create(data: { summary?: DayEndSummary; league?: LeagueDaySummary }): void {
     this.ctx = getContext(this);
     const t = this.ctx.texts;
     const sum = data.summary;
@@ -44,6 +45,12 @@ export class SummaryScene extends Phaser.Scene {
 
     this.y = Y.body;
     this.line(t.day('visitors_sold', { a: r.visitors, b: r.sold }), PALETTE.cream);
+    // Kedudukan liga hari ni
+    const lg = data.league;
+    if (lg && !lg.week) {
+      const gap = lg.gapAbove > 0 ? t.ui('summary_league_gap', { n: lg.gapAbove }) : '';
+      this.line(t.ui('summary_league', { liga: t.data.league.names[this.ctx.state.league.league], rank: lg.rank, gap }), PALETTE.yellow);
+    }
     this.gap();
 
     // Perakaunan: jualan − belanja pasar − kos test = untung bersih
@@ -98,7 +105,8 @@ export class SummaryScene extends Phaser.Scene {
     const tomorrow = sum.day + 1;
     const md = this.ctx.state.market;
     const marketEv = md && md.day === tomorrow && md.event ? ds.market_teaser[md.event] : '';
-    const parts = [ds.teaser[sum.nextEvent], marketEv].filter(Boolean).map((s) => fmt(s));
+    const rivalEv = data.league?.newsTomorrow ? t.data.league.rival_news.replace('{nama}', t.data.league.rivals[data.league.newsTomorrow]) : '';
+    const parts = [ds.teaser[sum.nextEvent], marketEv, rivalEv].filter(Boolean).map((s) => fmt(s));
     if (parts.length) {
       const head = t.day('teaser_head', { hari: weekdayName(tomorrow, this.ctx.market) });
       const text = makeText(this, W / 2, 0, [head, ...parts].join('\n'), {
