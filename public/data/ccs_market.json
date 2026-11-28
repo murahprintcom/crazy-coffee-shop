@@ -23,6 +23,7 @@
     "items": ["espresso", "teh_hitam", "susu_segar", "soda", "milo", "mangga", "kurma", "cheese_foam", "brown_sugar_pearl", "ais_krim"]
   },
   "refillOptions": [5, 10, 15],
+  "eventChance": 0.35,
   "events": {
     "jeti_tangkapan_besar": { "sources": ["jeti"], "priceMult": 0.6, "stockMult": 2 },
     "durian_runtuh": { "ids": ["durian"], "priceMult": 0.5, "stockMult": 3 },

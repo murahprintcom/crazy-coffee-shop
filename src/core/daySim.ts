@@ -287,6 +287,23 @@ export interface DayEndSummary {
   bestSellerId: string | null;
   nextEvent: string;
   newAchievements: string[];
+  /** Perakaunan hari (SPEC P2 §6.4). */
+  money: DayMoney;
+}
+
+export interface DayMoney {
+  /** Hasil jualan. */
+  revenue: number;
+  /** Belanja di Pasar hari ini. */
+  spend: number;
+  /** Tunai test Lab hari ini. */
+  labCost: number;
+  /** Nilai bahan luput pagi ini (dah dibayar hari lain, jadi bukan tolakan tunai). */
+  waste: number;
+  /** Untung bersih = jualan − belanja pasar − kos test (perubahan duit hari ini). */
+  net: number;
+  /** Mata Ilmu hari ini. */
+  mi: number;
 }
 
 /** Hujung hari: kemas kini duit, hype, reputasi, novelty, event esok, hari++. UBAH `state`. */
@@ -321,6 +338,15 @@ export function applyDayEnd(state: GameState, result: DayResult, econ: EconomyDa
   const nextEvent = keys[Math.floor(rng() * keys.length) % keys.length];
   state.todayEvent = nextEvent;
 
+  const money: DayMoney = {
+    revenue: result.revenue,
+    spend: state.daySpend,
+    labCost: state.dayLabCost,
+    waste: state.dayWaste,
+    net: roundTo(result.revenue - state.daySpend - state.dayLabCost, 2),
+    mi: state.dayMI,
+  };
+
   const day = state.day;
   state.day += 1;
   state.testsToday = 0; // hari baru: had test Lab penuh semula
@@ -335,5 +361,6 @@ export function applyDayEnd(state: GameState, result: DayResult, econ: EconomyDa
     bestSellerId,
     nextEvent,
     newAchievements,
+    money,
   };
 }

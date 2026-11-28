@@ -54,6 +54,10 @@ export interface GameState {
   daySpend: number;
   /** Rugi bahan luput pagi ini (RM). */
   dayWaste: number;
+  /** Tunai untuk test Lab hari ini (RM). */
+  dayLabCost: number;
+  /** Mata Ilmu yang didapati hari ini. */
+  dayMI: number;
 }
 
 export function newGameState(econ: EconomyData, marketSeed = 1): GameState {
@@ -79,6 +83,8 @@ export function newGameState(econ: EconomyData, marketSeed = 1): GameState {
     marketSeed,
     daySpend: 0,
     dayWaste: 0,
+    dayLabCost: 0,
+    dayMI: 0,
   };
 }
 
@@ -138,6 +144,7 @@ export function runLabTest(
   const rad = radar(recipe, top90, discoveredBefore);
 
   state.money = roundTo(state.money - cost, 2);
+  state.dayLabCost = roundTo(state.dayLabCost + cost, 2);
   state.testsToday += 1;
   consumeRecipe(state.inventory, recipe, 1);
 
@@ -186,6 +193,7 @@ export function runLabTest(
   if (state.discovered.length >= econ.achievementRules.bukuSeparuhCount) unlock('buku_separuh');
 
   state.mataIlmu += miGained;
+  state.dayMI += miGained;
 
   return { ok: true, result, radar: rad, cost, miGained, discovery, newAchievements };
 }

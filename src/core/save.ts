@@ -69,6 +69,8 @@ export function deserialize(raw: string | null, econ: EconomyData): GameState | 
     marketSeed: num('marketSeed'),
     daySpend: num('daySpend'),
     dayWaste: num('dayWaste'),
+    dayLabCost: num('dayLabCost'),
+    dayMI: num('dayMI'),
   };
 }
 

@@ -59,6 +59,9 @@ export class MarketScene extends Phaser.Scene {
     this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);
     this.topBar = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.small }).setOrigin(0, 0.5);
     makeText(this, 4, Y.title, t.ui('market_title'), { fontSize: FONT.big, bold: true, color: PALETTE.cream }).setOrigin(0, 0.5);
+    // Event pasar hari ni (teaser semalam)
+    const evText = this.md.event ? t.data.day_summary.market_today[this.md.event] : '';
+    if (evText) makeText(this, W - 4, Y.title, evText, { fontSize: FONT.small, color: PALETTE.pink, bold: true }).setOrigin(1, 0.5);
     const deal = this.md.deals[0];
     if (deal) {
       const ing = this.ctx.ingredientById.get(deal)!;

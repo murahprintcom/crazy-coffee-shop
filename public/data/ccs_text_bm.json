@@ -64,10 +64,10 @@
     "good": ["Hari yang power bos! 💰", "Kedai meriah hari ni!"],
     "bad": ["Hari yang sunyi... esok kita cuba lagi.", "Takpe, kedai besar pun mula dari kosong."],
     "teaser": {
-      "student_exam": "Esok: ramai student datang (minggu exam)!",
-      "hari_panas": "Esok: hari panas, drink sejuk laku!",
-      "makcik_majlis": "Esok: Makcik-makcik ada majlis, mereka singgah!",
-      "mat_motor_konvoi": "Esok: Mat Motor konvoi lalu depan kedai!"
+      "student_exam": "Ramai student datang (minggu exam)!",
+      "hari_panas": "Hari panas, drink sejuk laku!",
+      "makcik_majlis": "Makcik-makcik ada majlis, mereka singgah!",
+      "mat_motor_konvoi": "Mat Motor konvoi lalu depan kedai!"
     },
     "today_event": {
       "student_exam": "Hari ni: minggu exam, ramai student!",
@@ -84,7 +84,28 @@
     "rep_change": "⭐ Reputasi {a} → {b}",
     "rep_roast_hit": "(Viral Roast semalam: reputasi {n})",
     "mi_change": "📘 Mata Ilmu +{n}",
-    "best_comment": "Komen terbaik: \"{komen}\""
+    "best_comment": "Komen terbaik: \"{komen}\"",
+    "visitors_sold": "Pengunjung {a} · Terjual {b}",
+    "revenue": "Hasil jualan",
+    "spend": "Belanja pasar",
+    "lab_cost": "Kos test Lab",
+    "net": "Untung bersih",
+    "waste": "🗑️ Bahan luput hari ni: RM{n} (dah dibayar hari lain)",
+    "missed": "😢 Terlepas {n} jualan ({nama} habis jam {t})",
+    "missed_plain": "😢 Terlepas {n} jualan",
+    "teaser_head": "📣 ESOK ({hari}):",
+    "market_teaser": {
+      "jeti_tangkapan_besar": "Jeti dapat tangkapan besar! Bahan laut murah & banyak.",
+      "durian_runtuh": "Durian runtuh! Durian murah gila.",
+      "harga_susu_naik": "Harga susu naik! Bahan tenusu mahal sikit.",
+      "lori_pasar_lambat": "Lori pasar lambat... stok Pasar Borong sikit."
+    },
+    "market_today": {
+      "jeti_tangkapan_besar": "📣 Jeti: tangkapan besar!",
+      "durian_runtuh": "📣 Durian runtuh!",
+      "harga_susu_naik": "📣 Harga susu naik!",
+      "lori_pasar_lambat": "📣 Lori lambat, stok sikit"
+    }
   },
 
   "ui": {

@@ -48,6 +48,23 @@ export function eventApplies(ev: MarketEvent | undefined, ing: Ingredient): bool
   return Boolean(ev.ids?.includes(ing.id) || ev.sources?.includes(ing.source) || ev.families?.includes(ing.family));
 }
 
+/** Event ni ada kesan hari ni? (sekurang-kurangnya satu bahan terlibat dibekal hari tu) */
+export function eventPossible(ev: MarketEvent, weekday: number, ingredients: readonly Ingredient[], mkt: MarketData): boolean {
+  return ingredients.some((i) => eventApplies(ev, i) && isSupplied(i, weekday, mkt));
+}
+
+/**
+ * Pilih event pasar untuk satu hari. Deterministik dari seed + hari, jadi teaser
+ * semalam & pasar hari ni sentiasa sama (SPEC P2 §4.4).
+ */
+export function pickMarketEvent(seed: number, day: number, ingredients: readonly Ingredient[], mkt: MarketData): string | null {
+  const rng = dayRng(seed ^ 0x5bd1e995, day);
+  if (rng() >= mkt.eventChance) return null;
+  const weekday = weekdayOf(day, mkt);
+  const keys = Object.keys(mkt.events).filter((k) => eventPossible(mkt.events[k], weekday, ingredients, mkt));
+  return keys.length ? keys[Math.floor(rng() * keys.length) % keys.length] : null;
+}
+
 /** RNG tetap untuk satu hari: seed save + hari (refresh = harga sama). */
 export function dayRng(seed: number, day: number): Rng {
   return seededRng((seed ^ Math.imul(day, 0x9e3779b1)) >>> 0);
@@ -226,13 +243,20 @@ export function giveStarterStock(inv: Inventory, day: number, byId: Map<string, 
  * Awal hari baru: buang bahan luput, jana pasar hari ini, reset belanja harian.
  * UBAH state. Pulangkan senarai bahan yang luput.
  */
-export function openDay(state: GameState, ingredients: readonly Ingredient[], mkt: MarketData, eventKey: string | null): WasteLine[] {
+export function openDay(
+  state: GameState,
+  ingredients: readonly Ingredient[],
+  mkt: MarketData,
+  eventKey: string | null = pickMarketEvent(state.marketSeed, state.day, ingredients, mkt),
+): WasteLine[] {
   const waste = removeExpired(state.inventory, state.day);
   state.dayWaste = roundTo(
     waste.reduce((a, w) => a + w.value, 0),
     2,
   );
   state.daySpend = 0;
+  state.dayLabCost = 0;
+  state.dayMI = 0;
   state.market = rollMarketDay(state.market?.priceFactor ?? {}, state.day, ingredients, mkt, eventKey, dayRng(state.marketSeed, state.day));
   return waste;
 }
@@ -245,8 +269,8 @@ export function openDay(state: GameState, ingredients: readonly Ingredient[], mk
 export function ensureDayOpen(state: GameState, ingredients: readonly Ingredient[], mkt: MarketData, byId: Map<string, Ingredient>): WasteLine[] {
   if (!state.market) {
     giveStarterStock(state.inventory, state.day, byId, mkt);
-    return openDay(state, ingredients, mkt, null);
+    return openDay(state, ingredients, mkt);
   }
-  if (state.market.day !== state.day) return openDay(state, ingredients, mkt, null);
+  if (state.market.day !== state.day) return openDay(state, ingredients, mkt);
   return [];
 }

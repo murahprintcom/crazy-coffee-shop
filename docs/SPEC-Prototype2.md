@@ -202,7 +202,7 @@ Sambung nombor dari P1 (M0–M6):
 1. **M7 Data & teras stok:** `ccs_market.json`, `src/core/market.ts` (harga, stok, pembekal, tawaran, event), `src/core/inventory.ts` (kelompok, FIFO, luput, kapasiti) + test.
 2. **M8 Skrin Pasar:** tab, troli, beli, isi semula menu, amaran luput, hari dalam minggu.
 3. **M9 Lab & Kedai guna stok:** bilangan unit di ikon, test tolak stok, jualan tolak stok, HABIS, jualan terlepas. _(Siap 28 Nov 2026. Customer yang pilih drink HABIS: `habisSwitchChance` (50%) pilih drink lain, selebihnya kecewa 😢 dan dikira terlepas. Jualan tak lagi tolak kos bahan per cawan — bahan dah dibayar di Pasar.)_
-4. **M10 Ringkasan & teaser pasar:** perakaunan baru (belanja, luput, untung bersih), event pasar dalam teaser.
+4. **M10 Ringkasan & teaser pasar:** perakaunan baru (belanja, luput, untung bersih), event pasar dalam teaser. _(Siap 28 Nov 2026. Untung bersih = jualan − belanja pasar − kos test Lab, iaitu perubahan duit hari tu. Rugi luput dipapar berasingan dan **tidak** ditolak lagi, sebab bahan tu dah dikira dalam belanja hari ia dibeli — elak tolak dua kali. Event pasar: peluang `eventChance` (35%) sehari, hanya event yang ada kesan pada hari minggu tu; dipilih dari seed, jadi teaser semalam mesti sama dengan pasar hari ni.)_
 5. **M11 Imbang ekonomi:** bot simulasi 14 hari, laras nombor dalam JSON, latar Pasar + ikon + juice.
 6. **M12 Polish & terbit:** ujian phone, kemas kini pautan main, kemas kini GDD/Ekonomi.
 

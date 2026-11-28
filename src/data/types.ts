@@ -173,6 +173,8 @@ export interface MarketData {
   dailyDeal: { count: number; discount: number };
   starterStock: { units: number; items: string[] };
   refillOptions: number[];
+  /** Peluang ada event pasar pada satu hari (0–1). */
+  eventChance: number;
   events: Record<string, MarketEvent>;
 }
 
@@ -212,6 +214,8 @@ export interface TextData {
     bad: string[];
     teaser: Record<string, string>;
     today_event: Record<string, string>;
+    market_teaser: Record<string, string>;
+    market_today: Record<string, string>;
     [key: string]: unknown;
   };
   [key: string]: unknown;
