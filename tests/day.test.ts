@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { stockedState } from './helpers';
 import { describe, expect, it } from 'vitest';
 import { applyDayEnd, budgetFactor, buildMenuDrinks, selera, simulateDay, visitorCount } from '../src/core/daySim';
 import { addToMenu, decayNovelty, removeFromMenu, sellPrice } from '../src/core/economy';
-import { type GameState, newGameState, runLabTest } from '../src/core/lab';
+import { type GameState, runLabTest } from '../src/core/lab';
 import { buildTop90 } from '../src/core/radar';
 import { seededRng } from '../src/core/random';
 import { RecipeScorer, recipeId } from '../src/core/recipe';
@@ -30,7 +31,7 @@ function findGrade(gred: string): RecipeKey {
 }
 
 function stateWith(recipes: RecipeKey[]): GameState {
-  const s = newGameState(econ);
+  const s = stockedState(econ);
   s.money = 10000;
   for (const r of recipes) {
     s.testsToday = 0; // setup test: anggap setiap resepi ditest pada hari berlainan
@@ -56,7 +57,7 @@ describe('Harga', () => {
 
 describe('Menu & novelty', () => {
   it('tak boleh masuk drink yang belum ditest / berganda / lebih maks', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     expect(addToMenu(s, 'x|y|z|hot', econ)).toBe('not_tested');
     const st = stateWith([data.legendary[0]]);
     expect(addToMenu(st, recipeId(data.legendary[0]), econ)).toBe('already');
@@ -191,7 +192,7 @@ describe('Simulasi hari', () => {
   });
 
   it('menu kosong: takde jualan, takde crash', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     const r = sim(s, 1);
     expect(r.sold).toBe(0);
     expect(r.visits.every((v) => v.outcome === 'no_menu')).toBe(true);
@@ -215,7 +216,7 @@ describe('Hujung hari', () => {
   });
 
   it('hype turun 8% sehari bila takde jualan, maks 100', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     s.hype = 50;
     applyDayEnd(s, sim(s, 1), econ, seededRng(1));
     expect(s.hype).toBeCloseTo(50 * (1 - econ.hypeDecayPerDay), 5);
@@ -226,7 +227,7 @@ describe('Hujung hari', () => {
   });
 
   it('Viral Roast: reputasi -15 dikenakan HARI ESOK', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     s.reputation = 20;
     const roast = { ...sim(s, 1), roastSold: true, reputationDelta: 0 };
     applyDayEnd(s, roast, econ, seededRng(1));

@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { stockedState } from './helpers';
 import { describe, expect, it } from 'vitest';
 import { bookStats, buyHint, drinkName, nextHintCost } from '../src/core/book';
-import { newGameState, runLabTest } from '../src/core/lab';
+import { runLabTest } from '../src/core/lab';
 import { buildTop90 } from '../src/core/radar';
 import { RecipeScorer } from '../src/core/recipe';
 import { SAVE_KEY, type StorageLike, clearSave, deserialize, loadGame, saveGame, serialize } from '../src/core/save';
@@ -31,7 +32,7 @@ class MemStorage implements StorageLike {
 
 describe('Save / load', () => {
   it('simpan dan muat balik sama tepat', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     runLabTest(s, scorer, top90, data.legendary[0], econ);
     s.hintsOpened[top90[1].id] = 2;
     const st = new MemStorage();
@@ -41,7 +42,7 @@ describe('Save / load', () => {
 
   it('Legendary yang dijumpai kekal selepas "refresh" (acceptance SPEC §12)', () => {
     const st = new MemStorage();
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     runLabTest(s, scorer, top90, data.legendary[0], econ);
     saveGame(st, s);
     const again = loadGame(st, econ)!;
@@ -73,7 +74,7 @@ describe('Save / load', () => {
 
   it('clearSave buang save', () => {
     const st = new MemStorage();
-    st.setItem(SAVE_KEY, serialize(newGameState(econ)));
+    st.setItem(SAVE_KEY, serialize(stockedState(econ)));
     clearSave(st);
     expect(loadGame(st, econ)).toBeNull();
   });
@@ -90,7 +91,7 @@ describe('Save / load', () => {
         throw new Error('x');
       },
     };
-    expect(saveGame(broken, newGameState(econ))).toBe(false);
+    expect(saveGame(broken, stockedState(econ))).toBe(false);
     expect(loadGame(broken, econ)).toBeNull();
     expect(() => clearSave(broken)).not.toThrow();
   });
@@ -116,7 +117,7 @@ describe('Buku Resepi', () => {
   });
 
   it('petunjuk dibeli ikut urutan 3 / 6 / 10 MI', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     s.mataIlmu = 100;
     const leg = top90[0];
     expect(nextHintCost(s, leg, 3, econ)).toBe(econ.hintCostMI[0]);
@@ -133,14 +134,14 @@ describe('Buku Resepi', () => {
   });
 
   it('MI tak cukup -> ditolak, MI tak berubah', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     s.mataIlmu = econ.hintCostMI[0] - 1;
     expect(buyHint(s, top90[0], 3, econ)).toEqual({ ok: false, reason: 'no_mi' });
     expect(s.mataIlmu).toBe(econ.hintCostMI[0] - 1);
   });
 
   it('Signature tiada petunjuk; Legendary yang dah dijumpai tak perlu petunjuk', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     s.mataIlmu = 100;
     expect(buyHint(s, top90[20], 3, econ)).toEqual({ ok: false, reason: 'not_legendary' });
     s.discovered.push(top90[0].id);

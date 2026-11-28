@@ -112,10 +112,11 @@ export interface EconomyData {
   startMoney: number;
   hypeStart: number;
   reputationStart: number;
-  labTestCostShare: number;
+  /** Peluang customer pilih drink lain bila drink pilihannya HABIS (0–1). */
+  habisSwitchChance: number;
   /** Berapa kali boleh test di Lab dalam satu hari. */
   labTestsPerDay: number;
-  /** P2: bila test guna stok, bayaran tunai = kos asas × nilai ini. */
+  /** Bayaran tunai satu test = kos asas × nilai ini (bahan ditolak dari stor). */
   labTestCashShare: number;
   mataIlmu: {
     perTest: number;

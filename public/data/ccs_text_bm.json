@@ -19,7 +19,8 @@
     "Viral Roast": ["Apa benda ni 😂😂", "Aku beli sebab nak buat content je.", "Hidung aku menangis.", "Kawan aku cabar aku minum ni."],
     "Flop": ["Hmm... takpe la.", "Lain kali aku pergi kedai sebelah.", "Duit aku..."],
     "tak_cukup_duit": ["Mahal sangat la bang.", "Gaji belum masuk...", "RM{n}?! Aku beli nasi lemak 3 bungkus."],
-    "takde_menu_sesuai": ["Takde yang manis ke?", "Takde air pedas ke bang?", "Menu pelik sangat, takut aku."]
+    "takde_menu_sesuai": ["Takde yang manis ke?", "Takde air pedas ke bang?", "Menu pelik sangat, takut aku."],
+    "habis": ["HABIS?! Aku datang jauh-jauh ni... 😢", "Alaa, yang tu dah habis ke bang?", "Kawan aku cakap sedap, tapi dah habis pulak.", "Esok sediakan banyak sikit bos!"]
   },
 
   "radar": {
@@ -144,6 +145,15 @@
     "refill_menu_empty": "Menu kosong. Masukkan drink dalam menu dulu (Lab → Masuk Menu).",
     "go_lab": "Lab ▶",
     "go_market": "🛒",
+    "test_no_stock": "Stok tak cukup: {senarai}",
+    "no_stock_toast": "Takde stok {senarai}. Beli kat Pasar 🛒",
+    "menu_line_stock": "{gred} RM{harga} · Nov {nov}% · Boleh buat {n}",
+    "menu_expiring": " ⚠️",
+    "menu_refill": "🛒 Isi",
+    "shop_habis": "HABIS",
+    "shop_no_stock_warn": "Takde stok untuk: {senarai}.\nCustomer yang nak drink ni akan kecewa 😢",
+    "shop_open_anyway": "Buka juga",
+    "shop_go_market": "🛒 Pergi Pasar",
     "menu_title": "MENU HARI {n} (maks {max})",
     "menu_empty_slot": "(kosong)",
     "menu_tested_header": "Drink yang dah ditest ({n})",

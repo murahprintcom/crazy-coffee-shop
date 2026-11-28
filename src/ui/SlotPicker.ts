@@ -22,6 +22,9 @@ export class SlotPicker {
   private page = 0;
   private readonly icons: Button[] = [];
   private readonly images: Phaser.GameObjects.Image[] = [];
+  private readonly counts: Phaser.GameObjects.Text[] = [];
+  /** Bilangan unit dalam stor (null = tak papar). */
+  countOf: ((id: string) => number) | null = null;
   private readonly prev: Button;
   private readonly next: Button;
   private selectedId: string | null = null;
@@ -49,6 +52,7 @@ export class SlotPicker {
       });
       this.icons.push(btn);
       this.images.push(scene.add.image(cx + ICON / 2, y + 12, 'ingredients', 0));
+      this.counts.push(makeText(scene, cx + ICON - 1, y + 1, '', { fontSize: FONT.small, color: PALETTE.cream, bold: true }).setOrigin(1, 0).setDepth(2));
       cx += ICON + GAP;
     }
     this.next = new Button(scene, cx, y, ICON, ICON, '▶', () => this.turn(1), { fill: PALETTE.brown1 });
@@ -61,6 +65,11 @@ export class SlotPicker {
 
   get selected(): string | null {
     return this.selectedId;
+  }
+
+  /** Lukis semula (cth selepas stok berubah). */
+  refresh(): void {
+    this.render();
   }
 
   /** Pilih bahan dari luar (cth pulihkan pilihan bila balik ke Lab). Tak panggil onPick. */
@@ -88,15 +97,24 @@ export class SlotPicker {
     this.icons.forEach((btn, i) => {
       const ing = this.items[this.page * this.perPage + i];
       const img = this.images[i];
+      const count = this.counts[i];
       if (!ing) {
         btn.setVisible(false);
         img.setVisible(false);
+        count.setVisible(false);
         return;
       }
       const sel = ing.id === this.selectedId;
-      btn.setVisible(true).setFill(sel ? PALETTE.brownLight : PALETTE.brown).setText(shortName(ing.name)).setSelected(sel);
-      btn.label.setColor(PALETTE.cream);
-      img.setVisible(true).setFrame(frame(this.scene, 'ingredients', ing.id));
+      const n = this.countOf ? this.countOf(ing.id) : null;
+      const empty = n === 0;
+      btn.setVisible(true).setFill(sel ? PALETTE.brownLight : empty ? PALETTE.uiDark : PALETTE.brown).setText(shortName(ing.name)).setSelected(sel);
+      btn.label.setColor(empty ? PALETTE.tan : PALETTE.cream);
+      // Bahan 0 unit: kelabu (masih boleh pilih, tapi tak boleh test)
+      img.setVisible(true).setFrame(frame(this.scene, 'ingredients', ing.id)).setAlpha(empty ? 0.35 : 1);
+      count
+        .setVisible(n !== null)
+        .setText(n === null ? '' : String(n))
+        .setColor(empty ? PALETTE.red2 : PALETTE.yellow);
     });
     const multi = this.pageCount > 1;
     this.prev.setEnabled(multi);

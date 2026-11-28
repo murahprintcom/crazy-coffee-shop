@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { setupCamera } from '../ui/view';
 import { addToMenu } from '../core/economy';
-import { type LabOutcome, labTestCost, runLabTest, testsLeft } from '../core/lab';
+import { unitsOf } from '../core/inventory';
+import { type LabOutcome, labTestCost, missingStock, runLabTest, testsLeft } from '../core/lab';
 import { type Grade, recipeId } from '../core/recipe';
 import { type SfxName, isSoundOn, playSfx, setSoundOn } from '../audio/sfx';
 import type { Bentuk, Ingredient, RecipeKey } from '../data/types';
@@ -105,6 +106,7 @@ export class LabScene extends Phaser.Scene {
         (this.pick as unknown as Record<string, unknown>)[slot] = ing;
         this.refreshSelection();
       });
+      picker.countOf = (id) => unitsOf(this.ctx.state.inventory, id);
       picker.select((this.pick[slot] as Ingredient | null)?.id ?? null);
       this.pickers.push(picker);
     });
@@ -219,13 +221,22 @@ export class LabScene extends Phaser.Scene {
     const left = testsLeft(this.ctx.state, this.ctx.economy);
     if (left <= 0) {
       this.testBtn.setText(t.ui('tests_left_none')).setEnabled(false);
+    } else if (r && missingStock(this.ctx.state.inventory, r).length) {
+      this.testBtn.setText(t.ui('test_no_stock', { senarai: this.missingNames(r) })).setEnabled(!this.busy);
     } else if (r) {
       const cost = labTestCost(this.ctx.scorer.cost(r), this.ctx.economy);
       this.testBtn.setText(t.ui('test_button', { n: cost.toFixed(2), left, max: this.ctx.economy.labTestsPerDay })).setEnabled(!this.busy);
     } else {
       this.testBtn.setText(t.ui('test')).setEnabled(false);
     }
+    this.pickers.forEach((p) => p.refresh());
     this.drawCup();
+  }
+
+  private missingNames(r: RecipeKey): string {
+    return missingStock(this.ctx.state.inventory, r)
+      .map((id) => this.ctx.ingredientById.get(id)?.name ?? id)
+      .join(', ');
   }
 
   // ---------------------------------------------------------------- test
@@ -240,6 +251,7 @@ export class LabScene extends Phaser.Scene {
     const out = runLabTest(this.ctx.state, this.ctx.scorer, this.ctx.top90, r, this.ctx.economy);
     if (!out.ok) {
       if (out.reason === 'no_tests_left') this.toast(t.ui('no_tests_left', { max: this.ctx.economy.labTestsPerDay }), PALETTE.red2);
+      else if (out.reason === 'no_stock') this.toast(t.ui('no_stock_toast', { senarai: this.missingNames(r) }), PALETTE.red2);
       else this.toast(t.ui('not_enough_money'), PALETTE.red2);
       this.refreshSelection();
       return;
@@ -252,6 +264,7 @@ export class LabScene extends Phaser.Scene {
     this.busy = true;
     this.testBtn.setEnabled(false);
     this.refreshTopBar();
+    this.pickers.forEach((p) => p.refresh());
     this.showResult(out);
   }
 

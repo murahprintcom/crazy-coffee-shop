@@ -15,7 +15,7 @@ const DOOR_X = 15;
 const COUNTER_X = 204;
 const BARISTA_X = 254;
 /** Bubble atas kepala ikut keputusan (frame dalam sheet 'ui'). */
-const BUBBLE: Record<string, string> = { JACKPOT: 'blown', Steady: 'yum', 'Viral Roast': 'laugh', Flop: 'meh', budget: 'money', no_buy: 'meh' };
+const BUBBLE: Record<string, string> = { JACKPOT: 'blown', Steady: 'yum', 'Viral Roast': 'laugh', Flop: 'meh', budget: 'money', no_buy: 'meh', habis: 'sad' };
 /** Masa jalan customer (ms pada laju 1×). */
 const WALK_MS = 1600;
 const STAY_MS = 1200;
@@ -35,6 +35,8 @@ export class ShopScene extends Phaser.Scene {
   private headerText!: Phaser.GameObjects.Text;
   private comment!: Phaser.GameObjects.Text;
   private boardLines: Phaser.GameObjects.Text[] = [];
+  private habisStamps: Phaser.GameObjects.Text[] = [];
+  private visitIndex = new Map<Visit, number>();
   private speedBtns: Button[] = [];
 
   constructor() {
@@ -52,6 +54,7 @@ export class ShopScene extends Phaser.Scene {
     this.shownSold = 0;
     this.soldSoFar = {};
     this.boardLines = [];
+    this.habisStamps = [];
     this.speedBtns = [];
 
     this.menu = buildMenuDrinks(state, this.ctx.scorer, econ);
@@ -63,7 +66,9 @@ export class ShopScene extends Phaser.Scene {
       reputation: state.reputation,
       event: state.todayEvent ? econ.dayEvents[state.todayEvent] ?? null : null,
       rng: Math.random,
+      inventory: state.inventory,
     });
+    this.visitIndex = new Map(this.result.visits.map((v, i) => [v, i]));
 
     setupCamera(this);
 
@@ -100,6 +105,13 @@ export class ShopScene extends Phaser.Scene {
     this.menu.forEach((d, i) => {
       const line = makeText(this, 10, Y.board + i * 20, '', { fontSize: FONT.small, color: PALETTE.cream, wordWrapWidth: W - 20 });
       this.boardLines.push(line);
+      const stamp = makeText(this, W - 8, Y.board + i * 20, t.ui('shop_habis'), { fontSize: FONT.small, bold: true, color: PALETTE.cream })
+        .setOrigin(1, 0)
+        .setBackgroundColor(PALETTE.red2)
+        .setPadding(2, 0, 2, 0)
+        .setAngle(-6)
+        .setVisible(this.result.soldOutAtVisit[d.id] === -1);
+      this.habisStamps.push(stamp);
       this.refreshBoardLine(d, i);
     });
 
@@ -166,10 +178,19 @@ export class ShopScene extends Phaser.Scene {
         const lines = t.data.customer_comment[v.commentGroup] ?? [];
         if (lines.length) this.comment.setText(name + ': "' + pick(lines).replace('{n}', v.price.toFixed(2)) + '"');
 
+        // Cop HABIS bila stok drink tamat pada lawatan ni
+        const vi = this.visitIndex.get(v);
+        this.menu.forEach((d, i) => {
+          if (this.result.soldOutAtVisit[d.id] === vi) {
+            this.habisStamps[i]?.setVisible(true).setScale(1.6);
+            this.tweens.add({ targets: this.habisStamps[i], scale: 1, duration: 250, ease: 'Back.easeOut' });
+          }
+        });
+        if (v.outcome === 'habis') playSfx('bad');
         if (v.outcome === 'bought' && v.drinkId) {
-          this.shownSold += v.groupSize;
+          this.shownSold += v.cups;
           this.shownProfit += v.revenue - v.cost;
-          this.soldSoFar[v.drinkId] = (this.soldSoFar[v.drinkId] ?? 0) + v.groupSize;
+          this.soldSoFar[v.drinkId] = (this.soldSoFar[v.drinkId] ?? 0) + v.cups;
           const i = this.menu.findIndex((d) => d.id === v.drinkId);
           if (i >= 0) this.refreshBoardLine(this.menu[i], i);
           playSfx('cash');

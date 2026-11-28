@@ -1,13 +1,15 @@
 import Phaser from 'phaser';
 import { setupCamera } from '../ui/view';
 import { addToMenu, noveltyOf, removeFromMenu, sellPrice } from '../core/economy';
-import type { TestedEntry } from '../core/lab';
+import { canMake, expiringToday } from '../core/inventory';
+import { type TestedEntry, missingStock } from '../core/lab';
 import { recipeId } from '../core/recipe';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
 import { GRADE_COLOR, PALETTE, hex } from '../ui/palette';
 import { FONT, makeText } from '../ui/text';
 import { toast } from '../ui/toast';
+import { showDialog } from '../ui/Dialog';
 
 const W = 270;
 const ROW = 34;
@@ -46,6 +48,7 @@ export class MenuScene extends Phaser.Scene {
     this.prevBtn = new Button(this, 60, Y.pager, 40, 32, '◀', () => this.turn(-1), { fill: PALETTE.brown1 });
     this.pageText = makeText(this, W / 2, Y.pager + 16, '', { fontSize: FONT.small }).setOrigin(0.5);
     this.nextBtn = new Button(this, W - 100, Y.pager, 40, 32, '▶', () => this.turn(1), { fill: PALETTE.brown1 });
+    new Button(this, W - 54, Y.pager, 50, 32, t.ui('menu_refill'), () => this.scene.start('Market', { refill: true }), { fill: PALETTE.blue2, fontSize: FONT.small });
 
     this.add.rectangle(0, Y.bottomBar, W, 480 - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
     new Button(this, 4, Y.bottomBar + 6, 80, 36, t.ui('back_to_lab'), () => this.scene.start('Lab'), {
@@ -105,8 +108,14 @@ export class MenuScene extends Phaser.Scene {
         continue;
       }
       const e = s.tested[id];
+      const r = e.recipe;
+      const cups = canMake(s.inventory, r);
+      const expiring = [r.base, r.flavour, r.topping].some((x) => expiringToday(s.inventory, x, s.day) > 0);
+      const line =
+        t.ui('menu_line_stock', { gred: e.gred, harga: sellPrice(e.kos, e.gred, econ).toFixed(2), nov: Math.round(noveltyOf(s, id) * 100), n: cups }) +
+        (expiring ? t.ui('menu_expiring') : '');
       add(makeText(this, 10, y + 4, `${i + 1}. ${this.ctx.drinkName(id)}`, { fontSize: FONT.small, color: PALETTE.cream }));
-      add(makeText(this, 22, y + 17, this.drinkLine(id), { fontSize: FONT.small, color: PALETTE[GRADE_COLOR[e.gred]] }));
+      add(makeText(this, 22, y + 17, line, { fontSize: FONT.small, color: cups === 0 ? PALETTE.red2 : PALETTE[GRADE_COLOR[e.gred]] }));
       addBtn(
         new Button(this, W - 62, y, 56, ROW - 2, t.ui('remove_from_menu'), () => {
           removeFromMenu(s, id);
@@ -155,6 +164,17 @@ export class MenuScene extends Phaser.Scene {
     const t = this.ctx.texts;
     if (this.ctx.state.menu.length < this.ctx.economy.menuMinDrinks) {
       toast(this, W / 2, Y.toast, t.ui('menu_need_drink', { n: this.ctx.economy.menuMinDrinks }), PALETTE.red2);
+      return;
+    }
+    // Drink takde stok: amaran dulu (SPEC P2 §6.3)
+    const s = this.ctx.state;
+    const empty = s.menu.filter((id) => s.tested[id] && missingStock(s.inventory, s.tested[id].recipe).length);
+    if (empty.length) {
+      showDialog(this, t.ui('shop_no_stock_warn', { senarai: empty.map((id) => this.ctx.drinkName(id)).join(', ') }), [
+        { label: t.ui('shop_go_market'), fill: PALETTE.blue2, onClick: () => this.scene.start('Market') },
+        { label: t.ui('shop_open_anyway'), fill: PALETTE.green2, onClick: () => this.scene.start('Shop') },
+        { label: t.ui('cancel'), onClick: () => {} },
+      ]);
       return;
     }
     this.scene.start('Shop');

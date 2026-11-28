@@ -3,6 +3,7 @@
 
 import type { Bentuk, CustomerType, CustomersData, DayEvent, EconomyData, RecipeKey } from '../data/types';
 import { decayNovelty, noveltyOf, sellPrice } from './economy';
+import { type Inventory, canMake, consumeRecipe } from './inventory';
 import type { GameState } from './lab';
 import { randInt, weightedIndex } from './random';
 import { type Grade, type Kuadran, type RecipeScorer, roundHalfEven, roundTo } from './recipe';
@@ -72,13 +73,15 @@ export function budgetFactor(price: number, budget: number, p: CustomersData['bu
   return 0;
 }
 
-export type VisitOutcome = 'bought' | 'budget' | 'no_buy' | 'no_menu';
+export type VisitOutcome = 'bought' | 'budget' | 'no_buy' | 'no_menu' | 'habis';
 
 export interface Visit {
   /** Masa tiba, 0 (buka) hingga 1 (tutup). */
   t: number;
   customerId: string;
   groupSize: number;
+  /** Cawan yang betul-betul dijual (boleh kurang dari groupSize kalau stok tinggal sikit). */
+  cups: number;
   drinkId: string | null;
   outcome: VisitOutcome;
   /** Kumpulan komen: kuadran drink kalau beli, atau 'tak_cukup_duit' / 'takde_menu_sesuai'. */
@@ -104,6 +107,15 @@ export interface DayResult {
   hypeGain: number;
   reputationDelta: number;
   roastSold: boolean;
+  /** Cawan terlepas sebab drink HABIS (P2 §6.3). */
+  missed: number;
+  missedBy: Record<string, number>;
+  /** Indeks lawatan bila drink habis (-1 = takde stok dari awal). */
+  soldOutAtVisit: Record<string, number>;
+  /** Masa (0–1) drink habis. */
+  soldOutAt: Record<string, number>;
+  /** Stor selepas hari ni (null kalau simulasi tanpa stok). */
+  inventoryAfter: Inventory | null;
 }
 
 export interface SimInput {
@@ -114,6 +126,8 @@ export interface SimInput {
   reputation: number;
   event: DayEvent | null;
   rng: Rng;
+  /** Stor semasa. Disalin, bukan diubah. Tiada = stok tak terhad (untuk test formula lama). */
+  inventory?: Inventory;
 }
 
 const HAPPY: Kuadran[] = ['JACKPOT', 'Steady'];
@@ -138,7 +152,17 @@ export function simulateDay(input: SimInput): DayResult {
     hypeGain: 0,
     reputationDelta: 0,
     roastSold: false,
+    missed: 0,
+    missedBy: {},
+    soldOutAtVisit: {},
+    soldOutAt: {},
+    inventoryAfter: null,
   };
+
+  // Stok: salin stor supaya state asal tak berubah sampai hujung hari
+  const inv: Inventory | null = input.inventory ? input.inventory.map((b) => ({ ...b })) : null;
+  const stockOf = (d: MenuDrink) => (inv ? canMake(inv, d.recipe) : Infinity);
+  if (inv) for (const d of menu) if (stockOf(d) === 0) res.soldOutAtVisit[d.id] = -1;
 
   let remaining = total;
   while (remaining > 0) {
@@ -150,6 +174,7 @@ export function simulateDay(input: SimInput): DayResult {
       t: 0,
       customerId: c.id,
       groupSize: group,
+      cups: 0,
       drinkId: null,
       outcome: 'no_menu',
       commentGroup: 'takde_menu_sesuai',
@@ -163,7 +188,23 @@ export function simulateDay(input: SimInput): DayResult {
     const demand = menu.map((d) => econ.gradeDemand[d.gred] * bentukMult(d.recipe.bentuk));
     const sel = menu.map((d) => selera(c, d.profile, d.crazy, customers.seleraParams));
     const pull = menu.map((d, i) => demand[i] * sel[i] * d.novelty);
-    const idx = weightedIndex(pull, rng);
+    let idx = weightedIndex(pull, rng);
+    // Drink pilihan HABIS: sebahagian customer pilih drink lain, selebihnya kecewa 😢
+    if (idx >= 0 && stockOf(menu[idx]) === 0) {
+      const wanted = menu[idx];
+      idx = rng() < econ.habisSwitchChance ? weightedIndex(pull.map((p, i) => (stockOf(menu[i]) > 0 ? p : 0)), rng) : -1;
+      if (idx < 0) {
+        visit.drinkId = wanted.id;
+        visit.price = wanted.price;
+        visit.outcome = 'habis';
+        visit.commentGroup = 'habis';
+        visit.bubble = 'habis';
+        res.missed += group;
+        res.missedBy[wanted.id] = (res.missedBy[wanted.id] ?? 0) + group;
+        res.visits.push(visit);
+        continue;
+      }
+    }
     if (idx >= 0) {
       const d = menu[idx];
       visit.drinkId = d.id;
@@ -173,21 +214,33 @@ export function simulateDay(input: SimInput): DayResult {
       const chance = Math.min(econ.buyCap, econ.buyBase * pull[idx] * bf);
       if (bf > 0 && rng() < chance) {
         // 4. Beli (seluruh kumpulan order drink sama)
+        // Stok tinggal sikit: jual setakat yang ada, selebihnya terlepas
+        const cups = Math.min(group, stockOf(d));
+        if (inv) {
+          consumeRecipe(inv, d.recipe, cups);
+          if (stockOf(d) === 0 && res.soldOutAtVisit[d.id] === undefined) res.soldOutAtVisit[d.id] = res.visits.length;
+        }
+        if (cups < group) {
+          res.missed += group - cups;
+          res.missedBy[d.id] = (res.missedBy[d.id] ?? 0) + group - cups;
+        }
         visit.outcome = 'bought';
+        visit.cups = cups;
         visit.commentGroup = d.kuadran;
         visit.bubble = d.kuadran;
-        visit.revenue = roundTo(d.price * group, 2);
-        visit.cost = roundTo(d.kos * group, 2);
-        res.sold += group;
+        visit.revenue = roundTo(d.price * cups, 2);
+        // P2: bahan dah dibayar di Pasar, jadi tiada kos per cawan masa jual
+        visit.cost = 0;
+        res.sold += cups;
         res.revenue += visit.revenue;
         res.cost += visit.cost;
-        res.soldBy[d.id] = (res.soldBy[d.id] ?? 0) + group;
+        res.soldBy[d.id] = (res.soldBy[d.id] ?? 0) + cups;
         res.profitBy[d.id] = roundTo((res.profitBy[d.id] ?? 0) + visit.revenue - visit.cost, 2);
         if (HAPPY.includes(d.kuadran)) {
-          res.reputationDelta += econ.reputationPerHappyCustomer * group;
-          res.happyBy[c.id] = (res.happyBy[c.id] ?? 0) + group;
+          res.reputationDelta += econ.reputationPerHappyCustomer * cups;
+          res.happyBy[c.id] = (res.happyBy[c.id] ?? 0) + cups;
         } else if (d.kuadran === 'Flop') {
-          res.reputationDelta += econ.reputationPerUnhappyCustomer * group;
+          res.reputationDelta += econ.reputationPerUnhappyCustomer * cups;
         } else {
           res.roastSold = true;
         }
@@ -206,6 +259,8 @@ export function simulateDay(input: SimInput): DayResult {
 
   // Sebar lawatan rata sepanjang hari
   res.visits.forEach((v, i) => (v.t = (i + 0.5) / res.visits.length));
+  for (const [id, i] of Object.entries(res.soldOutAtVisit)) res.soldOutAt[id] = i < 0 ? 0 : res.visits[i].t;
+  res.inventoryAfter = inv;
   res.visitors = total;
   res.revenue = roundTo(res.revenue, 2);
   res.cost = roundTo(res.cost, 2);
@@ -241,6 +296,7 @@ export function applyDayEnd(state: GameState, result: DayResult, econ: EconomyDa
   const [repMin, repMax] = econ.reputationRange;
 
   state.money = roundTo(state.money + result.profit, 2);
+  if (result.inventoryAfter) state.inventory = result.inventoryAfter.map((b) => ({ ...b }));
   state.hype = Math.max(0, Math.min(econ.hypeMax, state.hype * (1 - econ.hypeDecayPerDay) + result.hypeGain));
   const roastHitApplied = state.pendingReputationHit;
   state.reputation = Math.max(repMin, Math.min(repMax, state.reputation + result.reputationDelta + roastHitApplied));

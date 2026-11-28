@@ -46,6 +46,8 @@ export class MarketScene extends Phaser.Scene {
   create(): void {
     this.ctx = getContext(this);
     this.ctx.openToday();
+    const wantRefill = (this.sys.settings.data as { refill?: boolean } | undefined)?.refill === true;
+    this.sys.settings.data = {};
     this.cart = new Map();
     this.dynamic = [];
     this.tabBtns = new Map();
@@ -110,6 +112,7 @@ export class MarketScene extends Phaser.Scene {
     new Button(this, 178, Y.bottomBar + 6, 88, 36, t.ui('go_lab'), () => this.scene.start('Lab'), { fill: PALETTE.coffee3, fontSize: FONT.normal });
 
     this.render();
+    if (wantRefill) this.refill();
   }
 
   // ---------------------------------------------------------------- data

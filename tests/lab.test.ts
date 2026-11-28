@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { stockedState } from './helpers';
 import { describe, expect, it } from 'vitest';
 import { applyDayEnd, simulateDay } from '../src/core/daySim';
-import { labTestCost, newGameState, runLabTest, testsLeft } from '../src/core/lab';
+import { labTestCost, runLabTest, testsLeft } from '../src/core/lab';
 import { seededRng } from '../src/core/random';
 import { deserialize, serialize } from '../src/core/save';
 import { buildTop90, radar } from '../src/core/radar';
@@ -76,8 +77,8 @@ describe('Radar Rasa', () => {
 });
 
 describe('Test di Lab', () => {
-  it('tolak kos 10% bahan dan bagi Mata Ilmu', () => {
-    const s = newGameState(econ);
+  it('tolak tunai, tolak 1 unit setiap bahan dan bagi Mata Ilmu', () => {
+    const s = stockedState(econ);
     expect(s.money).toBe(econ.startMoney);
     const recipe = R('espresso', 'gula_melaka', 'cheese_foam', 'iced');
     const out = runLabTest(s, scorer, top90, recipe, econ);
@@ -89,7 +90,7 @@ describe('Test di Lab', () => {
   });
 
   it('CRAZY > 60 bagi MI bonus', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     const out = runLabTest(s, scorer, top90, R('air_tebu', 'budu', 'keropok_lekor', 'iced'), econ);
     if (!out.ok) throw new Error('patut ok');
     expect(out.result.crazy).toBeGreaterThan(econ.mataIlmu.bonusIfCrazyAbove);
@@ -97,7 +98,7 @@ describe('Test di Lab', () => {
   });
 
   it('jumpa Legendary -> discovery + pencapaian first_sss, sekali sahaja', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     const leg = R('air_kelapa', 'budu', 'keropok_lekor', 'iced');
     const a = runLabTest(s, scorer, top90, leg, econ);
     if (!a.ok) throw new Error('patut ok');
@@ -115,7 +116,7 @@ describe('Test di Lab', () => {
   });
 
   it('Signature bentuk betul pun dikira discovery', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     const out = runLabTest(s, scorer, top90, data.signatureS[0], econ);
     if (!out.ok) throw new Error('patut ok');
     expect(out.discovery?.tier).toBe('S');
@@ -135,7 +136,7 @@ describe('Test di Lab', () => {
           }
         }
     if (!bad) throw new Error('tiada resepi F?');
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     let lastGain = 0;
     for (let i = 0; i < econ.mataIlmu.failStreakForAchievement; i++) {
       const out = runLabTest(s, scorer, top90, bad, econ);
@@ -147,7 +148,7 @@ describe('Test di Lab', () => {
   });
 
   it('duit tak cukup -> ditolak, state tak berubah', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     s.money = 0;
     const out = runLabTest(s, scorer, top90, R('espresso', 'gula_melaka', 'cheese_foam', 'iced'), econ);
     expect(out.ok).toBe(false);
@@ -171,12 +172,12 @@ describe('Teks', () => {
 describe('Had test sehari & harga test', () => {
   const recipe = R('espresso', 'gula_melaka', 'cheese_foam', 'iced');
 
-  it('harga test = kos bahan x labTestCostShare', () => {
-    expect(labTestCost(scorer.cost(recipe), econ)).toBeCloseTo(scorer.cost(recipe) * econ.labTestCostShare, 2);
+  it('bayaran tunai test = kos asas x labTestCashShare', () => {
+    expect(labTestCost(scorer.cost(recipe), econ)).toBeCloseTo(scorer.cost(recipe) * econ.labTestCashShare, 2);
   });
 
   it(`hanya ${econ.labTestsPerDay} test sehari, kemudian ditolak tanpa ubah state`, () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     for (let i = 0; i < econ.labTestsPerDay; i++) {
       expect(testsLeft(s, econ)).toBe(econ.labTestsPerDay - i);
       expect(runLabTest(s, scorer, top90, recipe, econ).ok).toBe(true);
@@ -191,7 +192,7 @@ describe('Had test sehari & harga test', () => {
   });
 
   it('hari baru (hujung hari kedai) reset had test', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     for (let i = 0; i < econ.labTestsPerDay; i++) runLabTest(s, scorer, top90, recipe, econ);
     const cust = readJson<CustomersData>('public/data/ccs_customers.json');
     const day = simulateDay({ menu: [], customers: cust, econ, hype: 0, reputation: 0, event: null, rng: seededRng(1) });
@@ -200,7 +201,7 @@ describe('Had test sehari & harga test', () => {
   });
 
   it('save simpan bilangan test hari ini', () => {
-    const s = newGameState(econ);
+    const s = stockedState(econ);
     runLabTest(s, scorer, top90, recipe, econ);
     expect(deserialize(serialize(s), econ)!.testsToday).toBe(1);
   });

@@ -32,6 +32,11 @@ const UI: Record<string, (c: PixelCanvas) => void> = {
     face(c, 'yellow');
     c.set(2, 3, 'outline').set(5, 3, 'outline').rect(2, 5, 4, 1, 'red1').set(0, 4, 'teal').set(7, 4, 'teal');
   },
+  sad: (c) => {
+    face(c, 'beige');
+    c.set(2, 3, 'outline').set(5, 3, 'outline').rect(3, 5, 2, 1, 'outline').set(2, 6, 'outline').set(5, 6, 'outline');
+    c.set(2, 4, 'teal').set(1, 5, 'teal'); // air mata
+  },
   coin: (c) => {
     c.circle(4, 4, 3, 'gold').circle(3.5, 3.5, 2, 'yellow').set(2, 2, 'white');
   },

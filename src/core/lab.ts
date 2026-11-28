@@ -2,7 +2,7 @@
 // SPEC §2 (kos test), §5 (Radar), §7 (Mata Ilmu & pencapaian).
 
 import type { EconomyData, RecipeKey } from '../data/types';
-import type { Inventory } from './inventory';
+import { type Inventory, consumeRecipe, unitsOf } from './inventory';
 import type { MarketDay } from './market';
 import { type Grade, type RecipeResult, type RecipeScorer, recipeId, roundTo } from './recipe';
 import { type RadarResult, type TopRecipe, radar } from './radar';
@@ -82,9 +82,15 @@ export function newGameState(econ: EconomyData, marketSeed = 1): GameState {
   };
 }
 
-/** Kos satu test di Lab = kos bahan × labTestCostShare (RM, 2 tempat perpuluhan). */
+/** Bayaran tunai satu test di Lab = kos asas bahan × labTestCashShare (RM). Bahan pula ditolak dari stor (SPEC P2 §2). */
 export function labTestCost(kos: number, econ: EconomyData): number {
-  return roundTo(kos * econ.labTestCostShare, 2);
+  return roundTo(kos * econ.labTestCashShare, 2);
+}
+
+/** Bahan resepi yang takde langsung dalam stor (id unik, ikut susunan base→flavour→topping). */
+export function missingStock(inv: Inventory, recipe: Pick<RecipeKey, 'base' | 'flavour' | 'topping'>): string[] {
+  // Setiap slot datang dari senarai bahan berbeza, jadi 3 id sentiasa unik.
+  return [recipe.base, recipe.flavour, recipe.topping].filter((id) => unitsOf(inv, id) < 1);
 }
 
 export interface LabOutcome {
@@ -100,8 +106,10 @@ export interface LabOutcome {
 
 export interface LabRefusal {
   ok: false;
-  reason: 'no_money' | 'no_tests_left';
+  reason: 'no_money' | 'no_tests_left' | 'no_stock';
   cost: number;
+  /** Bahan yang takde dalam stor (untuk 'no_stock'). */
+  missing?: string[];
 }
 
 /** Baki test di Lab untuk hari ini. */
@@ -121,6 +129,8 @@ export function runLabTest(
 ): LabOutcome | LabRefusal {
   const cost = labTestCost(scorer.cost(recipe), econ);
   if (testsLeft(state, econ) <= 0) return { ok: false, reason: 'no_tests_left', cost };
+  const missing = missingStock(state.inventory, recipe);
+  if (missing.length) return { ok: false, reason: 'no_stock', cost, missing };
   if (state.money < cost) return { ok: false, reason: 'no_money', cost };
 
   const result = scorer.score(recipe);
@@ -129,6 +139,7 @@ export function runLabTest(
 
   state.money = roundTo(state.money - cost, 2);
   state.testsToday += 1;
+  consumeRecipe(state.inventory, recipe, 1);
 
   // Rekod resepi yang ditest
   const id = recipeId(recipe);
