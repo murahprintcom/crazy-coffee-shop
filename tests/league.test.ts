@@ -125,6 +125,23 @@ describe('Minggu & naik liga', () => {
   });
 });
 
+describe('Statistik minggu', () => {
+  it('untung & drink terlaris dikumpul sepanjang minggu, reset minggu baru', () => {
+    const ls = newLeagueState(econ.league);
+    let wk = null;
+    for (let d = 1; d <= 7; d++) {
+      const r = leagueDayEnd(ls, 10, d, weekdayOf(d, mkt), 5, data, { net: 20.5, soldBy: { a: 3, b: d } });
+      if (r.week) wk = r.week;
+    }
+    expect(wk!.net).toBeCloseTo(7 * 20.5, 2);
+    // b: 1+2+...+7 = 28 cawan, a: 21 cawan
+    expect(wk!.bestSeller).toBe('b');
+    expect(wk!.bestSellerCups).toBe(28);
+    expect(ls.weekNet).toBe(0);
+    expect(ls.weekSold).toEqual({});
+  });
+});
+
 describe('Save', () => {
   it('liga disimpan; save P2 lama (tiada liga) mula Liga Taman minggu 1', () => {
     const s = newGameState(econ);

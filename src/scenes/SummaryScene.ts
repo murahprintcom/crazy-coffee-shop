@@ -50,6 +50,9 @@ export class SummaryScene extends Phaser.Scene {
     if (lg && !lg.week) {
       const gap = lg.gapAbove > 0 ? t.ui('summary_league_gap', { n: lg.gapAbove }) : '';
       this.line(t.ui('summary_league', { liga: t.data.league.names[this.ctx.state.league.league], rank: lg.rank, gap }), PALETTE.yellow);
+    } else if (lg?.week) {
+      // Hari Ahad: minggu tamat, keputusan di skrin seterusnya
+      this.line(t.ui('summary_week_end'), PALETTE.yellow);
     }
     this.gap();
 
@@ -125,7 +128,9 @@ export class SummaryScene extends Phaser.Scene {
     }
 
     this.add.rectangle(0, Y.bottomBar, W, 480 - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    new Button(this, 30, Y.bottomBar + 6, W - 60, 36, `${t.ui('next_day')} ▶`, () => this.scene.start('Market'), {
+    const weekEnd = data.league?.week ?? null;
+    const nextLabel = weekEnd ? t.ui('week_results_button') : `${t.ui('next_day')} ▶`;
+    new Button(this, 30, Y.bottomBar + 6, W - 60, 36, nextLabel, () => (weekEnd ? this.scene.start('Week', { week: weekEnd }) : this.scene.start('Market')), {
       fill: PALETTE.green2,
       fontSize: FONT.big,
     });

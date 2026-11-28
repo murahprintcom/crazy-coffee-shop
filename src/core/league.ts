@@ -6,7 +6,7 @@ import type { DayResult } from './daySim';
 import type { GameState } from './lab';
 import { dayRng } from './market';
 import { randInt } from './random';
-import { roundHalfEven } from './recipe';
+import { roundHalfEven, roundTo } from './recipe';
 
 /** Id khas untuk kedai pemain dalam senarai ranking. */
 export const PLAYER = 'player';
@@ -29,11 +29,15 @@ export interface LeagueState {
   rivalNews: string | null;
   /** Kedudukan pemain semalam (untuk anak panah naik/turun). 0 = belum ada. */
   lastRank: number;
+  /** Untung bersih minggu ni (RM). */
+  weekNet: number;
+  /** Cawan terjual setiap drink minggu ni. */
+  weekSold: Record<string, number>;
 }
 
 /** Liga baru. `start` = econ.league (liga permulaan, cth "taman"). */
 export function newLeagueState(start: string): LeagueState {
-  return { league: start, week: 1, points: 0, rivalPoints: {}, rivalBoost: {}, rivalNews: null, lastRank: 0 };
+  return { league: start, week: 1, points: 0, rivalPoints: {}, rivalBoost: {}, rivalNews: null, lastRank: 0, weekNet: 0, weekSold: {} };
 }
 
 export interface Standing {
@@ -69,6 +73,17 @@ export interface WeekResult {
   rank: number;
   /** Naik ke liga ni (null kalau tak naik / dah liga terakhir). */
   promotedTo: string | null;
+  /** Untung bersih sepanjang minggu (RM). */
+  net: number;
+  /** Drink paling laris minggu ni (id) & bilangan cawan. */
+  bestSeller: string | null;
+  bestSellerCups: number;
+}
+
+/** Statistik hari untuk ringkasan minggu (pilihan). */
+export interface DayStats {
+  net: number;
+  soldBy: Record<string, number>;
 }
 
 export interface LeagueDaySummary {
@@ -89,9 +104,22 @@ export interface LeagueDaySummary {
  * Hujung hari untuk liga. UBAH `ls`.
  * `day` = hari yang baru tamat; `weekday` = hari dalam minggu untuk hari tu (0 = Isnin).
  */
-export function leagueDayEnd(ls: LeagueState, playerGained: number, day: number, weekday: number, seed: number, data: LeagueData): LeagueDaySummary {
+export function leagueDayEnd(
+  ls: LeagueState,
+  playerGained: number,
+  day: number,
+  weekday: number,
+  seed: number,
+  data: LeagueData,
+  stats?: DayStats,
+): LeagueDaySummary {
   const rng = dayRng(seed ^ LEAGUE_SALT, day);
   const lg = data.leagues[ls.league];
+  if (stats) {
+    ls.weekNet = (ls.weekNet ?? 0) + stats.net;
+    ls.weekSold ??= {};
+    for (const [id, n] of Object.entries(stats.soldBy)) ls.weekSold[id] = (ls.weekSold[id] ?? 0) + n;
+  }
 
   // Drink baru yang diumum semalam mula hari ni
   if (ls.rivalNews && lg.rivals.includes(ls.rivalNews)) ls.rivalBoost[ls.rivalNews] = data.rivals[ls.rivalNews].newDrinkDays;
@@ -116,9 +144,22 @@ export function leagueDayEnd(ls: LeagueState, playerGained: number, day: number,
   let week: WeekResult | null = null;
   if (weekday === data.weekEndWeekday) {
     const promotedTo = rank === 1 ? lg.next : null;
-    week = { week: ls.week, league: ls.league, table, rank, promotedTo };
+    let bestSeller: string | null = null;
+    for (const [id, n] of Object.entries(ls.weekSold ?? {})) if (bestSeller === null || n > ls.weekSold[bestSeller]) bestSeller = id;
+    week = {
+      week: ls.week,
+      league: ls.league,
+      table,
+      rank,
+      promotedTo,
+      net: roundTo(ls.weekNet ?? 0, 2),
+      bestSeller,
+      bestSellerCups: bestSeller ? ls.weekSold[bestSeller] : 0,
+    };
     // Minggu baru: reset mata; naik liga = mula minggu 1 di liga baru
     ls.points = 0;
+    ls.weekNet = 0;
+    ls.weekSold = {};
     ls.rivalPoints = {};
     ls.rivalBoost = {};
     ls.lastRank = 0;

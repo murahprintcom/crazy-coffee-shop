@@ -222,7 +222,10 @@ export class ShopScene extends Phaser.Scene {
     // Liga: mata hari ni (gred dikira sebelum hari berubah)
     const gained = dayPoints(this.result, s.tested, this.ctx.league);
     const summary = applyDayEnd(s, this.result, this.ctx.economy, Math.random, { hypeDecayMult: hypeDecayMult(s, this.ctx.upgrades) });
-    const league = leagueDayEnd(s.league, gained, summary.day, weekdayOf(summary.day, this.ctx.market), s.marketSeed, this.ctx.league);
+    const league = leagueDayEnd(s.league, gained, summary.day, weekdayOf(summary.day, this.ctx.market), s.marketSeed, this.ctx.league, {
+      net: summary.money.net,
+      soldBy: this.result.soldBy,
+    });
     // Hari baru: buang bahan luput & buka pasar esok (SPEC P2 §5)
     this.ctx.wasteToday = [];
     this.ctx.openToday();
