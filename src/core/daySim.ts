@@ -58,8 +58,8 @@ export function selera(c: CustomerType, profile: Record<string, number>, crazy: 
 }
 
 /** Pengunjung = round(base × liga × (1 + Hype/100) × (1 + Reputasi/200)). */
-export function visitorCount(hype: number, reputation: number, econ: EconomyData): number {
-  const league = econ.leagueMult[econ.league] ?? 1;
+export function visitorCount(hype: number, reputation: number, econ: EconomyData, leagueId: string = econ.league): number {
+  const league = econ.leagueMult[leagueId] ?? 1;
   return Math.max(0, roundHalfEven(econ.visitorsBase * league * (1 + hype / 100) * (1 + reputation / 200)));
 }
 
@@ -125,13 +125,15 @@ export interface SimInput {
   rng: Rng;
   /** Stor semasa. Disalin, bukan diubah. Tiada = stok tak terhad (untuk test formula lama). */
   inventory?: Inventory;
+  /** Liga semasa (pengganda pengunjung). Tiada = econ.league. */
+  league?: string;
 }
 
 const HAPPY: Kuadran[] = ['JACKPOT', 'Steady'];
 
 export function simulateDay(input: SimInput): DayResult {
   const { menu, customers, econ, event, rng } = input;
-  const total = visitorCount(input.hype, input.reputation, econ);
+  const total = visitorCount(input.hype, input.reputation, econ, input.league);
   const shareMult = event?.shareMult ?? {};
   const shares = customers.customers.map((c) => c.share * (shareMult[c.id] ?? 1));
   const bentukMult = (b: Bentuk) => event?.bentukDemandMult?.[b] ?? 1;

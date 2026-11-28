@@ -109,6 +109,20 @@
     }
   },
 
+  "league": {
+    "names": { "taman": "Liga Taman", "daerah": "Liga Daerah" },
+    "rivals": {
+      "kopi_sudut": "Kopi Sudut",
+      "teh_bang_long": "Teh Bang Long",
+      "kafe_kucing_oren": "Kafe Kucing Oren",
+      "warung_kak_yah": "Warung Kak Yah",
+      "bobabomb": "BobaBomb",
+      "lepak_corner": "Lepak Corner"
+    },
+    "player": "KEDAI KAU",
+    "rival_news": "Esok: {nama} keluar drink baru!"
+  },
+
   "ui": {
     "title": "Crazy Coffee Shop",
     "tap_to_start": "Tekan untuk mula",

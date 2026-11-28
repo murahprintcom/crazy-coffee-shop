@@ -1,0 +1,19 @@
+{
+  "version": "0.1",
+  "note": "Liga & rival (SPEC Prototype 3). Mata Liga = cawan terjual x gradePoints[gred]. Mata rival sehari = rawak(basePoints) x (1 + growthPerWeek x (minggu-1)) x strength liga x (newDrinkBoost kalau ada drink baru). Nama kedai & liga dalam ccs_text_bm.json.",
+  "weekLength": 7,
+  "weekEndWeekday": 6,
+  "gradePoints": { "F": 0.5, "D": 0.7, "C": 1.0, "B": 1.3, "A": 1.6, "S": 2.0, "SS": 2.5, "SSS": 3.0 },
+  "leagues": {
+    "taman": { "next": "daerah", "strength": 1.0, "rivals": ["kopi_sudut", "teh_bang_long", "kafe_kucing_oren", "warung_kak_yah"] },
+    "daerah": { "next": null, "strength": 2.0, "rivals": ["bobabomb", "kopi_sudut", "kafe_kucing_oren", "lepak_corner"] }
+  },
+  "rivals": {
+    "kopi_sudut": { "basePoints": [12, 18], "growthPerWeek": 0.08, "newDrinkChance": 0.06, "newDrinkBoost": 1.25, "newDrinkDays": 3 },
+    "teh_bang_long": { "basePoints": [10, 16], "growthPerWeek": 0.07, "newDrinkChance": 0.05, "newDrinkBoost": 1.25, "newDrinkDays": 3 },
+    "kafe_kucing_oren": { "basePoints": [8, 14], "growthPerWeek": 0.1, "newDrinkChance": 0.07, "newDrinkBoost": 1.3, "newDrinkDays": 3 },
+    "warung_kak_yah": { "basePoints": [6, 12], "growthPerWeek": 0.05, "newDrinkChance": 0.04, "newDrinkBoost": 1.2, "newDrinkDays": 3 },
+    "bobabomb": { "basePoints": [14, 22], "growthPerWeek": 0.1, "newDrinkChance": 0.08, "newDrinkBoost": 1.3, "newDrinkDays": 3 },
+    "lepak_corner": { "basePoints": [9, 15], "growthPerWeek": 0.08, "newDrinkChance": 0.05, "newDrinkBoost": 1.25, "newDrinkDays": 3 }
+  }
+}

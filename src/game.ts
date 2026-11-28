@@ -8,7 +8,7 @@ import { Texts } from './core/text';
 import { drinkName } from './core/book';
 import type { WasteLine } from './core/inventory';
 import { ensureDayOpen } from './core/market';
-import type { Bentuk, CustomersData, EconomyData, Ingredient, IngredientsData, MarketData, RecipeKey, TextData } from './data/types';
+import type { Bentuk, CustomersData, EconomyData, Ingredient, IngredientsData, LeagueData, MarketData, RecipeKey, TextData } from './data/types';
 
 export interface LabPick {
   base: Ingredient | null;
@@ -22,6 +22,8 @@ export interface LabPick {
 export interface GameContext {
   customers: CustomersData;
   market: MarketData;
+  /** Data liga & rival (ccs_league.json). */
+  league: LeagueData;
   /** Bahan yang luput pagi ini (untuk papar di Pasar). */
   wasteToday: WasteLine[];
   /** Buka pasar hari ini kalau belum (hari baru / save lama). */
@@ -72,6 +74,7 @@ export function initContext(scene: Phaser.Scene): GameContext {
   const storage = browserStorage();
   const customers = scene.cache.json.get('customers') as CustomersData;
   const market = scene.cache.json.get('market') as MarketData;
+  const league = scene.cache.json.get('league') as LeagueData;
   const ingredientById = new Map(ingredients.ingredients.map((i) => [i.id, i]));
   const top90 = buildTop90(ingredients);
   const topById = new Map(top90.map((t) => [t.id, t]));
@@ -83,6 +86,7 @@ export function initContext(scene: Phaser.Scene): GameContext {
   const ctx: GameContext = {
     customers,
     market,
+    league,
     wasteToday: [],
     openToday: () => {
       const waste = ensureDayOpen(ctx.state, ingredients.ingredients, market, ingredientById);

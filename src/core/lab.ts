@@ -3,6 +3,7 @@
 
 import type { EconomyData, RecipeKey } from '../data/types';
 import { type Inventory, consumeRecipe, unitsOf } from './inventory';
+import { type LeagueState, newLeagueState } from './league';
 import type { MarketDay } from './market';
 import { type Grade, type RecipeResult, type RecipeScorer, normRecipe, recipeId, recipeIngredients, roundTo } from './recipe';
 import { type RadarResult, type TopRecipe, radar } from './radar';
@@ -58,6 +59,8 @@ export interface GameState {
   dayLabCost: number;
   /** Mata Ilmu yang didapati hari ini. */
   dayMI: number;
+  // ---- Prototype 3: Liga & rival
+  league: LeagueState;
 }
 
 export function newGameState(econ: EconomyData, marketSeed = 1): GameState {
@@ -85,6 +88,7 @@ export function newGameState(econ: EconomyData, marketSeed = 1): GameState {
     dayWaste: 0,
     dayLabCost: 0,
     dayMI: 0,
+    league: newLeagueState(econ.league),
   };
 }
 

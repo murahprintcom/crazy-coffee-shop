@@ -5,6 +5,7 @@ export const DATA_FILES = {
   customers: 'data/ccs_customers.json',
   text: 'data/ccs_text_bm.json',
   market: 'data/ccs_market.json',
+  league: 'data/ccs_league.json',
 } as const;
 
 export type DataKey = keyof typeof DATA_FILES;

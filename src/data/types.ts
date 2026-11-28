@@ -177,6 +177,23 @@ export interface MarketEvent {
   stockMult?: number;
 }
 
+export interface LeagueRival {
+  basePoints: [number, number];
+  growthPerWeek: number;
+  newDrinkChance: number;
+  newDrinkBoost: number;
+  newDrinkDays: number;
+}
+
+export interface LeagueData {
+  weekLength: number;
+  /** Hari dalam minggu bila minggu tamat (6 = Ahad). */
+  weekEndWeekday: number;
+  gradePoints: Record<string, number>;
+  leagues: Record<string, { next: string | null; strength: number; rivals: string[] }>;
+  rivals: Record<string, LeagueRival>;
+}
+
 export interface MarketData {
   weekdays: string[];
   startWeekday: number;
@@ -223,6 +240,7 @@ export interface TextData {
   recipe_book_hints: Record<string, string[]>;
   drink_name_generator: { prefix: string[]; style: string[]; templates: string[] };
   customer_comment: Record<string, string[]>;
+  league: { names: Record<string, string>; rivals: Record<string, string>; player: string; rival_news: string };
   day_summary: {
     title: string;
     good: string[];

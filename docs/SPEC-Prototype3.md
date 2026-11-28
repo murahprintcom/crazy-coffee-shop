@@ -41,14 +41,13 @@ App Riuh, copycat (rival tiru drink viral), staf/barista, deco, cawangan, Liga B
     "weekLength": 7,
     "gradePoints": {"F":0.5,"D":0.7,"C":1,"B":1.3,"A":1.6,"S":2,"SS":2.5,"SSS":3},
     "leagues": {
-      "taman":  {"next": "daerah", "rivals": ["kopi_sudut","teh_bang_long","kafe_kucing_oren","warung_kak_yah"]},
-      "daerah": {"next": null,     "rivals": ["bobabomb","kopi_sudut","kafe_kucing_oren","lepak_corner"]}
+      "taman":  {"next": "daerah", "strength": 1.0, "rivals": ["kopi_sudut","teh_bang_long","kafe_kucing_oren","warung_kak_yah"]},
+      "daerah": {"next": null,     "strength": 2.0, "rivals": ["bobabomb","kopi_sudut","kafe_kucing_oren","lepak_corner"]}
     },
     "rivals": {
       "kopi_sudut":       {"name":"Kopi Sudut","basePoints":[14,22],"growthPerWeek":0.08,"newDrinkChance":0.15,"newDrinkBoost":1.25},
       "...": "..."
-    },
-    "rivalStrengthByLeague": {"taman": 1.0, "daerah": 2.0}
+    }
   }
   ```
 - **BARU** `public/data/ccs_upgrades.json`:
@@ -72,7 +71,7 @@ App Riuh, copycat (rival tiru drink viral), staf/barista, deco, cawangan, Liga B
 - Papar sebagai bilangan bulat (bundar half-even).
 
 ### 4.2 Rival
-- Setiap rival: mata harian = `rawak(basePoints) × (1 + growthPerWeek × minggu) × rivalStrengthByLeague[liga]`, seed dari save (refresh = sama).
+- Setiap rival: mata harian = `rawak(basePoints) × (1 + growthPerWeek × minggu) × strength liga`, seed dari save (refresh = sama).
 - `newDrinkChance` setiap hari: kalau berlaku, mata rival tu ×`newDrinkBoost` untuk 3 hari, dan teaser semalam dah umumkan ("Esok: Kafe Kucing Oren keluar drink baru!").
 - Rival tak tahu menu kita & tak curi customer (P3).
 - Nombor `basePoints` ditetapkan supaya pemain "biasa" (bot P2) jadi No. 2–3 minggu pertama, dan pemain "bijak" boleh No. 1 dalam minggu 1–2.
@@ -151,7 +150,7 @@ Tambah ke `GameState` (dan `deserialize` isi default untuk save P2): `league`, `
 
 ## 13. Susunan kerja (milestone)
 Sambung nombor dari P2 (M7–M12):
-1. **M13 Data & teras liga:** `ccs_league.json`, `src/core/league.ts` (mata, rival, minggu, naik liga) + test.
+1. **M13 Data & teras liga:** `ccs_league.json`, `src/core/league.ts` (mata, rival, minggu, naik liga) + test. _(Siap 28 Nov 2026. Liga permulaan = `econ.league`; mata dikira setiap hujung hari kedai; UI dalam M15/M16.)_
 2. **M14 Upgrade:** `ccs_upgrades.json`, `src/core/upgrades.ts`, sambung ke stor/luput/pengunjung/hype + test.
 3. **M15 Skrin Ranking & Kedai Saya:** UI, butang dari Lab/Pasar/Ringkasan.
 4. **M16 Ringkasan Minggu & naik liga:** skrin, animasi, Liga Daerah.
