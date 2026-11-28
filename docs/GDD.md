@@ -187,7 +187,7 @@ Butiran penuh: `claude/prototype/ART-DIRECTION.md`.
 
 Skop Prototype 1 ("Lab & Satu Hari") ada dalam `claude/prototype/SPEC-Prototype1.md`. Ringkasnya: Lab Rasa + Radar Rasa + Buku Resepi + satu hari jualan auto + save. Matlamat: buktikan eksperimen resepi memang seronok.
 
-**Prototype 2 ("Pasar & Stok", siap 28 Nov 2026):** skop dalam `docs/SPEC-Prototype2.md`. Pasar Borong dengan harga harian, hari pembekal (Pasar Borong setiap hari, Kampung, Jeti, Tanah Tinggi ikut hari), tawaran 50%, event pasar dalam teaser esok, stor 80 unit dengan tarikh luput, test Lab & jualan tolak stok, drink HABIS & jualan terlepas, ringkasan hari dengan untung bersih. Matlamat: tambah keputusan "beli apa, berapa banyak, bila".
+**Prototype 2 ("Pasar & Stok", siap 28 Nov 2026):** skop dalam `docs/SPEC-Prototype2.md`. Pasar Borong dengan harga harian, hari pembekal (Pasar Borong setiap hari, Kampung, Jeti, Tanah Tinggi ikut hari), tawaran 50%, event pasar dalam teaser esok, stor 200 unit dengan tarikh luput, test Lab & jualan tolak stok, drink HABIS & jualan terlepas, ringkasan hari dengan untung bersih. Matlamat: tambah keputusan "beli apa, berapa banyak, bila".
 
 **Pengajaran dari bot simulasi P2:** duit terkumpul cepat (RM200 → ~RM1,800 dalam 14 hari) sebab belum ada benda nak dibelanja selain bahan. Prototype seterusnya perlu **tempat belanja duit** (upgrade kedai, naik liga, staf).
 
@@ -208,4 +208,4 @@ Skop Prototype 1 ("Lab & Satu Hari") ada dalam `claude/prototype/SPEC-Prototype1
 - Gred ikut rasa (80% SEDAP + 20% CRAZY). CRAZY bagi hype & viral
 - Istilah: meter kedua dipanggil **CRAZY** (dulu "GILA"). Topping "Kanten" ditukar jadi **Crystal Boba**
 - Prototype 1: hari jualan auto, harga auto ikut gred, bahan unlimited (ada kos setiap test & cawan)
-- Prototype 2: bahan dari Pasar (stok terhad, luput), harga jual kekal ikut gred (tak ikut harga pasar), test Lab = 1 unit setiap bahan + tunai kos asas × 2, 5 test sehari, stor 80, Hari 1 dapat stok percuma, drink habis cuma hilang jualan (tiada denda reputasi)
+- Prototype 2: bahan dari Pasar (stok terhad, luput), harga jual kekal ikut gred (tak ikut harga pasar), test Lab = 1 unit setiap bahan + tunai kos asas × 2, 5 test sehari, stor 200 (asal 80, dinaikkan 28 Nov 2026), Hari 1 dapat stok percuma, drink habis cuma hilang jualan (tiada denda reputasi)

@@ -46,7 +46,7 @@ Cadangan isi `ccs_market.json` (nilai default):
 {
   "weekdays": ["Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu","Ahad"],
   "startWeekday": 0,
-  "storageCapacity": 80,
+  "storageCapacity": 200,
   "price": { "minFactor": 0.7, "maxFactor": 1.4, "dailyStep": 0.15 },
   "supply": {
     "pasar_borong": { "days": [0,1,2,3,4,5,6], "stock": [20, 40] },
@@ -99,7 +99,7 @@ Ditakrif dalam `ccs_market.json → events` (M7), kemudian disambung ke sistem t
 
 ## 5. Sistem Stor
 - Setiap pembelian jadi **kelompok** (`{ ingredientId, units, boughtDay, expiresDay }`).
-- **Kapasiti stor:** jumlah semua unit ≤ `storageCapacity` (80). Pasar tak benarkan beli lebih.
+- **Kapasiti stor:** jumlah semua unit ≤ `storageCapacity` (200). Pasar tak benarkan beli lebih.
 - **Luput:** awal setiap hari, kelompok dengan `expiresDay < hari ini` dibuang. Ringkasan: "🗑️ Luput: 3 Salmon, 2 Susu Segar (rugi RM21.60)".
 - **Amaran:** bahan yang luput esok ditanda ⚠️ di Pasar, Lab dan Menu.
 
@@ -192,7 +192,7 @@ Tambah ke `GameState` (dan `deserialize` isi default untuk save P1):
 | # | Soalan | Jawapan |
 |---|---|---|
 | 1 | Test Lab tolak apa? | **1 unit setiap bahan dari stor + tunai kos asas × 2** (jumlah ≈ ×3, test kekal mahal) |
-| 2 | Kapasiti stor | **80 unit** |
+| 2 | Kapasiti stor | **80 unit** → ditukar ke **200 unit** (Hemsem, 28 Nov 2026: 80 terlalu kecil) |
 | 3 | Hari 1 | **Stok permulaan percuma** (5 unit × 10 bahan biasa), mula di Lab |
 | 4 | Harga jual | **Ikut harga asas, stabil** (tak ikut harga pasar) |
 | 5 | Drink HABIS | **Jualan terlepas sahaja**, tiada penalti reputasi |

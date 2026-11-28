@@ -3,7 +3,7 @@
   "note": "Pasar Borong & Stor (SPEC Prototype 2). Hari: 0 = Isnin. Harga pasar = basePrice x faktor harian x event x tawaran, bundar ke 10 sen. Jangka hayat dalam hari (bahan dibeli hari d boleh guna sehingga hari d + hayat - 1).",
   "weekdays": ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"],
   "startWeekday": 0,
-  "storageCapacity": 80,
+  "storageCapacity": 200,
   "price": { "minFactor": 0.7, "maxFactor": 1.4, "dailyStep": 0.15, "roundTo": 0.1, "minPrice": 0.1 },
   "supply": {
     "pasar_borong": { "days": [0, 1, 2, 3, 4, 5, 6], "stock": [20, 40] },

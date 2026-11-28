@@ -70,7 +70,7 @@ Hype harian += Σ (cawan dijual × CRAZY/100 × Faktor Hype Gred)
 
 ### A7. Prototype 2: Pasar, stor & untung bersih (28 Nov 2026)
 - **Harga pasar** = harga asas × faktor harian (0.7–1.4, berubah ±0.15 sehari) × event × tawaran (−50%), bundar ke 10 sen. Harga **jual** drink tak ikut pasar (kekal ikut gred), jadi untung datang dari beli masa murah.
-- **Stor** 80 unit. Setiap famili bahan ada jangka hayat (tenusu 3 hari, laut 2, kopi/teh 14...). Guna yang paling hampir luput dulu (FIFO). Bahan luput dibuang awal pagi.
+- **Stor** 200 unit (asal 80; dinaikkan oleh Hemsem 28 Nov 2026 sebab terlalu kecil). Setiap famili bahan ada jangka hayat (tenusu 3 hari, laut 2, kopi/teh 14...). Guna yang paling hampir luput dulu (FIFO). Bahan luput dibuang awal pagi.
 - **Jualan** tak tolak kos bahan lagi (dah dibayar di Pasar). **Untung bersih = jualan − belanja pasar − kos test Lab.** Rugi luput dipapar sebagai amaran sahaja (dah termasuk dalam belanja hari ia dibeli).
 - **HABIS:** customer yang pilih drink habis, 50% pilih drink lain (`habisSwitchChance`), selebihnya kecewa dan dikira "terlepas".
 - **Event pasar:** 35% sehari (`eventChance`), hanya event yang ada kesan pada hari tu, dipilih dari seed jadi teaser semalam mesti betul.
