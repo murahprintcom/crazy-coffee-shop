@@ -41,3 +41,32 @@ describe('Bot simulasi 14 hari', () => {
     expect(missed15).toBeLessThan(missed5);
   });
 });
+
+describe('Bot 28 hari: liga & upgrade (SPEC Prototype 3 §10)', () => {
+  it('bijak + upgrade: beli >= 2 upgrade, tak bankrap, ramai naik Liga Daerah dalam 14 hari', () => {
+    let promoted = 0;
+    for (const seed of SEEDS) {
+      const log = runBot({ kind: 'bijak', cups: 10 }, seed, 28, 3, { upgrades: true });
+      for (const d of log) expect(d.money).toBeGreaterThanOrEqual(0);
+      expect(log.reduce((a, d) => a + d.bought.length, 0)).toBeGreaterThanOrEqual(2);
+      const p = log.find((d) => d.promoted);
+      if (p && p.day <= 14) promoted++;
+      if (report && seed === 1) console.log(log.map((d) => `${d.day}:${d.league[0]}${d.rank}${d.bought.length ? '+' + d.bought.join(',') : ''}`).join(' '));
+    }
+    if (report) console.log('naik liga dalam 14 hari:', promoted, '/', SEEDS.length);
+    // Bot tak cipta resepi baru (lebih lemah dari pemain sebenar), jadi sasaran sederhana
+    expect(promoted).toBeGreaterThanOrEqual(SEEDS.length * 0.3);
+  });
+
+  it('pemain biasa (isi 5 cawan, tiada upgrade) jarang No. 1 minggu pertama', () => {
+    let first = 0;
+    for (const seed of SEEDS) if (runBot({ kind: 'bijak', cups: 5 }, seed, 7)[6].weekRank === 1) first++;
+    expect(first).toBeLessThanOrEqual(SEEDS.length * 0.25);
+  });
+
+  it('kedekut 28 hari (termasuk hujung minggu) tak crash', () => {
+    const log = runBot({ kind: 'kedekut' }, 3, 28, 3, { upgrades: true });
+    expect(log).toHaveLength(28);
+    expect(log.filter((d) => d.weekRank !== null)).toHaveLength(4);
+  });
+});

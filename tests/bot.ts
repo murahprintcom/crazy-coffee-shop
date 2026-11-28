@@ -9,7 +9,10 @@ import { applyPlan, ensureDayOpen, refillPlan } from '../src/core/market';
 import { buildTop90 } from '../src/core/radar';
 import { seededRng } from '../src/core/random';
 import { RecipeScorer, recipeId } from '../src/core/recipe';
-import type { Bentuk, CustomersData, EconomyData, IngredientsData, MarketData, RecipeKey } from '../src/data/types';
+import type { Bentuk, CustomersData, EconomyData, IngredientsData, LeagueData, MarketData, RecipeKey, UpgradesData } from '../src/data/types';
+import { dayPoints, leagueDayEnd } from '../src/core/league';
+import { weekdayOf } from '../src/core/market';
+import { buyUpgrade, effectiveMarket, hypeDecayMult, nextLevel, visitorMult } from '../src/core/upgrades';
 
 const readJson = <T>(rel: string): T => JSON.parse(readFileSync(resolve(__dirname, '..', rel), 'utf8')) as T;
 
@@ -17,6 +20,10 @@ export const data = readJson<IngredientsData>('public/data/ccs_ingredients.json'
 export const econ = readJson<EconomyData>('public/data/ccs_economy.json');
 export const mkt = readJson<MarketData>('public/data/ccs_market.json');
 export const customers = readJson<CustomersData>('public/data/ccs_customers.json');
+export const league = readJson<LeagueData>('public/data/ccs_league.json');
+export const upgradesData = readJson<UpgradesData>('public/data/ccs_upgrades.json');
+/** Susunan upgrade yang bot bijak beli dulu. */
+const UPGRADE_PRIORITY = ['kerusi', 'stor', 'papan_tanda', 'peti_sejuk'];
 const ings = data.ingredients;
 const byId = new Map(ings.map((i) => [i.id, i]));
 const scorer = new RecipeScorer(data);
@@ -38,6 +45,14 @@ export interface BotDay {
   visitors: number;
   hype: number;
   rep: number;
+  /** Liga & kedudukan selepas hari ni. */
+  league: string;
+  rank: number;
+  /** Ada kalau minggu tamat hari ni: kedudukan akhir minggu. */
+  weekRank: number | null;
+  promoted: boolean;
+  /** Upgrade dibeli hari ni. */
+  bought: string[];
 }
 
 /** Resepi terbaik (ikut SEDAP, bukan Viral Roast/Flop) yang boleh dibuat dari stok sekarang. */
@@ -64,9 +79,17 @@ function bestRecipes(s: GameState, n: number): RecipeKey[] {
   return picked;
 }
 
-export function runBot(strategy: Strategy, seed: number, days: number, menuSize = 3): BotDay[] {
+export interface BotOptions {
+  /** Bot beli upgrade bila duit lebih dari harga + simpanan. */
+  upgrades?: boolean;
+  /** Duit simpanan yang bot tak sentuh untuk upgrade (RM). */
+  reserve?: number;
+}
+
+export function runBot(strategy: Strategy, seed: number, days: number, menuSize = 3, opts: BotOptions = {}): BotDay[] {
   const s = newGameState(econ, seed);
-  ensureDayOpen(s, ings, mkt, byId);
+  const M = () => effectiveMarket(mkt, s, upgradesData);
+  ensureDayOpen(s, ings, M(), byId);
   const rng = seededRng(seed * 7 + 1);
   const log: BotDay[] = [];
 
@@ -79,8 +102,8 @@ export function runBot(strategy: Strategy, seed: number, days: number, menuSize 
   for (let d = 0; d < days; d++) {
     if (strategy.kind === 'bijak' && s.market) {
       const recipes = s.menu.map((id) => s.tested[id].recipe);
-      const plan = refillPlan(s, s.market, recipes, strategy.cups, byId, mkt);
-      applyPlan(s, s.market, plan, byId, mkt);
+      const plan = refillPlan(s, s.market, recipes, strategy.cups, byId, M());
+      applyPlan(s, s.market, plan, byId, M());
     }
     const result = simulateDay({
       menu: buildMenuDrinks(s, scorer, econ),
@@ -91,9 +114,24 @@ export function runBot(strategy: Strategy, seed: number, days: number, menuSize 
       event: s.todayEvent ? econ.dayEvents[s.todayEvent] ?? null : null,
       rng,
       inventory: s.inventory,
+      league: s.league.league,
+      visitorMult: visitorMult(s, upgradesData),
     });
-    const sum = applyDayEnd(s, result, econ, rng);
-    ensureDayOpen(s, ings, mkt, byId);
+    const gained = dayPoints(result, s.tested, league);
+    const sum = applyDayEnd(s, result, econ, rng, { hypeDecayMult: hypeDecayMult(s, upgradesData) });
+    const lg = leagueDayEnd(s.league, gained, sum.day, weekdayOf(sum.day, mkt), s.marketSeed, league, { net: sum.money.net, soldBy: result.soldBy });
+    ensureDayOpen(s, ings, M(), byId);
+    // Upgrade: beli yang paling diutamakan kalau duit cukup + simpanan
+    const bought: string[] = [];
+    if (opts.upgrades) {
+      for (const id of UPGRADE_PRIORITY) {
+        const next = nextLevel(s, id, upgradesData);
+        if (next && s.money >= next.price + (opts.reserve ?? 150) && buyUpgrade(s, id, upgradesData).ok) {
+          bought.push(id);
+          break;
+        }
+      }
+    }
     log.push({
       day: sum.day,
       money: s.money,
@@ -107,6 +145,11 @@ export function runBot(strategy: Strategy, seed: number, days: number, menuSize 
       visitors: result.visitors,
       hype: Math.round(s.hype),
       rep: Math.round(s.reputation),
+      league: s.league.league,
+      rank: lg.rank,
+      weekRank: lg.week ? lg.week.rank : null,
+      promoted: lg.week?.promotedTo != null,
+      bought,
     });
   }
   return log;

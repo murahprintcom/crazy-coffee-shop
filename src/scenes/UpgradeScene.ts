@@ -6,6 +6,7 @@ import type { UpgradeLevel } from '../data/types';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
 import { PALETTE, hex } from '../ui/palette';
+import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
 import { toast } from '../ui/toast';
 import { setupCamera } from '../ui/view';
@@ -78,11 +79,14 @@ export class UpgradeScene extends Phaser.Scene {
       const cur = currentLevel(s, id, U);
       const next = nextLevel(s, id, U);
       add(this.add.rectangle(4, y, W - 8, ROW - 6, hex(PALETTE.brown1)).setOrigin(0, 0));
-      add(makeText(this, 12, y + 8, `${info.icon} ${info.name}`, { fontSize: FONT.big, bold: true, color: PALETTE.cream }));
+      add(this.add.image(20, y + 15, 'upgrade_icons', frame(this, 'upgrade_icons', id)));
+      add(makeText(this, 32, y + 8, info.name, { fontSize: FONT.big, bold: true, color: PALETTE.cream }));
       // Titik tahap ●●○
       add(makeText(this, 12, y + 26, `${'●'.repeat(lv)}${'○'.repeat(max - lv)}  ${t.ui('upgrade_level', { n: lv, max })}`, { fontSize: FONT.small, color: PALETTE.yellow }));
-      if (cur) add(makeText(this, 12, y + 40, t.ui('upgrade_now', { desc: this.desc(id, cur) }), { fontSize: FONT.small, color: PALETTE.limeLight, wordWrapWidth: 170 }));
-      if (next) add(makeText(this, 12, y + (cur ? 54 : 40), t.ui('upgrade_next', { desc: this.desc(id, next) }), { fontSize: FONT.small, color: PALETTE.beige, wordWrapWidth: 170 }));
+      // Baris kesan: susun ikut tinggi sebenar (teks panjang jadi 2 baris)
+      let ty = y + 38;
+      if (cur) ty += add(makeText(this, 12, ty, t.ui('upgrade_now', { desc: this.desc(id, cur) }), { fontSize: FONT.small, color: PALETTE.limeLight, wordWrapWidth: 170 })).height + 1;
+      if (next) add(makeText(this, 12, ty, t.ui('upgrade_next', { desc: this.desc(id, next) }), { fontSize: FONT.small, color: PALETTE.beige, wordWrapWidth: 170 }));
 
       const can = next !== null && s.money >= next.price;
       const btn = new Button(this, W - 82, y + 18, 72, 40, next ? t.ui('upgrade_buy', { n: next.price }) : t.ui('upgrade_max'), () => this.buy(id), {

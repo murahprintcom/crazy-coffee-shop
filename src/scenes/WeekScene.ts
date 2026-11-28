@@ -4,6 +4,7 @@ import { PLAYER, type WeekResult } from '../core/league';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
 import { PALETTE, hex } from '../ui/palette';
+import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
 import { setupCamera } from '../ui/view';
 
@@ -50,7 +51,8 @@ export class WeekScene extends Phaser.Scene {
       const parts = [
         bg,
         makeText(this, 12, y + ROW / 2 - 1, medal, { fontSize: FONT.normal }).setOrigin(0, 0.5),
-        makeText(this, 36, y + ROW / 2 - 1, me ? `⭐ ${names.player}` : names.rivals[row.id], { fontSize: FONT.normal, bold: me, color: me ? PALETTE.yellowLight : PALETTE.cream }).setOrigin(0, 0.5),
+        this.add.image(44, y + ROW / 2 - 1, 'logos', frame(this, 'logos', me ? 'player' : row.id)),
+        makeText(this, 58, y + ROW / 2 - 1, me ? names.player : names.rivals[row.id], { fontSize: FONT.normal, bold: me, color: me ? PALETTE.yellowLight : PALETTE.cream }).setOrigin(0, 0.5),
         makeText(this, W - 12, y + ROW / 2 - 1, t.ui('ranking_points', { n: row.points }), { fontSize: FONT.normal, color: PALETTE.cream }).setOrigin(1, 0.5),
       ];
       // Masuk satu-satu dari kanan

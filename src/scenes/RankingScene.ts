@@ -4,6 +4,7 @@ import { weekdayOf } from '../core/market';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
 import { PALETTE, hex } from '../ui/palette';
+import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
 import { setupCamera } from '../ui/view';
 
@@ -52,13 +53,15 @@ export class RankingScene extends Phaser.Scene {
       this.add.rectangle(4, y, W - 8, ROW - 4, hex(me ? PALETTE.green1 : PALETTE.brown1)).setOrigin(0, 0).setStrokeStyle(me ? 2 : 0, hex(PALETTE.yellow));
       const medal = ['🥇', '🥈', '🥉'][i] ?? `${i + 1}.`;
       makeText(this, 14, y + ROW / 2 - 2, medal, { fontSize: FONT.big }).setOrigin(0, 0.5);
-      const name = me ? `⭐ ${t.data.league.player}` : t.data.league.rivals[row.id];
-      makeText(this, 40, y + 8, name, { fontSize: FONT.normal, bold: me, color: me ? PALETTE.yellowLight : PALETTE.cream });
+      // Logo kedai 16x16
+      this.add.image(48, y + ROW / 2 - 2, 'logos', frame(this, 'logos', me ? 'player' : row.id));
+      const name = me ? t.data.league.player : t.data.league.rivals[row.id];
+      makeText(this, 62, y + 8, name, { fontSize: FONT.normal, bold: me, color: me ? PALETTE.yellowLight : PALETTE.cream });
       // Petunjuk kecil di bawah nama
       let sub = '';
       if (me && ls.lastRank > 0) sub = ls.lastRank > rank ? '▲' : ls.lastRank < rank ? '▼' : '';
       if (!me && (ls.rivalBoost[row.id] ?? 0) > 0) sub = t.ui('ranking_new_drink');
-      if (sub) makeText(this, 40, y + 22, sub, { fontSize: FONT.small, color: sub === '▼' ? PALETTE.redLight : sub === '▲' ? PALETTE.limeLight : PALETTE.pinkLight });
+      if (sub) makeText(this, 62, y + 22, sub, { fontSize: FONT.small, color: sub === '▼' ? PALETTE.redLight : sub === '▲' ? PALETTE.limeLight : PALETTE.pinkLight });
       makeText(this, W - 14, y + ROW / 2 - 2, t.ui('ranking_points', { n: row.points }), { fontSize: FONT.normal, bold: true, color: PALETTE.cream }).setOrigin(1, 0.5);
     });
 

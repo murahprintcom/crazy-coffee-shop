@@ -124,8 +124,8 @@
   },
 
   "upgrades": {
-    "stor": { "name": "Stor", "icon": "📦", "desc": "Muat lebih banyak bahan: +{n} unit" },
-    "peti_sejuk": { "name": "Peti Sejuk", "icon": "❄️", "desc": "Bahan segar tahan +{n} hari (bahan dibeli lepas ni)" },
+    "stor": { "name": "Stor", "icon": "📦", "desc": "Stor +{n} unit" },
+    "peti_sejuk": { "name": "Peti Sejuk", "icon": "❄️", "desc": "Bahan segar tahan +{n} hari" },
     "kerusi": { "name": "Kerusi", "icon": "🪑", "desc": "Pengunjung +{n}%" },
     "papan_tanda": { "name": "Papan Tanda", "icon": "📢", "desc": "Hype jatuh {n}% lebih perlahan" }
   },

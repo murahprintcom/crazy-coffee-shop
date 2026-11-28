@@ -156,6 +156,31 @@
         "star"
       ]
     },
+    "logos": {
+      "file": "logos.png",
+      "frameW": 16,
+      "frameH": 16,
+      "frames": [
+        "kopi_sudut",
+        "teh_bang_long",
+        "kafe_kucing_oren",
+        "warung_kak_yah",
+        "bobabomb",
+        "lepak_corner",
+        "player"
+      ]
+    },
+    "upgrade_icons": {
+      "file": "upgrade_icons.png",
+      "frameW": 16,
+      "frameH": 16,
+      "frames": [
+        "stor",
+        "peti_sejuk",
+        "kerusi",
+        "papan_tanda"
+      ]
+    },
     "bg_lab": {
       "file": "bg_lab.png",
       "frameW": 270,
