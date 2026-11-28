@@ -12,8 +12,11 @@ import { roundHalfEven, roundTo } from './recipe';
 /** Garam seed supaya rawak Riuh tak sama dengan pasar & liga. */
 const RIUH_SALT = 0x7a3d91c5;
 
-/** Jenis post: kuadran drink yang dibeli, atau 'habis'. */
-export type PostKind = 'JACKPOT' | 'Steady' | 'Viral Roast' | 'Flop' | 'habis';
+/** Jenis post: kuadran drink yang dibeli, 'habis', atau review influencer. */
+export type PostKind = 'JACKPOT' | 'Steady' | 'Viral Roast' | 'Flop' | 'habis' | 'influencer_good' | 'influencer_bad';
+
+/** Id "customer" khas untuk post influencer. */
+export const INFLUENCER = 'influencer';
 
 export interface Post {
   /** Hari post dibuat. */
@@ -35,12 +38,16 @@ export interface RiuhState {
   posts: Post[];
   /** Bilangan post belum dibaca (untuk bulatan merah 📱). */
   unread: number;
-  /** Pengganda pengunjung untuk HARI INI (dari viral / influencer semalam). */
+  /** Pengganda pengunjung untuk HARI INI (dari viral semalam). */
   visitorMult: number;
+  /** Boost dibeli untuk kedai hari ni (peluang viral × chanceMult). */
+  boostToday: boolean;
+  /** Influencer diupah untuk kedai hari ni (pengunjung × & review hujung hari). */
+  influencerToday: boolean;
 }
 
 export function newRiuhState(): RiuhState {
-  return { posts: [], unread: 0, visitorMult: 1 };
+  return { posts: [], unread: 0, visitorMult: 1, boostToday: false, influencerToday: false };
 }
 
 export interface RiuhDaySummary {
@@ -51,6 +58,41 @@ export interface RiuhDaySummary {
   reputationDelta: number;
   /** Pengganda pengunjung esok. */
   visitorMultTomorrow: number;
+  /** Review influencer hari ni (null kalau tak diupah). */
+  influencer: Post | null;
+}
+
+export type RiuhBuyResult = { ok: true; price: number } | { ok: false; reason: 'already' | 'no_money' };
+
+function buy(state: GameState, flag: 'boostToday' | 'influencerToday', price: number): RiuhBuyResult {
+  if (state.riuh[flag]) return { ok: false, reason: 'already' };
+  if (state.money < price) return { ok: false, reason: 'no_money' };
+  state.money = roundTo(state.money - price, 2);
+  state.riuh[flag] = true;
+  return { ok: true, price };
+}
+
+/** Boost post untuk kedai hari ni. UBAH `state`. */
+export function buyBoost(state: GameState, data: RiuhData): RiuhBuyResult {
+  return buy(state, 'boostToday', data.boost.price);
+}
+
+/** Upah influencer untuk kedai hari ni. UBAH `state`. */
+export function buyInfluencer(state: GameState, data: RiuhData): RiuhBuyResult {
+  return buy(state, 'influencerToday', data.influencer.price);
+}
+
+/** Pengganda pengunjung hari ni dari Riuh (viral semalam × influencer hari ni). */
+export function riuhVisitorMult(rs: RiuhState, data: RiuhData): number {
+  return rs.visitorMult * (rs.influencerToday ? data.influencer.visitorMult : 1);
+}
+
+/** Drink gred paling tinggi dalam menu (untuk review influencer). */
+const GRADE_RANK = ['SSS', 'SS', 'S', 'A', 'B', 'C', 'D', 'F'];
+export function bestMenuDrink(state: Pick<GameState, 'menu' | 'tested'>): string | null {
+  const ids = state.menu.filter((id) => state.tested[id]);
+  ids.sort((a, b) => GRADE_RANK.indexOf(state.tested[a].gred) - GRADE_RANK.indexOf(state.tested[b].gred));
+  return ids[0] ?? null;
 }
 
 /** Peluang satu post jadi viral (had maxChance). */
@@ -104,33 +146,60 @@ export function riuhDayEnd(
     });
   }
 
-  // Viral: paling banyak satu sehari, hanya jenis positif / meme
-  let viral: Post | null = null;
+  // Influencer: review drink terbaik dalam menu — gred tinggi = viral positif, rendah = roast
+  let influencer: Post | null = null;
+  let influencerRep = 0;
+  const best = rs.influencerToday ? bestMenuDrink(state) : null;
+  if (best) {
+    const good = data.influencer.goodGrades.includes(state.tested[best].gred);
+    const kind: PostKind = good ? 'influencer_good' : 'influencer_bad';
+    influencer = {
+      day,
+      customerId: INFLUENCER,
+      handle: Math.floor(rng() * Math.max(1, handleCounts[INFLUENCER] ?? 1)),
+      handleNum: 0,
+      kind,
+      drinkId: best,
+      text: Math.floor(rng() * Math.max(1, textCounts[kind] ?? 1)),
+      likes: randInt(rng, data.likes.base[0], data.likes.base[1]) * data.likes.viralMult * 4,
+      viral: true,
+    };
+    if (!good) influencerRep = data.influencer.badReputation;
+  }
+
+  // Viral: paling banyak satu sehari (review influencer dikira viral hari ni), hanya jenis positif / meme
+  let viral: Post | null = influencer;
+  const boost = rs.boostToday ? data.boost.chanceMult : 1;
   for (const p of posts) {
     if (viral || !data.viralKinds.includes(p.kind)) continue;
     const crazy = state.tested[p.drinkId]?.crazy ?? 0;
-    if (rng() < viralChance(crazy, state.hype, data)) {
+    if (rng() < Math.min(1, viralChance(crazy, state.hype, data) * boost)) {
       p.viral = true;
       p.likes *= data.likes.viralMult;
       viral = p;
     }
   }
+  if (influencer) posts.unshift(influencer);
 
-  // Kesan: hype viral, reputasi dari post kutuk, pengunjung esok
-  const hypeGain = viral ? data.viral.hypeGain : 0;
+  // Kesan: hype viral, reputasi dari post kutuk & roast influencer, pengunjung esok
+  const goodViral = viral !== null && viral.kind !== 'influencer_bad';
+  const hypeGain = !goodViral ? 0 : viral!.kind === 'influencer_good' ? data.influencer.hypeGain : data.viral.hypeGain;
   state.hype = Math.min(econ.hypeMax, state.hype + hypeGain);
   const negatives = posts.filter((p) => data.negativeKinds.includes(p.kind)).length;
-  const reputationDelta = roundTo(negatives * data.negative.reputationPerPost, 2);
+  const reputationDelta = roundTo(negatives * data.negative.reputationPerPost + influencerRep, 2);
   const [repMin, repMax] = econ.reputationRange;
   state.reputation = Math.max(repMin, Math.min(repMax, state.reputation + reputationDelta));
-  const visitorMultTomorrow = viral ? data.viral.visitorMult : 1;
+  const visitorMultTomorrow = goodViral ? data.viral.visitorMult : 1;
   rs.visitorMult = visitorMultTomorrow;
+  // Boost & influencer cuma untuk satu hari
+  rs.boostToday = false;
+  rs.influencerToday = false;
 
   // Feed: post baru di depan; buang yang lebih lama dari feedDays
   rs.posts = [...posts, ...rs.posts].filter((p) => p.day > day - data.feedDays);
   rs.unread += posts.length;
 
-  return { posts, viral, hypeGain, reputationDelta, visitorMultTomorrow };
+  return { posts, viral, hypeGain, reputationDelta, visitorMultTomorrow, influencer };
 }
 
 /** Tandakan semua post dah dibaca. */

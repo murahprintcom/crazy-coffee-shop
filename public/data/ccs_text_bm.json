@@ -171,6 +171,14 @@
         "abgRider",
         "helmetPink",
         "jalanJauh"
+      ],
+      "influencer": [
+        "makanGilaTV",
+        "chefViralz",
+        "kakFoodie",
+        "abgReviewJujur",
+        "lidahEmas",
+        "jalanMakanKL"
       ]
     },
     "posts": {
@@ -215,6 +223,22 @@
         "Tolong la sediakan banyak sikit {nama} bos!",
         "{nama} sold out sebelum aku sampai. Esok aku datang awal!",
         "Hajat tak kesampaian... {nama} habis 😢"
+      ],
+      "influencer_good": [
+        "Aku dah rasa {nama} kat kedai ni. Jujur? WAJIB PERGI. 10/10 🔥",
+        "Review jujur: {nama} ni level kedai mahal tapi harga taman. Korang jangan lepas!",
+        "Plot twist: {nama} buat aku nak datang balik esok. Tag kawan korang! 🤤",
+        "Aku ingat gimik je. Rupanya {nama} sedap gila. Respect bos! 👏",
+        "Hidden gem alert 🚨 {nama} — simpan post ni!",
+        "Rating {nama}: sedap ✅ unik ✅ berbaloi ✅. Go go go!"
+      ],
+      "influencer_bad": [
+        "Datang sebab hype... {nama} ni apa benda? 1/10, jimat duit korang 😬",
+        "Review jujur {nama}: lidah aku minta maaf kat aku. Tak recommend.",
+        "Aku dah try {nama} untuk korang. Korang tak payah. Sama-sama 🙃",
+        "Kedai ni ada potensi tapi {nama} tu... tolong la R&D lagi bos 💀",
+        "Kalau korang benci diri sendiri, try {nama} 😵",
+        "{nama}?? Aku terus cari air kosong. Next!"
       ]
     },
     "viral_badge": "🔥 VIRAL",
@@ -224,7 +248,15 @@
     "hype": "🔥 Hype {n}",
     "subtitle": "Apa orang cakap pasal kedai kau",
     "empty": "Belum ada post. Buka kedai dulu!",
-    "go": "📱"
+    "go": "📱",
+    "influencer_badge": "🤳 INFLUENCER",
+    "boost_button": "🚀 Boost RM{n}",
+    "boost_active": "✅ Boost aktif",
+    "influencer_button": "🤳 Influencer RM{n}",
+    "influencer_active": "✅ Influencer datang",
+    "bought_boost": "Boost aktif untuk kedai hari ni 🚀",
+    "bought_influencer": "Influencer datang hari ni! Pastikan menu sedap 😅",
+    "no_money": "Duit tak cukup (perlu RM{n})"
   },
 
   "ui": {

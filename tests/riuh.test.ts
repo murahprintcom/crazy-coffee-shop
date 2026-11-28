@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { DayResult, Visit } from '../src/core/daySim';
 import { type GameState, newGameState } from '../src/core/lab';
-import { type PostKind, fmtLikes, newRiuhState, riuhDayEnd, viralChance } from '../src/core/riuh';
+import { type PostKind, buyBoost, buyInfluencer, fmtLikes, newRiuhState, riuhDayEnd, riuhVisitorMult, viralChance } from '../src/core/riuh';
 import { deserialize, serialize } from '../src/core/save';
 import type { EconomyData, RiuhData, TextData } from '../src/data/types';
 
@@ -114,6 +114,66 @@ describe('Viral', () => {
     // Drink CRAZY 80 + Hype 60: viral kerap, tapi bukan setiap hari
     expect(seen).toBeGreaterThan(50);
     expect(seen).toBeLessThan(200);
+  });
+});
+
+describe('Boost & influencer', () => {
+  it('beli tolak duit, sekali sehari; duit tak cukup ditolak; reset lepas hujung hari', () => {
+    const s = setup();
+    s.money = 300;
+    expect(buyBoost(s, data)).toMatchObject({ ok: true, price: data.boost.price });
+    expect(buyBoost(s, data)).toMatchObject({ ok: false, reason: 'already' });
+    expect(s.money).toBeCloseTo(300 - data.boost.price, 2);
+    s.money = data.influencer.price - 1;
+    expect(buyInfluencer(s, data)).toMatchObject({ ok: false, reason: 'no_money' });
+    s.money = 1000;
+    expect(buyInfluencer(s, data).ok).toBe(true);
+    expect(riuhVisitorMult(s.riuh, data)).toBe(data.influencer.visitorMult);
+    s.menu = ['jack'];
+    riuhDayEnd(s, dayOf([]), 3, data, handleCounts, textCounts, econ);
+    expect(s.riuh.boostToday).toBe(false);
+    expect(s.riuh.influencerToday).toBe(false);
+  });
+
+  it('boost: lebih banyak hari viral berbanding tanpa boost', () => {
+    let a = 0;
+    let b = 0;
+    for (let day = 1; day <= 150; day++) {
+      const visits = many(30, () => visit('student', 'flop', 'bought', 'Steady'));
+      const s1 = setup(10);
+      if (riuhDayEnd(s1, dayOf(visits), day, data, handleCounts, textCounts, econ).viral) a++;
+      const s2 = setup(10);
+      s2.money = 999;
+      buyBoost(s2, data);
+      if (riuhDayEnd(s2, dayOf(visits), day, data, handleCounts, textCounts, econ).viral) b++;
+    }
+    expect(b).toBeGreaterThan(a);
+  });
+
+  it('influencer + drink gred A = review viral positif, hype naik', () => {
+    const s = setup(10);
+    s.money = 999;
+    s.menu = ['flop', 'jack'];
+    buyInfluencer(s, data);
+    const r = riuhDayEnd(s, dayOf([]), 4, data, handleCounts, textCounts, econ);
+    expect(r.influencer?.kind).toBe('influencer_good');
+    expect(r.influencer?.drinkId).toBe('jack');
+    expect(r.viral).toBe(r.influencer);
+    expect(r.hypeGain).toBe(data.influencer.hypeGain);
+    expect(s.riuh.visitorMult).toBe(data.viral.visitorMult);
+  });
+
+  it('influencer + menu gred rendah = kena roast, reputasi jatuh, tiada hype', () => {
+    const s = setup(10);
+    s.money = 999;
+    s.reputation = 20;
+    s.menu = ['flop'];
+    buyInfluencer(s, data);
+    const r = riuhDayEnd(s, dayOf([]), 4, data, handleCounts, textCounts, econ);
+    expect(r.influencer?.kind).toBe('influencer_bad');
+    expect(r.hypeGain).toBe(0);
+    expect(s.reputation).toBeCloseTo(20 + data.influencer.badReputation, 6);
+    expect(s.riuh.visitorMult).toBe(1);
   });
 });
 

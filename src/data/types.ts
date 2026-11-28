@@ -288,6 +288,14 @@ export interface TextData {
     subtitle: string;
     empty: string;
     go: string;
+    influencer_badge: string;
+    boost_button: string;
+    boost_active: string;
+    influencer_button: string;
+    influencer_active: string;
+    bought_boost: string;
+    bought_influencer: string;
+    no_money: string;
   };
   day_summary: {
     title: string;

@@ -4,7 +4,7 @@ import { type DayResult, type MenuDrink, type Visit, applyDayEnd, buildMenuDrink
 import { pick } from '../core/text';
 import { dayPoints, leagueDayEnd } from '../core/league';
 import { hypeDecayMult, visitorMult } from '../core/upgrades';
-import { type PostKind, riuhDayEnd } from '../core/riuh';
+import { type PostKind, riuhDayEnd, riuhVisitorMult } from '../core/riuh';
 import { weekdayOf } from '../core/market';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
@@ -72,7 +72,7 @@ export class ShopScene extends Phaser.Scene {
       rng: Math.random,
       inventory: state.inventory,
       league: state.league.league,
-      visitorMult: visitorMult(state, this.ctx.upgrades) * state.riuh.visitorMult,
+      visitorMult: visitorMult(state, this.ctx.upgrades) * riuhVisitorMult(state.riuh, this.ctx.riuh),
     });
     this.visitIndex = new Map(this.result.visits.map((v, i) => [v, i]));
 

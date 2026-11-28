@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
-import { type Post, fmtLikes, markRead } from '../core/riuh';
+import { INFLUENCER, type Post, buyBoost, buyInfluencer, fmtLikes, markRead } from '../core/riuh';
+import { playSfx } from '../audio/sfx';
+import { toast } from '../ui/toast';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
 import { PALETTE, hex } from '../ui/palette';
@@ -23,6 +25,9 @@ export class RiuhScene extends Phaser.Scene {
   private nextBtn!: Button;
   /** Post yang belum dibaca masa skrin dibuka (dapat tanda "BARU"). */
   private freshCount = 0;
+  private boostBtn!: Button;
+  private inflBtn!: Button;
+  private moneyText!: Phaser.GameObjects.Text;
 
   constructor() {
     super('Riuh');
@@ -46,7 +51,11 @@ export class RiuhScene extends Phaser.Scene {
     this.add.rectangle(W / 2, Y.frame + 4, 40, 4, hex(PALETTE.greyDark)).setOrigin(0.5, 0);
     makeText(this, 14, Y.title, R.title, { fontSize: FONT.big, bold: true, color: PALETTE.pinkLight }).setOrigin(0, 0.5);
     makeText(this, W - 14, Y.title, R.hype.replace('{n}', String(Math.round(s.hype))), { fontSize: FONT.normal, color: PALETTE.orangeLight }).setOrigin(1, 0.5);
-    makeText(this, 14, Y.subtitle, R.subtitle, { fontSize: FONT.small, color: PALETTE.grey }).setOrigin(0, 0.5);
+    this.moneyText = makeText(this, 14, Y.subtitle, '', { fontSize: FONT.small, color: PALETTE.grey }).setOrigin(0, 0.5);
+
+    // Boost & influencer (untuk kedai hari ni)
+    this.boostBtn = new Button(this, 14, Y.actions, 118, 30, '', () => this.buy('boost'), { fill: PALETTE.blue2, fontSize: FONT.small });
+    this.inflBtn = new Button(this, 138, Y.actions, 118, 30, '', () => this.buy('influencer'), { fill: PALETTE.pinkDark, fontSize: FONT.small });
 
     // Halaman
     this.prevBtn = new Button(this, 60, Y.pager, 40, 28, '◀', () => this.turn(-1), { fill: PALETTE.purpleDark });
@@ -55,6 +64,32 @@ export class RiuhScene extends Phaser.Scene {
 
     new Button(this, 14, Y.bottomBar, W - 28, 32, this.ctx.texts.ui('back'), () => this.scene.start(this.backTo), { fill: PALETTE.brown2, fontSize: FONT.small });
     this.render();
+  }
+
+  private refreshActions(): void {
+    const s = this.ctx.state;
+    const R = this.ctx.texts.data.riuh;
+    const D = this.ctx.riuh;
+    this.moneyText.setText(`${R.subtitle}  ·  ${this.ctx.texts.ui('currency')}${s.money.toFixed(2)}`);
+    this.boostBtn.setText(s.riuh.boostToday ? R.boost_active : R.boost_button.replace('{n}', String(D.boost.price))).setEnabled(!s.riuh.boostToday);
+    this.inflBtn.setText(s.riuh.influencerToday ? R.influencer_active : R.influencer_button.replace('{n}', String(D.influencer.price))).setEnabled(!s.riuh.influencerToday);
+  }
+
+  private buy(what: 'boost' | 'influencer'): void {
+    const R = this.ctx.texts.data.riuh;
+    const D = this.ctx.riuh;
+    const res = what === 'boost' ? buyBoost(this.ctx.state, D) : buyInfluencer(this.ctx.state, D);
+    if (!res.ok) {
+      if (res.reason === 'no_money') {
+        const price = what === 'boost' ? D.boost.price : D.influencer.price;
+        toast(this, W / 2, Y.pager - 10, R.no_money.replace('{n}', String(price)), PALETTE.red2);
+      }
+      return;
+    }
+    this.ctx.save();
+    playSfx('cash');
+    toast(this, W / 2, Y.pager - 10, what === 'boost' ? R.bought_boost : R.bought_influencer, PALETTE.lime);
+    this.refreshActions();
   }
 
   private turn(dir: number): void {
@@ -71,6 +106,7 @@ export class RiuhScene extends Phaser.Scene {
     this.pageText.setText(this.ctx.texts.ui('page', { a: this.page + 1, b: pages }));
     this.prevBtn.setEnabled(pages > 1);
     this.nextBtn.setEnabled(pages > 1);
+    this.refreshActions();
     if (!posts.length) {
       this.dynamic.push(
         makeText(this, W / 2, Y.feed + 60, this.ctx.texts.data.riuh.empty, { fontSize: FONT.normal, color: PALETTE.grey, align: 'center', wordWrapWidth: W - 40 }).setOrigin(0.5),
@@ -91,18 +127,22 @@ export class RiuhScene extends Phaser.Scene {
       this.dynamic.push(o);
       return o;
     };
-    const negative = this.ctx.riuh.negativeKinds.includes(p.kind);
+    const negative = this.ctx.riuh.negativeKinds.includes(p.kind) || p.kind === 'influencer_bad';
     const fill = p.viral ? PALETTE.purpleDark : negative ? PALETTE.redDark : PALETTE.brownDark;
     const bg = add(this.add.rectangle(12, y, W - 24, CARD - 4, hex(fill)).setOrigin(0, 0));
     if (p.viral) bg.setStrokeStyle(2, hex(PALETTE.pink));
 
-    // Avatar: sprite customer (kepala & badan atas)
-    const sheet = 'customer_' + p.customerId;
-    add(this.add.image(28, y + 30, sheet, frame(this, sheet, 'idle')).setScale(0.8));
+    // Avatar: sprite customer, atau bintang untuk influencer
+    if (p.customerId === INFLUENCER) {
+      add(this.add.image(28, y + 28, 'fx', frame(this, 'fx', 'star')).setScale(1.4));
+    } else {
+      const sheet = 'customer_' + p.customerId;
+      add(this.add.image(28, y + 30, sheet, frame(this, sheet, 'idle')).setScale(0.8));
+    }
 
     const handles = R.handles[p.customerId] ?? ['anon'];
-    const who = this.ctx.customers.customers.find((c) => c.id === p.customerId)?.name ?? '';
-    add(makeText(this, 42, y + 4, `@${handles[p.handle % handles.length]}${p.handleNum}`, { fontSize: FONT.small, bold: true, color: PALETTE.cream }));
+    const who = p.customerId === INFLUENCER ? R.influencer_badge : this.ctx.customers.customers.find((c) => c.id === p.customerId)?.name ?? '';
+    add(makeText(this, 42, y + 4, `@${handles[p.handle % handles.length]}${p.handleNum || ''}`, { fontSize: FONT.small, bold: true, color: PALETTE.cream }));
     add(makeText(this, 42, y + 14, `${who} · ${R.day.replace('{n}', String(p.day))}`, { fontSize: FONT.small, color: PALETTE.grey }));
     const lines = R.posts[p.kind] ?? [''];
     const body = lines[p.text % lines.length].replace('{nama}', this.ctx.drinkName(p.drinkId));
