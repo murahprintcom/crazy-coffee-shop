@@ -8,7 +8,7 @@ import { Texts } from './core/text';
 import { drinkName } from './core/book';
 import type { WasteLine } from './core/inventory';
 import { ensureDayOpen } from './core/market';
-import type { Bentuk, CustomersData, EconomyData, Ingredient, IngredientsData, LeagueData, MarketData, RecipeKey, TextData, UpgradesData } from './data/types';
+import type { Bentuk, CustomersData, EconomyData, Ingredient, IngredientsData, LeagueData, MarketData, RecipeKey, RiuhData, TextData, UpgradesData } from './data/types';
 import { effectiveMarket } from './core/upgrades';
 
 export interface LabPick {
@@ -26,6 +26,8 @@ export interface GameContext {
   readonly market: MarketData;
   /** Data upgrade kedai (ccs_upgrades.json). */
   upgrades: UpgradesData;
+  /** Data app Riuh (ccs_riuh.json). */
+  riuh: RiuhData;
   /** Data liga & rival (ccs_league.json). */
   league: LeagueData;
   /** Bahan yang luput pagi ini (untuk papar di Pasar). */
@@ -79,6 +81,7 @@ export function initContext(scene: Phaser.Scene): GameContext {
   const customers = scene.cache.json.get('customers') as CustomersData;
   const marketBase = scene.cache.json.get('market') as MarketData;
   const upgrades = scene.cache.json.get('upgrades') as UpgradesData;
+  const riuh = scene.cache.json.get('riuh') as RiuhData;
   const league = scene.cache.json.get('league') as LeagueData;
   const ingredientById = new Map(ingredients.ingredients.map((i) => [i.id, i]));
   const top90 = buildTop90(ingredients);
@@ -94,6 +97,7 @@ export function initContext(scene: Phaser.Scene): GameContext {
       return effectiveMarket(marketBase, ctx.state, upgrades);
     },
     upgrades,
+    riuh,
     league,
     wasteToday: [],
     openToday: () => {

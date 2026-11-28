@@ -74,6 +74,8 @@ export function deserialize(raw: string | null, econ: EconomyData): GameState | 
     // Save P2 lama: tiada liga -> mula Liga Taman minggu 1
     league: isObj(s.league) ? { ...base.league, ...(s.league as Partial<GameState['league']>) } : base.league,
     upgrades: rec<number>('upgrades'),
+    // Save P3 lama: feed kosong
+    riuh: isObj(s.riuh) ? { ...base.riuh, ...(s.riuh as Partial<GameState['riuh']>) } : base.riuh,
   };
 }
 

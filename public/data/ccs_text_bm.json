@@ -138,6 +138,91 @@
     "papan_tanda": { "name": "Papan Tanda", "icon": "📢", "desc": "Hype jatuh {n}% lebih perlahan" }
   },
 
+  "riuh": {
+    "handles": {
+      "budak_office": [
+        "budakOT",
+        "kopiPagi",
+        "deadlineKing",
+        "meetingLagi",
+        "payslipMana",
+        "kerjaJeBro"
+      ],
+      "student": [
+        "gengExam",
+        "budakUni",
+        "pelajarLapar",
+        "assignmentKL",
+        "nakTidur",
+        "fomoGirl"
+      ],
+      "makcik": [
+        "kakmah",
+        "makcikRiuh",
+        "maklang",
+        "cikTimah",
+        "umiResipi",
+        "makNgahJB"
+      ],
+      "mat_motor": [
+        "budakmotor",
+        "rempitTaman",
+        "konvoiBoss",
+        "abgRider",
+        "helmetPink",
+        "jalanJauh"
+      ]
+    },
+    "posts": {
+      "JACKPOT": [
+        "Weh {nama} ni GILA sedap. Pelik tapi aku nak lagi 🤯",
+        "Siapa cipta {nama} ni bagi dia award 🏆",
+        "Mula-mula takut, last-last habis segelas {nama}. Confirm datang lagi!",
+        "{nama} = sebab aku bangun pagi hari ni ✨",
+        "Rasa macam mimpi... {nama} wajib try!!",
+        "Aku dah share {nama} kat group family. Mak aku pun nak 😂",
+        "Level kedai ni dah lain macam. {nama} tu 10/10"
+      ],
+      "Steady": [
+        "{nama} sedap, macam biasa. Puas hati 👍",
+        "Minum petang dengan {nama}. Tenang je jiwa.",
+        "Tak gila sangat tapi sedap. {nama} boleh repeat.",
+        "Harga ok, rasa ok. {nama} 8/10",
+        "Lepak sini sambil minum {nama}. Chill gila.",
+        "{nama} kena dengan cuaca hari ni ☀️"
+      ],
+      "Viral Roast": [
+        "{nama}?? Siapa yang approve benda ni 😂😂",
+        "Aku minum {nama} sebab kawan cabar. Sekarang aku nampak masa depan 💀",
+        "Hidung aku menangis tapi tangan aku tak berhenti post 😭 #{nama}",
+        "Korang KENA try {nama}. Bukan sebab sedap. Sebab pengalaman 😂",
+        "Review jujur {nama}: lidah aku keluar dari badan",
+        "Aku tak tahu nak marah ke nak gelak. {nama} 🤡",
+        "{nama} buat aku viral dalam group WhatsApp keluarga 😂"
+      ],
+      "Flop": [
+        "{nama}... takpe la. Lain kali aku order air kosong.",
+        "Duit aku melayang untuk {nama}. Sedih 😔",
+        "Bukan nak kutuk tapi {nama} tu tak kena langsung.",
+        "Barista ok, tapi {nama} tolong la tukar resepi 🙏",
+        "Aku cuba {nama}. Aku menyesal. Tamat.",
+        "1 bintang untuk {nama}. Bintang tu untuk kerusi dia selesa."
+      ],
+      "habis": [
+        "Datang jauh-jauh nak {nama}, HABIS pulak 😤",
+        "Kedai ni sedap tapi selalu habis stok. {nama} mana??",
+        "Kali ketiga datang, {nama} habis lagi. Sabar je la 🙃",
+        "Tolong la sediakan banyak sikit {nama} bos!",
+        "{nama} sold out sebelum aku sampai. Esok aku datang awal!",
+        "Hajat tak kesampaian... {nama} habis 😢"
+      ]
+    },
+    "viral_badge": "🔥 VIRAL",
+    "likes": "❤️ {n}",
+    "ago_today": "hari ni",
+    "ago_days": "{n} hari lepas"
+  },
+
   "ui": {
     "title": "Crazy Coffee Shop",
     "tap_to_start": "Tekan untuk mula",

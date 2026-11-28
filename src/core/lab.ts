@@ -4,6 +4,7 @@
 import type { EconomyData, RecipeKey } from '../data/types';
 import { type Inventory, consumeRecipe, unitsOf } from './inventory';
 import { type LeagueState, newLeagueState } from './league';
+import { type RiuhState, newRiuhState } from './riuh';
 import type { MarketDay } from './market';
 import { type Grade, type RecipeResult, type RecipeScorer, normRecipe, recipeId, recipeIngredients, roundTo } from './recipe';
 import { type RadarResult, type TopRecipe, radar } from './radar';
@@ -63,6 +64,8 @@ export interface GameState {
   league: LeagueState;
   /** Tahap setiap upgrade kedai (tiada = 0). */
   upgrades: Record<string, number>;
+  // ---- Prototype 4: App Riuh
+  riuh: RiuhState;
 }
 
 export function newGameState(econ: EconomyData, marketSeed = 1): GameState {
@@ -92,6 +95,7 @@ export function newGameState(econ: EconomyData, marketSeed = 1): GameState {
     dayMI: 0,
     league: newLeagueState(econ.league),
     upgrades: {},
+    riuh: newRiuhState(),
   };
 }
 

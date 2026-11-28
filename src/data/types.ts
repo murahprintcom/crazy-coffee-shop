@@ -196,6 +196,19 @@ export interface LeagueData {
   rivals: Record<string, LeagueRival>;
 }
 
+export interface RiuhData {
+  postsPerDay: [number, number];
+  postChance: Record<string, number>;
+  viralKinds: string[];
+  negativeKinds: string[];
+  likes: { base: [number, number]; perHype: number; viralMult: number };
+  viral: { baseChance: number; perCrazy: number; perHype: number; maxChance: number; hypeGain: number; visitorMult: number };
+  negative: { reputationPerPost: number };
+  boost: { price: number; chanceMult: number };
+  influencer: { price: number; visitorMult: number; goodGrades: string[]; hypeGain: number; badReputation: number };
+  feedDays: number;
+}
+
 export interface UpgradeLevel {
   price: number;
   storageBonus?: number;
@@ -264,6 +277,14 @@ export interface TextData {
   customer_comment: Record<string, string[]>;
   league: { names: Record<string, string>; rivals: Record<string, string>; player: string; rival_news: string };
   upgrades: Record<string, { name: string; icon: string; desc: string }>;
+  riuh: {
+    handles: Record<string, string[]>;
+    posts: Record<string, string[]>;
+    viral_badge: string;
+    likes: string;
+    ago_today: string;
+    ago_days: string;
+  };
   day_summary: {
     title: string;
     good: string[];

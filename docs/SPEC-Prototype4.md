@@ -130,7 +130,7 @@ Tambah ke `GameState`: `riuh` = { posts (7 hari), unread, boostTomorrow, influen
 
 ## 13. Susunan kerja (milestone)
 Sambung dari P3 (M13–M18):
-1. **M19 Data & teras Riuh:** `ccs_riuh.json`, `src/core/riuh.ts` (post, like, viral, kesan) + test.
+1. **M19 Data & teras Riuh:** `ccs_riuh.json`, `src/core/riuh.ts` (post, like, viral, kesan) + test. _(Siap 28 Nov 2026. Hanya post JACKPOT/Steady/Viral Roast boleh viral; post kutuk (Flop/HABIS) tak viral. 6–7 ayat setiap jenis post. Skrin dalam M20.)_
 2. **M20 Skrin Riuh:** feed, avatar, lencana viral, butang 📱 & tanda belum baca.
 3. **M21 Boost & influencer:** beli, kesan esok, roast + test.
 4. **M22 Ringkasan & rival post:** baris Riuh dalam ringkasan, post rival, notifikasi viral.

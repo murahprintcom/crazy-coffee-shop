@@ -4,6 +4,7 @@ import { type DayResult, type MenuDrink, type Visit, applyDayEnd, buildMenuDrink
 import { pick } from '../core/text';
 import { dayPoints, leagueDayEnd } from '../core/league';
 import { hypeDecayMult, visitorMult } from '../core/upgrades';
+import { type PostKind, riuhDayEnd } from '../core/riuh';
 import { weekdayOf } from '../core/market';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
@@ -71,7 +72,7 @@ export class ShopScene extends Phaser.Scene {
       rng: Math.random,
       inventory: state.inventory,
       league: state.league.league,
-      visitorMult: visitorMult(state, this.ctx.upgrades),
+      visitorMult: visitorMult(state, this.ctx.upgrades) * state.riuh.visitorMult,
     });
     this.visitIndex = new Map(this.result.visits.map((v, i) => [v, i]));
 
@@ -222,6 +223,17 @@ export class ShopScene extends Phaser.Scene {
     // Liga: mata hari ni (gred dikira sebelum hari berubah)
     const gained = dayPoints(this.result, s.tested, this.ctx.league);
     const summary = applyDayEnd(s, this.result, this.ctx.economy, Math.random, { hypeDecayMult: hypeDecayMult(s, this.ctx.upgrades) });
+    // Riuh: post hari ni, viral, kesan hype/reputasi/pengunjung esok
+    const R = this.ctx.texts.data.riuh;
+    const riuh = riuhDayEnd(
+      s,
+      this.result,
+      summary.day,
+      this.ctx.riuh,
+      Object.fromEntries(Object.entries(R.handles).map(([k, v]) => [k, v.length])),
+      Object.fromEntries(Object.entries(R.posts).map(([k, v]) => [k, v.length])) as Record<PostKind, number>,
+      this.ctx.economy,
+    );
     const league = leagueDayEnd(s.league, gained, summary.day, weekdayOf(summary.day, this.ctx.market), s.marketSeed, this.ctx.league, {
       net: summary.money.net,
       soldBy: this.result.soldBy,
@@ -231,6 +243,6 @@ export class ShopScene extends Phaser.Scene {
     this.ctx.openToday();
     this.ctx.save();
     // Tunggu customer terakhir keluar sekejap, kemudian ringkasan
-    this.time.delayedCall((WALK_MS + STAY_MS) / this.speed, () => this.scene.start('Summary', { summary, league }));
+    this.time.delayedCall((WALK_MS + STAY_MS) / this.speed, () => this.scene.start('Summary', { summary, league, riuh }));
   }
 }
