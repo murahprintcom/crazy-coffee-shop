@@ -86,3 +86,11 @@ Kelabu    : #4a4f66 #8b93ad #c9cfe0
 
 ## Logo jenama (pengecualian)
 Logo rasmi "Crazy Coffee Shop" (ilustrasi, bukan pixel art) diluluskan Hemsem pada 28 Nov 2026 untuk skrin mula & bahan promosi. Sumber: `docs/brand/ccs_logo_original.jpg`; versi game: `public/assets/brand/logo_title.png` (lihat `docs/brand/README.md`). Hanya logo dikecualikan dari peraturan palette — semua sprite lain kekal pixel art + palette.
+
+## Gaya UI: "Sticker Komik"
+
+Dipilih Hemsem pada 28 Nov 2026 daripada 5 cadangan (`docs/ui-proposal/index.html`). Kod: `src/ui/sticker.ts` + `src/ui/Button.ts`.
+- **Butang & panel:** garis luar `outline` 2 px, bayang keras 2 px di kanan-bawah, jalur terang di atas & gelap di bawah (tona +1 / −1 hue yang sama). Semuanya dilukis di dalam kotak asal, jadi susun atur tak berubah.
+- **Keadaan butang:** bila ditekan, muka butang turun ke tempat bayang. Bila dipilih, ada cincin kuning. Bila mati, jadi kelabu tanpa bayang. Teks butang ada garis luar 3 px.
+- **Bar atas:** banner kuning dengan teks `outline`. **Bar bawah:** jalur ungu.
+- **Latar:** jubin kopitiam versi gelap (`brownDark`, titik `brown`, bunga `tanDark`) supaya teks krim kekal jelas. Versi krim dalam cadangan ditukar kepada gelap atas sebab ini.

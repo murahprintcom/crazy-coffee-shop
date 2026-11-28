@@ -1,0 +1,312 @@
+<title>CCS Cadangan Gaya UI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Helaian cadangan: 5 kad sebaris, setiap kad = mock skrin game 270×480 (dilukis guna palette Pasar Malam) + kebaikan/keburukan. */
+:root {
+  --bg: #1a1024;          /* outline palette */
+  --card: #2a1d3a;
+  --line: #4b1a9c;        /* purpleDark */
+  --fg: #fff1c9;          /* cream */
+  --muted: #c9cfe0;       /* greyLight */
+  --gold: #ffd81f;        /* yellow */
+  --good: #7be33a;
+  --bad: #ff8a8a;
+  --display: "Press Start 2P", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --body: "Space Grotesk", system-ui, sans-serif;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-family: var(--display); font-size: clamp(15px, 3.4vw, 22px); line-height: 1.5; margin: 0 0 10px; color: var(--gold); text-wrap: balance; }
+.lead { color: var(--muted); max-width: 68ch; line-height: 1.55; margin: 0 0 26px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card.rec { border-color: var(--gold); box-shadow: 0 0 0 2px #d49a00 inset; }
+.tag { font-family: var(--display); font-size: 9px; letter-spacing: .06em; color: var(--muted); }
+.card.rec .tag::after { content: "  ★ CADANGAN"; color: var(--gold); }
+h2 { font-family: var(--display); font-size: 13px; line-height: 1.5; margin: 0; }
+.desc { margin: 0; color: var(--muted); line-height: 1.5; font-size: 14px; }
+canvas { width: 100%; max-width: 324px; aspect-ratio: 270 / 480; height: auto; align-self: center; border-radius: 4px; cursor: zoom-in; display: block; }
+canvas.big { max-width: 540px; cursor: zoom-out; }
+ul { margin: 0; padding-left: 18px; line-height: 1.5; font-size: 14px; }
+.pro li::marker { content: "+  "; color: var(--good); font-weight: 700; }
+.con li::marker { content: "–  "; color: var(--bad); font-weight: 700; }
+.foot { margin-top: 30px; color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 68ch; }
+.foot b { color: var(--fg); }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;600&display=swap">
+
+<div class="wrap">
+  <h1>5 GAYA UI · CRAZY COFFEE SHOP</h1>
+  <p class="lead">Setiap gambar ialah skrin Pasar Borong yang sama, dilukis dalam 5 gaya. Semua guna palette Pasar Malam sahaja. Tengok baris <b>Keadaan butang</b>: Biasa, Ditekan, Dipilih dan Mati. Tekan gambar untuk besarkan. Pilih satu nombor (atau campur, contoh "butang no. 1, latar no. 3").</p>
+  <div class="grid" id="grid"></div>
+  <p class="foot"><b>Lepas kau pilih:</b> aku tukar Button, panel, bar atas dan latar di semua skrin (Lab, Buku, Menu, Kedai, Pasar, Ranking, Riuh...). Logik game tak berubah, cuma rupa.</p>
+</div>
+
+<script>
+const P = {
+  outline:'#1a1024', white:'#ffffff',
+  redDark:'#b0122f', red:'#ff2e4c', redLight:'#ff8a8a',
+  orangeDark:'#c8500e', orange:'#ff8a1f', orangeLight:'#ffc06b',
+  yellowDark:'#d49a00', yellow:'#ffd81f', yellowLight:'#fff38a',
+  limeDark:'#3d9a1c', lime:'#7be33a', limeLight:'#c6ff7a',
+  greenDark:'#0d6b3a', green:'#1fae4f', greenLight:'#5fe08a',
+  tealDark:'#0a7f86', teal:'#18c6c0', tealLight:'#8af2ea',
+  blueDark:'#1a33a8', blue:'#2f6bff', blueLight:'#8ab4ff',
+  purpleDark:'#4b1a9c', purple:'#8a3cf0', purpleLight:'#c79bff',
+  pinkDark:'#c21f77', pink:'#ff5fb4', pinkLight:'#ffc0e3',
+  tanDark:'#8a4a22', tan:'#c27a3c', tanLight:'#e8aa6a',
+  brownDark:'#3a1a0c', brown:'#6b3418', brownLight:'#9a5a2c',
+  creamDark:'#e0b87a', cream:'#fff1c9',
+  greyDark:'#4a4f66', grey:'#8b93ad', greyLight:'#c9cfe0',
+};
+const H = (h) => ({ d: P[h + 'Dark'], b: P[h], l: P[h + 'Light'] });
+const W = 270, HT = 480, Z = 3;
+
+function kit(ctx) {
+  const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  // kotak bucu bulat piksel (baris demi baris)
+  const rr = (x, y, w, h, rad, c) => {
+    ctx.fillStyle = c;
+    for (let j = 0; j < h; j++) {
+      let dy = 0;
+      if (j < rad) dy = rad - j - 0.5; else if (j >= h - rad) dy = j - (h - rad) + 0.5;
+      const ins = dy ? Math.round(rad - Math.sqrt(Math.max(0, rad * rad - dy * dy))) : 0;
+      ctx.fillRect(x + ins, y + j, w - 2 * ins, 1);
+    }
+  };
+  const t = (s, x, y, o = {}) => {
+    ctx.font = `bold ${o.size || 8}px ui-monospace, Consolas, monospace`;
+    ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'middle';
+    if (o.stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = o.sw || 2; ctx.strokeStyle = o.stroke; ctx.strokeText(s, x, y); }
+    if (o.shadow) { ctx.fillStyle = o.shadow; ctx.fillText(s, x + 1, y + 1); }
+    ctx.fillStyle = o.color || P.white; ctx.fillText(s, x, y);
+  };
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  return { r, rr, t, rnd };
+}
+
+/* ---------- 5 GAYA ---------- */
+const STYLES = [
+{
+  id: 1, name: 'Timbul 3D Arcade', rec: false,
+  desc: 'Butang macam butang mesin arcade: ada "bibir" tebal di bawah, bila tekan dia tenggelam. Panel krim dengan bevel. Latar jubin kafe coklat.',
+  pro: ['Paling jelas mana boleh tekan', 'Rasa "klik" bila tekan, sedap di phone', 'Paling dekat dengan gaya sekarang, kerja tukar cepat'],
+  con: ['Agak biasa, banyak game retro guna gaya ni'],
+  text: P.outline, textSoft: P.brown,
+  bg(k) { k.r(0, 0, W, HT, P.brownDark); for (let y = 0; y < HT; y += 10) for (let x = (y / 10) % 2 * 10; x < W; x += 20) k.r(x, y, 10, 10, P.brown); },
+  topbar(k, x, y, w, h) { k.r(x, y, w, h, P.outline); k.r(x, y, w, h - 3, P.brownDark); k.r(x, y + h - 3, w, 1, P.yellow); k.r(x, y + h - 2, w, 1, P.yellowDark); },
+  title(k, s, y) { k.t(s, W / 2, y, { size: 12, color: P.yellow, align: 'center', stroke: P.outline, sw: 3 }); },
+  panel(k, x, y, w, h) { k.r(x, y, w, h, P.outline); k.r(x + 1, y + 1, w - 2, h - 2, P.creamDark); k.r(x + 3, y + 3, w - 6, h - 6, P.cream); k.r(x + 1, y + 1, w - 2, 1, P.white); },
+  sep(k, x, y, w) { k.r(x, y, w, 1, P.creamDark); },
+  card(k, x, y, w, h) { this.panel(k, x, y, w, h); },
+  button(k, x, y, w, h, label, hue, st, fs = 8) {
+    const c = st === 'off' ? H('grey') : H(hue);
+    if (st === 'sel') k.r(x - 2, y - 2, w + 4, h + 4, P.yellow);
+    if (st === 'down') {
+      k.r(x, y + 2, w, h - 2, P.outline); k.r(x + 1, y + 3, w - 2, h - 4, c.d);
+      k.t(label, x + w / 2, y + h / 2 + 2, { size: fs, align: 'center', color: P.white, shadow: P.outline });
+      return;
+    }
+    k.r(x, y, w, h, P.outline); k.r(x + 1, y + 1, w - 2, h - 2, c.d); k.r(x + 1, y + 1, w - 2, h - 5, c.b);
+    k.r(x + 2, y + 2, w - 4, 1, c.l); k.r(x + 2, y + 2, 1, h - 8, c.l);
+    k.t(label, x + w / 2, y + h / 2 - 1, { size: fs, align: 'center', color: st === 'off' ? P.greyLight : P.white, shadow: P.outline });
+  },
+  bottombar(k, x, y, w, h) { k.r(x, y, w, h, P.outline); k.r(x, y + 1, w, 2, P.yellowDark); k.r(x, y + 3, w, h - 3, P.brownDark); },
+  chipText: P.white,
+},
+{
+  id: 2, name: 'Pil Gula-Gula', rec: false,
+  desc: 'Semua bulat lembut macam gula-gula: butang pil berkilat, panel bucu bulat, bar atas jadi "lencana" terapung. Latar teal cerah.',
+  pro: ['Comel & mesra, sesuai pemain kasual', 'Nampak moden macam game phone popular'],
+  con: ['Kurang rasa "piksel 16-bit"', 'Bucu bulat makan ruang kecil di skrin 270 px'],
+  text: P.purpleDark, textSoft: P.greyDark,
+  bg(k) { k.r(0, 0, W, HT, P.teal); for (let y = 160; y < HT; y += 2) for (let x = (y / 2) % 2 * 2; x < W; x += 4) if (y > 160 + (HT - 160) * k.rnd() * 0.9) k.r(x, y, 2, 2, P.tealLight); for (let i = 0; i < 14; i++) { const x = (k.rnd() * W) | 0, y = (k.rnd() * HT) | 0; k.r(x, y, 2, 2, P.white); } },
+  topbar(k, x, y, w, h) {},
+  topchips: true,
+  title(k, s, y) { k.t(s, W / 2, y, { size: 12, color: P.white, align: 'center', stroke: P.tealDark, sw: 3 }); },
+  panel(k, x, y, w, h) { k.rr(x, y + 3, w, h, 8, P.tealDark); k.rr(x, y, w, h, 8, P.white); },
+  sep(k, x, y, w) { for (let i = 0; i < w; i += 4) k.r(x + i, y, 2, 1, P.greyLight); },
+  card(k, x, y, w, h) { k.rr(x, y + 3, w, h, 8, P.tealDark); k.rr(x, y, w, h, 8, P.pinkLight); },
+  button(k, x, y, w, h, label, hue, st, fs = 8) {
+    const c = st === 'off' ? H('grey') : H(hue); const rad = Math.min(8, h / 2 | 0);
+    let yy = y;
+    if (st === 'down') yy += 2; else k.rr(x, y + 2, w, h, rad, c.d);
+    if (st === 'sel') { k.rr(x - 3, yy - 3, w + 6, h + 6, rad + 3, P.yellow); k.rr(x - 1, yy - 1, w + 2, h + 2, rad + 1, P.white); }
+    k.rr(x, yy, w, h, rad, st === 'down' ? c.d : c.b);
+    if (st !== 'down') { k.rr(x + 3, yy + 2, w - 6, (h / 2 | 0) - 2, Math.max(1, rad - 3), c.l); k.r(x + rad, yy + 3, 3, 2, P.white); }
+    k.t(label, x + w / 2, yy + h / 2, { size: fs, align: 'center', color: st === 'off' ? P.greyLight : P.white, stroke: st === 'off' ? P.grey : c.d, sw: 2 });
+  },
+  bottombar(k, x, y, w, h) { k.rr(x + 4, y, w - 8, h - 4, 10, P.tealDark); },
+  chipText: P.purpleDark,
+},
+{
+  id: 3, name: 'Papan Kayu Kopitiam', rec: false,
+  desc: 'Macam signboard kedai kopi lama: papan kayu berpaku, butang macam plat kayu dicat, kad resepi jadi papan kapur hijau. Latar dinding kayu.',
+  pro: ['Paling kena dengan tema kedai kopi Malaysia', 'Papan kapur sesuai untuk resepi & menu', 'Paling ada "jiwa" & unik'],
+  con: ['Tekstur kayu boleh nampak sesak kalau skrin penuh', 'Warna gelap, kena jaga teks supaya terang'],
+  text: P.brownDark, textSoft: P.brown,
+  bg(k) {
+    k.r(0, 0, W, HT, P.brown);
+    for (let x = 0; x < W; x += 18) { k.r(x, 0, 1, HT, P.brownDark); }
+    for (let i = 0; i < 380; i++) { const x = (k.rnd() * W) | 0, y = (k.rnd() * HT) | 0; k.r(x, y, 1, 3 + (k.rnd() * 6 | 0), P.brownLight); }
+  },
+  topbar(k, x, y, w, h) { k.r(x, y, w, h, P.outline); k.r(x, y, w, h - 2, P.tanDark); k.r(x, y + 9, w, 1, P.brown); k.r(x, y + 18, w, 1, P.brown); this.nails(k, x + 3, y + 3, w - 6, h - 8); },
+  nails(k, x, y, w, h) { for (const [nx, ny] of [[x, y], [x + w - 2, y], [x, y + h - 2], [x + w - 2, y + h - 2]]) { k.r(nx, ny, 2, 2, P.greyLight); k.r(nx + 1, ny + 1, 1, 1, P.greyDark); } },
+  title(k, s, y) { k.t(s, W / 2, y, { size: 12, color: P.cream, align: 'center', stroke: P.brownDark, sw: 3 }); },
+  panel(k, x, y, w, h) {
+    k.r(x, y, w, h, P.outline); k.r(x + 1, y + 1, w - 2, h - 2, P.brownDark); k.r(x + 3, y + 3, w - 6, h - 6, P.tanLight);
+    for (let yy = y + 15; yy < y + h - 4; yy += 14) k.r(x + 3, yy, w - 6, 1, P.tan);
+    for (let i = 0; i < 40; i++) k.r(x + 4 + (k.rnd() * (w - 12) | 0), y + 4 + (k.rnd() * (h - 10) | 0), 4, 1, P.tan);
+    this.nails(k, x + 4, y + 4, w - 8, h - 8);
+  },
+  sep(k, x, y, w) { k.r(x, y, w, 1, P.tanDark); },
+  card(k, x, y, w, h) { k.r(x, y, w, h, P.outline); k.r(x + 1, y + 1, w - 2, h - 2, P.tan); k.r(x + 4, y + 4, w - 8, h - 8, P.greenDark); for (let i = 0; i < 25; i++) k.r(x + 6 + (k.rnd() * (w - 14) | 0), y + 6 + (k.rnd() * (h - 14) | 0), 2, 1, P.green); this.nails(k, x + 1, y + 1, w - 4, h - 4); },
+  cardText: P.cream, cardSoft: P.greenLight,
+  button(k, x, y, w, h, label, hue, st, fs = 8) {
+    const c = st === 'off' ? H('grey') : H(hue);
+    const frame = st === 'sel' ? P.yellow : P.brownDark;
+    const o = st === 'down' ? 1 : 0;
+    k.r(x, y, w, h, P.outline); k.r(x + 1, y + 1, w - 2, h - 2, frame); k.r(x + 1, y + 1, w - 2, 1, st === 'sel' ? P.yellowLight : P.brownLight);
+    k.r(x + 3, y + 3, w - 6, h - 6, st === 'down' ? c.d : c.b);
+    if (st !== 'down') { k.r(x + 3, y + 3, w - 6, 1, c.l); k.r(x + 3, y + h - 4, w - 6, 1, c.d); }
+    k.t(label, x + w / 2, y + h / 2 + o, { size: fs, align: 'center', color: st === 'off' ? P.greyLight : P.cream, shadow: P.brownDark });
+  },
+  bottombar(k, x, y, w, h) { this.topbar(k, x, y, w, h); },
+  chipText: P.cream,
+},
+{
+  id: 4, name: 'Neon Pasar Malam', rec: false,
+  desc: 'Malam di pasar malam: latar gelap, garisan neon bercahaya, lampu lip-lap di atas. Butang "kosong" dengan tepi bercahaya, menyala bila ditekan.',
+  pro: ['Paling menonjol & bergaya', 'Warna produk/bahan nampak sangat terang atas latar gelap', 'Sedap mata waktu malam'],
+  con: ['Mood malam sepanjang masa, kurang rasa kedai siang', 'Butang kosong kurang jelas berbanding butang penuh'],
+  text: P.tealLight, textSoft: P.greyLight,
+  bg(k) { k.r(0, 0, W, HT, P.outline); for (let x = 0; x < W; x += 16) k.r(x, 0, 1, HT, P.purpleDark); for (let y = 0; y < HT; y += 16) k.r(0, y, W, 1, P.purpleDark); for (let i = 0; i < 30; i++) k.r((k.rnd() * W) | 0, (k.rnd() * HT) | 0, 1, 1, P.purpleLight); },
+  topbar(k, x, y, w, h) { k.r(x, y, w, h, P.outline); k.r(x, y + h - 3, w, 1, P.pinkDark); k.r(x, y + h - 2, w, 1, P.pink); k.r(x, y + h - 1, w, 1, P.pinkDark); const cols = [P.yellow, P.pink, P.teal, P.lime, P.orange]; for (let i = 0; i < 18; i++) { const lx = 6 + i * 15; k.r(lx, y + h + 3 + (i % 2) * 2, 3, 3, cols[i % 5]); } },
+  glowBox(k, x, y, w, h, c) { k.r(x - 1, y - 1, w + 2, h + 2, c.d); k.r(x, y, w, h, c.b); k.r(x + 1, y + 1, w - 2, h - 2, c.d); k.r(x + 2, y + 2, w - 4, h - 4, P.outline); },
+  title(k, s, y) { k.t(s, W / 2, y + 4, { size: 12, color: P.yellowLight, align: 'center', stroke: P.orangeDark, sw: 3 }); },
+  panel(k, x, y, w, h) { this.glowBox(k, x, y, w, h, H('teal')); },
+  sep(k, x, y, w) { k.r(x, y, w, 1, P.tealDark); },
+  card(k, x, y, w, h) { this.glowBox(k, x, y, w, h, H('pink')); },
+  cardText: P.pinkLight,
+  button(k, x, y, w, h, label, hue, st, fs = 8) {
+    const c = st === 'off' ? { d: P.greyDark, b: P.greyDark, l: P.grey } : st === 'sel' ? H('yellow') : H(hue);
+    if (st === 'down') { k.r(x - 1, y - 1, w + 2, h + 2, c.d); k.r(x, y, w, h, c.l); k.r(x + 1, y + 1, w - 2, h - 2, c.b); k.t(label, x + w / 2, y + h / 2, { size: fs, align: 'center', color: P.outline }); return; }
+    if (st === 'sel') k.r(x - 2, y - 2, w + 4, h + 4, P.yellowDark);
+    this.glowBox(k, x, y, w, h, c);
+    k.t(label, x + w / 2, y + h / 2, { size: fs, align: 'center', color: c.l });
+  },
+  bottombar(k, x, y, w, h) { k.r(x, y, w, h, P.outline); k.r(x, y, w, 1, P.pinkDark); k.r(x, y + 1, w, 1, P.pink); },
+  chipText: P.white,
+},
+{
+  id: 5, name: 'Sticker Komik', rec: true,
+  desc: 'Semua macam sticker tebal: garis luar hitam 2 px, bayang keras di bawah, warna terang. Bila tekan, butang "lekat" ke bawah. Latar jubin kopitiam.',
+  pro: ['Paling kena dengan nama "Crazy": ceria, gila-gila, lawak', 'Garis tebal = sangat senang baca di phone kecil', 'Jubin kopitiam bagi rasa Malaysia tanpa sesak'],
+  con: ['Garis & bayang makan 3–4 px setiap butang', 'Kena kemas semua skrin supaya konsisten'],
+  text: P.outline, textSoft: P.greyDark,
+  bg(k) {
+    k.r(0, 0, W, HT, P.cream);
+    for (let y = 0; y < HT; y += 14) k.r(0, y, W, 1, P.creamDark);
+    for (let x = 0; x < W; x += 14) k.r(x, 0, 1, HT, P.creamDark);
+    for (let y = 0; y < HT; y += 28) for (let x = 0; x < W; x += 28) { k.r(x - 1, y - 2, 3, 5, P.tealLight); k.r(x - 2, y - 1, 5, 3, P.tealLight); k.r(x, y, 1, 1, P.teal); }
+  },
+  topbar(k, x, y, w, h) { k.r(x, y, w, h + 3, P.outline); k.r(x, y, w, h - 2, P.yellow); k.r(x, y, w, 2, P.yellowLight); k.r(x, y + h - 4, w, 2, P.yellowDark); },
+  title(k, s, y) { k.t(s, W / 2, y + 2, { size: 12, color: P.white, align: 'center', stroke: P.outline, sw: 4 }); k.t(s, W / 2, y + 2, { size: 12, color: P.pink, align: 'center' }); },
+  panel(k, x, y, w, h) { k.r(x + 3, y + 3, w, h, P.outline); k.r(x, y, w, h, P.outline); k.r(x + 2, y + 2, w - 4, h - 4, P.white); },
+  sep(k, x, y, w) { for (let i = 0; i < w; i += 3) k.r(x + i, y, 2, 1, P.creamDark); },
+  card(k, x, y, w, h) { k.r(x + 3, y + 3, w, h, P.outline); k.r(x, y, w, h, P.outline); k.r(x + 2, y + 2, w - 4, h - 4, P.pinkLight); },
+  button(k, x, y, w, h, label, hue, st, fs = 8) {
+    const c = st === 'off' ? { d: P.grey, b: P.greyLight, l: P.white } : H(hue);
+    const o = st === 'down' ? 3 : 0;
+    if (st !== 'down' && st !== 'off') k.r(x + 3, y + 3, w, h, P.outline);
+    if (st === 'sel') { k.r(x - 3, y - 3, w + 6, h + 6, P.outline); k.r(x - 2, y - 2, w + 4, h + 4, P.yellow); }
+    k.r(x + o, y + o, w, h, st === 'off' ? P.grey : P.outline);
+    k.r(x + o + 2, y + o + 2, w - 4, h - 4, c.b);
+    if (st !== 'off') { k.r(x + o + 2, y + o + 2, w - 4, 2, c.l); k.r(x + o + 2, y + o + h - 4, w - 4, 2, c.d); }
+    k.t(label, x + o + w / 2, y + o + h / 2, st === 'off' ? { size: fs, align: 'center', color: P.grey } : { size: fs, align: 'center', color: P.white, stroke: P.outline, sw: 3 });
+  },
+  bottombar(k, x, y, w, h) { k.r(x, y - 2, w, h + 2, P.outline); k.r(x, y, w, h, P.purple); k.r(x, y, w, 2, P.purpleLight); },
+  chipText: P.outline,
+},
+];
+
+/* ---------- Susun atur skrin (sama untuk semua gaya) ---------- */
+function draw(cv, S) {
+  cv.width = W * Z; cv.height = HT * Z;
+  const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.scale(Z, Z);
+  const k = kit(ctx);
+  S.bg(k);
+
+  // Bar atas
+  S.topbar(k, 0, 0, W, 28);
+  const chips = [['📅 Hari 12', 34], ['💰 RM248.50', 112], ['⭐ 4.2', 186], ['🔥 82', 238]];
+  for (const [s, cx] of chips) {
+    if (S.topchips) { const w = s.length * 5 + 10; k.rr(cx - w / 2, 6, w, 16, 8, P.white); k.t(s, cx, 14, { size: 8, align: 'center', color: S.chipText }); }
+    else k.t(s, cx, 13, { size: 8, align: 'center', color: S.chipText });
+  }
+
+  S.title(k, '🛒 PASAR BORONG', 44);
+
+  // Senarai bahan
+  const tx = S.text, ts = S.textSoft;
+  S.panel(k, 8, 58, 254, 162);
+  const rows = [['☕', 'Espresso', 'RM2.40', 'Stok 18', '▲'], ['🥭', 'Mangga', 'RM1.80', 'Stok 6', '▼'], ['🦐', 'Budu', 'RM0.90', 'Stok 0', '•']];
+  rows.forEach(([ic, n, pr, stk, tr], i) => {
+    const y = 66 + i * 50;
+    k.t(ic, 26, y + 18, { size: 16, align: 'center' });
+    k.t(n, 44, y + 10, { size: 9, color: i === 2 && S.id === 4 ? P.greyLight : tx });
+    k.t(pr + ' ' + tr, 44, y + 24, { size: 8, color: ts });
+    k.t(stk, 44, y + 36, { size: 7, color: i === 2 ? P.red : ts });
+    const st = i === 2 ? 'off' : 'up';
+    S.button(k, 166, y + 4, 38, 32, '+1', 'green', st);
+    S.button(k, 212, y + 4, 38, 32, '+5', 'blue', st);
+    if (i < 2) S.sep(k, 16, y + 46, 238);
+  });
+
+  // Keadaan butang
+  k.t('Keadaan butang', 12, 236, { size: 8, color: S.id === 4 || S.id === 3 ? P.cream : (S.id === 2 ? P.white : S.id === 1 ? P.cream : P.outline), stroke: S.id === 5 ? P.cream : undefined });
+  const states = [['up', 'Biasa'], ['down', 'Ditekan'], ['sel', 'Dipilih'], ['off', 'Mati']];
+  states.forEach(([st, lb], i) => S.button(k, 12 + i * 63, 248, 54, 32, lb, 'orange', st));
+
+  // Kad resepi
+  S.card(k, 8, 298, 254, 96);
+  const ct = S.cardText || tx, cs = S.cardSoft || ts;
+  k.t('KOPI PETAI AIS', 18, 314, { size: 10, color: ct });
+  k.t('Espresso + Petai + Gula Melaka', 18, 330, { size: 7, color: cs });
+  k.t('RM8.90 · Hype +12 · Boleh buat 4', 18, 344, { size: 7, color: cs });
+  // lencana gred
+  const gx = 222, gy = 304;
+  if (S.id === 2) { k.rr(gx, gy, 30, 30, 15, P.outline); k.rr(gx + 2, gy + 2, 26, 26, 13, P.tan); }
+  else { k.r(gx, gy, 30, 30, P.outline); k.r(gx + 2, gy + 2, 26, 26, P.tan); k.r(gx + 2, gy + 2, 26, 3, P.tanLight); }
+  k.t('S', gx + 15, gy + 16, { size: 16, align: 'center', color: P.white, stroke: P.outline, sw: 3 });
+  S.button(k, 18, 354, 108, 32, '📋 Masuk Menu', 'green', 'up');
+  S.button(k, 134, 354, 60, 32, '🧪 Lab', 'purple', 'up');
+
+  // Penapis
+  const fl = [['Semua', 'sel'], ['S+', 'up'], ['Boleh buat', 'up']];
+  let fx = 12;
+  for (const [s, st] of fl) { const w = s.length * 5 + 18; S.button(k, fx, 404, w, 24, s, 'teal', st, 7); fx += w + 10; }
+
+  // Bar bawah
+  S.bottombar(k, 0, 436, W, 44);
+  S.button(k, 6, 442, 128, 32, '🛒 Beli ikut menu', 'blue', 'up', 7);
+  S.button(k, 142, 442, 122, 32, '💵 BAYAR RM12.00', 'red', 'up', 7);
+}
+
+const grid = document.getElementById('grid');
+for (const S of STYLES) {
+  const el = document.createElement('article');
+  el.className = 'card' + (S.rec ? ' rec' : '');
+  el.innerHTML = `<div class="tag">GAYA ${S.id}</div><h2>${S.name}</h2><canvas aria-label="Mock skrin gaya ${S.name}"></canvas>
+    <p class="desc">${S.desc}</p>
+    <ul class="pro">${S.pro.map((x) => `<li>${x}</li>`).join('')}</ul>
+    <ul class="con">${S.con.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  grid.appendChild(el);
+  const cv = el.querySelector('canvas');
+  draw(cv, S);
+  cv.addEventListener('click', () => cv.classList.toggle('big'));
+}
+</script>

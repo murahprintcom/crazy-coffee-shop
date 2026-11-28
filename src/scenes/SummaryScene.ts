@@ -11,6 +11,7 @@ import { Button } from '../ui/Button';
 import { PALETTE, hex } from '../ui/palette';
 import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
+import { TOPBAR_TEXT, stickerBottomBar, stickerTopBar, stickerPanel } from '../ui/sticker';
 
 const W = 270;
 const COMMENT_PRIORITY = ['JACKPOT', 'Steady', 'Viral Roast', 'Flop'];
@@ -39,8 +40,8 @@ export class SummaryScene extends Phaser.Scene {
     const ds = t.data.day_summary;
     const rm = (n: number) => `${t.ui('currency')} ${n.toFixed(2)}`;
 
-    this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    makeText(this, W / 2, Y.header / 2, t.day('title', { n: sum.day }).toUpperCase(), { fontSize: FONT.normal, bold: true }).setOrigin(0.5);
+    stickerTopBar(this, Y.header);
+    makeText(this, W / 2, Y.header / 2, t.day('title', { n: sum.day }).toUpperCase(), { fontSize: FONT.normal, bold: true, color: TOPBAR_TEXT }).setOrigin(0.5);
 
     const mood = pick(m.net > 0 ? ds.good : ds.bad);
     makeText(this, W / 2, Y.mood, mood, { fontSize: FONT.big, color: PALETTE.yellow, align: 'center', wordWrapWidth: W - 20 }).setOrigin(0.5);
@@ -134,14 +135,11 @@ export class SummaryScene extends Phaser.Scene {
       }).setOrigin(0.5, 0);
       const h = text.height + 12;
       const top = Math.max(this.y + 6, Y.bottomBar - 8 - h);
-      this.add
-        .rectangle(8, top, W - 16, h, hex(PALETTE.purple1))
-        .setOrigin(0, 0)
-        .setStrokeStyle(1, hex(PALETTE.pink));
+      stickerPanel(this, 8, top, W - 16, h, PALETTE.purple1);
       text.setY(top + 6).setDepth(1);
     }
 
-    this.add.rectangle(0, Y.bottomBar, W, 480 - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    stickerBottomBar(this, Y.bottomBar);
     const weekEnd = data.league?.week ?? null;
     const nextLabel = weekEnd ? t.ui('week_results_button') : `${t.ui('next_day')} ▶`;
     new Button(this, 30, Y.bottomBar + 6, W - 60, 36, nextLabel, () => (weekEnd ? this.scene.start('Week', { week: weekEnd }) : this.scene.start('Market')), {

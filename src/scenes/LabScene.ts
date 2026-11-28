@@ -13,6 +13,7 @@ import { FAMILY_COLOR, GRADE_COLOR, PALETTE, hex, mixToPalette } from '../ui/pal
 import { ICON, SlotPicker } from '../ui/SlotPicker';
 import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
+import { TOPBAR_TEXT, stickerBottomBar, stickerTopBar } from '../ui/sticker';
 import { toast } from '../ui/toast';
 
 // Masa animasi UI (ms)
@@ -100,8 +101,8 @@ export class LabScene extends Phaser.Scene {
     this.add.image(0, Y.topBar, 'bg_lab', 0).setOrigin(0, 0);
 
     // ---- Bar atas
-    this.add.rectangle(0, 0, W, Y.topBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    this.topBar = makeText(this, 4, Y.topBar / 2, '', { fontSize: FONT.small }).setOrigin(0, 0.5);
+    stickerTopBar(this, Y.topBar);
+    this.topBar = makeText(this, 4, Y.topBar / 2, '', { fontSize: FONT.small, color: TOPBAR_TEXT }).setOrigin(0, 0.5);
     new Button(this, W - 34, 0, 34, 32, '⚙', () => this.openSettings(), { fill: PALETTE.coffee2, fontSize: FONT.big });
     new Button(this, W - 70, 0, 34, 32, t.ui('go_market'), () => this.scene.start('Market'), { fill: PALETTE.coffee2, fontSize: FONT.big });
     new Button(this, W - 106, 0, 34, 32, t.ui('go_ranking'), () => this.scene.start('Ranking', { from: 'Lab' }), { fill: PALETTE.coffee2, fontSize: FONT.big });
@@ -191,7 +192,7 @@ export class LabScene extends Phaser.Scene {
 
     const barRow = (y: number, label: string, color: string) => {
       makeText(this, 6, y, label, { fontSize: FONT.small, color: PALETTE.beige }).setOrigin(0, 0.5);
-      this.add.rectangle(46, y, BAR_W, 8, hex(PALETTE.brown1)).setOrigin(0, 0.5);
+      this.add.rectangle(46, y, BAR_W, 8, hex(PALETTE.outline)).setOrigin(0, 0.5);
       const bar = this.add.rectangle(46, y, 0, 8, hex(color)).setOrigin(0, 0.5);
       const num = makeText(this, 50 + BAR_W, y, '-', { fontSize: FONT.normal }).setOrigin(0, 0.5);
       return [bar, num] as const;
@@ -209,7 +210,7 @@ export class LabScene extends Phaser.Scene {
       const box = this.add.rectangle(48 + i * 11, Y.radar, 9, 9, hex(PALETTE.cream)).setStrokeStyle(1, hex(PALETTE.outline));
       this.radarBoxes.push(box);
     }
-    this.radarTarget = this.add.rectangle(108, Y.radar, 9, 9, hex(PALETTE.brown1)).setStrokeStyle(1, hex(PALETTE.outline));
+    this.radarTarget = this.add.rectangle(108, Y.radar, 9, 9, hex(PALETTE.outline)).setStrokeStyle(1, hex(PALETTE.outline));
     this.radarMsg = makeText(this, 117, Y.radar, '', { fontSize: FONT.small, wordWrapWidth: W - 120 }).setOrigin(0, 0.5);
     this.setRadarIdle();
 
@@ -220,7 +221,7 @@ export class LabScene extends Phaser.Scene {
     });
 
     // ---- Bar bawah
-    this.add.rectangle(0, Y.bottomBar, W, 480 - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    stickerBottomBar(this, Y.bottomBar);
     const bw = (W - 16) / 3;
     const by = Y.bottomBar + 6;
     const opts = { fontSize: FONT.small };
@@ -534,7 +535,7 @@ export class LabScene extends Phaser.Scene {
 
   private setRadarIdle(): void {
     this.radarBoxes.forEach((b, i) => b.setVisible(i < 3).setFillStyle(hex(PALETTE.cream)));
-    this.radarTarget.setFillStyle(hex(PALETTE.brown1));
+    this.radarTarget.setFillStyle(hex(PALETTE.outline));
     this.radarMsg.setText('');
   }
 

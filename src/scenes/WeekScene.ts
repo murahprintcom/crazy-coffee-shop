@@ -6,6 +6,7 @@ import { Button } from '../ui/Button';
 import { PALETTE, hex } from '../ui/palette';
 import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
+import { stickerBottomBar, stickerPanel, stickerTopBar } from '../ui/sticker';
 import { setupCamera } from '../ui/view';
 
 const W = 270;
@@ -33,7 +34,7 @@ export class WeekScene extends Phaser.Scene {
     const names = t.data.league;
     const leagueName = names.names[wk.league];
 
-    this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    stickerTopBar(this, Y.header);
     makeText(this, W / 2, Y.title, t.ui('week_title', { n: wk.week, liga: leagueName.toUpperCase() }), { fontSize: FONT.big, bold: true, color: PALETTE.yellow }).setOrigin(0.5);
 
     // Keputusan pemain
@@ -46,7 +47,7 @@ export class WeekScene extends Phaser.Scene {
     wk.table.forEach((row, i) => {
       const y = Y.table + i * ROW;
       const me = row.id === PLAYER;
-      const bg = this.add.rectangle(4, y, W - 8, ROW - 3, hex(me ? PALETTE.green1 : PALETTE.brown1)).setOrigin(0, 0).setStrokeStyle(me ? 2 : 0, hex(PALETTE.yellow));
+      const bg = stickerPanel(this, 4, y, W - 8, ROW - 3, me ? PALETTE.green1 : PALETTE.brown1, { selected: me });
       const medal = ['🥇', '🥈', '🥉'][i] ?? `${i + 1}.`;
       const parts = [
         bg,
@@ -76,7 +77,7 @@ export class WeekScene extends Phaser.Scene {
     }
 
     // Bar bawah: naik liga atau minggu seterusnya
-    this.add.rectangle(0, Y.bottomBar, W, 480 - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    stickerBottomBar(this, Y.bottomBar);
     const label = wk.promotedTo ? t.ui('promo_button', { liga: names.names[wk.promotedTo] }) : t.ui('week_next');
     new Button(this, 30, Y.bottomBar + 6, W - 60, 36, label, () => this.scene.start('Market'), { fill: PALETTE.green2, fontSize: FONT.big });
 

@@ -12,6 +12,7 @@ import { playSfx } from '../audio/sfx';
 import { PALETTE, hex } from '../ui/palette';
 import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
+import { TOPBAR_TEXT, stickerBottomBar, stickerPanel, stickerTopBar } from '../ui/sticker';
 
 const W = 270;
 const Y = { header: 20, speed: 24, event: 40, bg: 64, floor: 204, comment: 236, board: 290, bottomBar: 432 };
@@ -79,8 +80,8 @@ export class ShopScene extends Phaser.Scene {
     setupCamera(this);
 
     // Bar atas
-    this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    this.headerText = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.small }).setOrigin(0, 0.5);
+    stickerTopBar(this, Y.header);
+    this.headerText = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.small, color: TOPBAR_TEXT }).setOrigin(0, 0.5);
 
     // Butang laju
     econ.daySpeedOptions.forEach((sp, i) => {
@@ -103,7 +104,7 @@ export class ShopScene extends Phaser.Scene {
     this.add.rectangle(COUNTER_X + 4, Y.floor - 16, W - COUNTER_X - 8, 12, hex(PALETTE.coffee3)).setOrigin(0, 0);
 
     // Komen
-    this.add.rectangle(4, Y.comment - 12, W - 8, 44, hex(PALETTE.brown1)).setOrigin(0, 0);
+    stickerPanel(this, 4, Y.comment - 12, W - 8, 44, PALETTE.brown1);
     this.comment = makeText(this, 10, Y.comment - 6, '...', { fontSize: FONT.small, color: PALETTE.lightYellow, wordWrapWidth: W - 20 });
 
     // Papan menu
@@ -121,7 +122,7 @@ export class ShopScene extends Phaser.Scene {
       this.refreshBoardLine(d, i);
     });
 
-    this.add.rectangle(0, Y.bottomBar, W, 480 - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    stickerBottomBar(this, Y.bottomBar);
     this.refreshHeader();
   }
 

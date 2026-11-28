@@ -7,9 +7,10 @@ import { type Grade, recipeId, recipeIngredients } from '../core/recipe';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
 import { showDialog } from '../ui/Dialog';
-import { GRADE_COLOR, PALETTE, hex } from '../ui/palette';
+import { GRADE_COLOR, PALETTE } from '../ui/palette';
 import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
+import { TOPBAR_TEXT, stickerBottomBar, stickerPanel, stickerTopBar } from '../ui/sticker';
 import { toast } from '../ui/toast';
 import { VIEW, setupCamera } from '../ui/view';
 
@@ -58,8 +59,8 @@ export class BuyMenuScene extends Phaser.Scene {
     const t = this.ctx.texts;
     setupCamera(this);
 
-    this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    this.topBar = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.small }).setOrigin(0, 0.5);
+    stickerTopBar(this, Y.header);
+    this.topBar = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.small, color: TOPBAR_TEXT }).setOrigin(0, 0.5);
     makeText(this, W / 2, Y.title, t.ui('buymenu_title'), { fontSize: FONT.normal, bold: true, color: PALETTE.yellow }).setOrigin(0.5);
     makeText(this, W / 2, Y.hint, t.ui('buymenu_hint'), { fontSize: FONT.small, color: PALETTE.tan }).setOrigin(0.5);
 
@@ -76,7 +77,7 @@ export class BuyMenuScene extends Phaser.Scene {
     this.nextBtn = new Button(this, W - 100, Y.pager, 40, 30, '▶', () => this.turn(1), { fill: PALETTE.brown1 });
 
     // Troli (sama dengan Pasar)
-    this.add.rectangle(4, Y.cart, W - 8, 34, hex(PALETTE.brown1)).setOrigin(0, 0);
+    stickerPanel(this, 4, Y.cart, W - 8, 34, PALETTE.brown1);
     this.cartText = makeText(this, 10, Y.cart + 17, '', { fontSize: FONT.small, color: PALETTE.cream, wordWrapWidth: 130 }).setOrigin(0, 0.5);
     this.clearBtn = new Button(this, W - 128, Y.cart + 1, 56, 32, t.ui('market_clear'), () => {
       this.ctx.cart.clear();
@@ -84,7 +85,7 @@ export class BuyMenuScene extends Phaser.Scene {
     }, { fill: PALETTE.brown2, fontSize: FONT.small });
     this.payBtn = new Button(this, W - 68, Y.cart + 1, 62, 32, t.ui('market_pay'), () => this.pay(), { fill: PALETTE.green, fontSize: FONT.normal });
 
-    this.add.rectangle(0, Y.bottomBar, W, VIEW.H - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    stickerBottomBar(this, Y.bottomBar);
     const backLabel = this.backTo === 'Menu' ? t.ui('back') : t.ui('buymenu_back');
     new Button(this, 4, Y.bottomBar + 6, W - 8, 36, backLabel, () => this.scene.start(this.backTo), { fill: PALETTE.brown2, fontSize: FONT.small });
     this.render();
@@ -184,7 +185,7 @@ export class BuyMenuScene extends Phaser.Scene {
       const ok = lim.cups > 0;
       const inMenu = s.menu.includes(recipeId(r));
       const alpha = ok ? 1 : 0.45;
-      keep(this.add.rectangle(4, y, W - 8, ROW - 3, hex(inMenu ? PALETTE.green1 : PALETTE.brown1)).setOrigin(0, 0).setAlpha(ok ? 1 : 0.7));
+      keep(stickerPanel(this, 4, y, W - 8, ROW - 3, inMenu ? PALETTE.green1 : PALETTE.brown1).setAlpha(ok ? 1 : 0.7));
       // Baris 1: gred + nama
       keep(makeText(this, 8, y + 3, e.gred, { fontSize: FONT.small, bold: true, color: PALETTE[GRADE_COLOR[e.gred]] }).setAlpha(alpha));
       keep(makeText(this, 30, y + 3, this.ctx.drinkName(recipeId(r)), { fontSize: FONT.small, color: PALETTE.cream, wordWrapWidth: 150 }).setAlpha(alpha));

@@ -5,9 +5,10 @@ import { roundHalfEven } from '../core/recipe';
 import type { UpgradeLevel } from '../data/types';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
-import { PALETTE, hex } from '../ui/palette';
+import { PALETTE } from '../ui/palette';
 import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
+import { TOPBAR_TEXT, stickerBottomBar, stickerPanel, stickerTopBar } from '../ui/sticker';
 import { toast } from '../ui/toast';
 import { setupCamera } from '../ui/view';
 
@@ -34,12 +35,12 @@ export class UpgradeScene extends Phaser.Scene {
     const t = this.ctx.texts;
     setupCamera(this);
 
-    this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    this.topBar = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.small }).setOrigin(0, 0.5);
+    stickerTopBar(this, Y.header);
+    this.topBar = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.small, color: TOPBAR_TEXT }).setOrigin(0, 0.5);
     makeText(this, W / 2, Y.title, t.ui('upgrade_title'), { fontSize: FONT.big, bold: true, color: PALETTE.yellow }).setOrigin(0.5);
     makeText(this, W / 2, Y.hint, t.ui('upgrade_hint'), { fontSize: FONT.small, color: PALETTE.tan, align: 'center', wordWrapWidth: W - 16 }).setOrigin(0.5, 0);
 
-    this.add.rectangle(0, Y.bottomBar, W, 480 - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    stickerBottomBar(this, Y.bottomBar);
     new Button(this, 4, Y.bottomBar + 6, 110, 36, t.ui('back'), () => this.scene.start(this.backTo), { fill: PALETTE.brown2, fontSize: FONT.small });
     new Button(this, 118, Y.bottomBar + 6, W - 122, 36, t.ui('go_ranking_label'), () => this.scene.start('Ranking', { from: this.backTo }), {
       fill: PALETTE.blue2,
@@ -78,7 +79,7 @@ export class UpgradeScene extends Phaser.Scene {
       const max = U.upgrades[id].levels.length;
       const cur = currentLevel(s, id, U);
       const next = nextLevel(s, id, U);
-      add(this.add.rectangle(4, y, W - 8, ROW - 6, hex(PALETTE.brown1)).setOrigin(0, 0));
+      add(stickerPanel(this, 4, y, W - 8, ROW - 6, PALETTE.brown1));
       add(this.add.image(20, y + 15, 'upgrade_icons', frame(this, 'upgrade_icons', id)));
       add(makeText(this, 32, y + 8, info.name, { fontSize: FONT.big, bold: true, color: PALETTE.cream }));
       // Titik tahap ●●○

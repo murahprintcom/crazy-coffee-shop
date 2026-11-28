@@ -10,6 +10,7 @@ import { Button } from '../ui/Button';
 import { showDialog } from '../ui/Dialog';
 import { FAMILY_COLOR, GRADE_COLOR, PALETTE, hex, mixToPalette } from '../ui/palette';
 import { FONT, makeText } from '../ui/text';
+import { TOPBAR_TEXT, stickerBottomBar, stickerTopBar } from '../ui/sticker';
 import { toast } from '../ui/toast';
 
 const W = 270;
@@ -57,9 +58,9 @@ export class BookScene extends Phaser.Scene {
     setupCamera(this);
 
     // Tajuk + peratus koleksi Top 90
-    this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    makeText(this, 4, Y.header / 2, `📘 ${t.ui('book_title')}`, { fontSize: FONT.normal, bold: true }).setOrigin(0, 0.5);
-    this.progressText = makeText(this, W - 4, Y.header / 2, '', { fontSize: FONT.normal, color: PALETTE.yellow }).setOrigin(1, 0.5);
+    stickerTopBar(this, Y.header);
+    makeText(this, 4, Y.header / 2, `📘 ${t.ui('book_title')}`, { fontSize: FONT.normal, bold: true, color: TOPBAR_TEXT }).setOrigin(0, 0.5);
+    this.progressText = makeText(this, W - 4, Y.header / 2, '', { fontSize: FONT.normal, color: PALETTE.redDark }).setOrigin(1, 0.5);
     this.add.rectangle(4, Y.progress, W - 8, 6, hex(PALETTE.brown1)).setOrigin(0, 0);
     this.progressBar = this.add.rectangle(4, Y.progress, 0, 6, hex(PALETTE.yellow)).setOrigin(0, 0);
 
@@ -88,7 +89,7 @@ export class BookScene extends Phaser.Scene {
     this.detail = makeText(this, 6, Y.detail, '', { fontSize: FONT.small, color: PALETTE.beige, wordWrapWidth: W - 12 });
 
     // Bar bawah
-    this.add.rectangle(0, Y.bottomBar, W, 480 - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    stickerBottomBar(this, Y.bottomBar);
     const backLabel = this.backTo === 'Market' ? t.ui('back_to_market') : t.ui('back_to_lab');
     new Button(this, 4, Y.bottomBar + 6, 96, 36, backLabel, () => this.scene.start(this.backTo), { fill: PALETTE.brown2, fontSize: FONT.small });
     this.hintBtn = new Button(this, 104, Y.bottomBar + 6, W - 108, 36, '', () => this.doBuyHint(), { fill: PALETTE.purple1, fontSize: FONT.small });
@@ -167,7 +168,7 @@ export class BookScene extends Phaser.Scene {
         btn.bg.setAlpha(this.cupsOf(e.recipe) > 0 ? 1 : 0.55);
       } else {
         btn.setFill(PALETTE.brown1).setText('?');
-        btn.label.setColor(color).setStroke(PALETTE.outline, 0);
+        btn.label.setColor(color);
         btn.bg.setAlpha(1);
       }
     });

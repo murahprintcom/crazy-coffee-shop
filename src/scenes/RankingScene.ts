@@ -3,9 +3,10 @@ import { PLAYER, standings } from '../core/league';
 import { weekdayOf } from '../core/market';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
-import { PALETTE, hex } from '../ui/palette';
+import { PALETTE } from '../ui/palette';
 import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
+import { TOPBAR_TEXT, stickerBottomBar, stickerPanel, stickerTopBar } from '../ui/sticker';
 import { setupCamera } from '../ui/view';
 
 const W = 270;
@@ -32,8 +33,8 @@ export class RankingScene extends Phaser.Scene {
     setupCamera(this);
 
     // Bar atas
-    this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    makeText(this, 4, Y.header / 2, `${t.ui('day')} ${s.day}  ${t.ui('currency')}${s.money.toFixed(2)}`, { fontSize: FONT.small }).setOrigin(0, 0.5);
+    stickerTopBar(this, Y.header);
+    makeText(this, 4, Y.header / 2, `${t.ui('day')} ${s.day}  ${t.ui('currency')}${s.money.toFixed(2)}`, { fontSize: FONT.small, color: TOPBAR_TEXT }).setOrigin(0, 0.5);
 
     const leagueName = t.data.league.names[ls.league];
     makeText(this, W / 2, Y.title, t.ui('ranking_title', { liga: leagueName, n: ls.week }), { fontSize: FONT.big, bold: true, color: PALETTE.yellow }).setOrigin(0.5);
@@ -50,7 +51,7 @@ export class RankingScene extends Phaser.Scene {
     table.forEach((row, i) => {
       const y = Y.table + i * ROW;
       const me = row.id === PLAYER;
-      this.add.rectangle(4, y, W - 8, ROW - 4, hex(me ? PALETTE.green1 : PALETTE.brown1)).setOrigin(0, 0).setStrokeStyle(me ? 2 : 0, hex(PALETTE.yellow));
+      stickerPanel(this, 4, y, W - 8, ROW - 4, me ? PALETTE.green1 : PALETTE.brown1, { selected: me });
       const medal = ['🥇', '🥈', '🥉'][i] ?? `${i + 1}.`;
       makeText(this, 14, y + ROW / 2 - 2, medal, { fontSize: FONT.big }).setOrigin(0, 0.5);
       // Logo kedai 16x16
@@ -83,7 +84,7 @@ export class RankingScene extends Phaser.Scene {
     }
 
     // Bar bawah
-    this.add.rectangle(0, Y.bottomBar, W, 480 - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    stickerBottomBar(this, Y.bottomBar);
     new Button(this, 4, Y.bottomBar + 6, 110, 36, t.ui('back'), () => this.scene.start(this.backTo), { fill: PALETTE.brown2, fontSize: FONT.small });
     new Button(this, 118, Y.bottomBar + 6, W - 122, 36, t.ui('go_upgrade_label'), () => this.scene.start('Upgrade', { from: this.backTo }), {
       fill: PALETTE.purple1,

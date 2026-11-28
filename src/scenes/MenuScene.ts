@@ -8,6 +8,7 @@ import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
 import { GRADE_COLOR, PALETTE, hex } from '../ui/palette';
 import { FONT, makeText } from '../ui/text';
+import { TOPBAR_TEXT, stickerBottomBar, stickerPanel, stickerTopBar } from '../ui/sticker';
 import { toast } from '../ui/toast';
 import { showDialog } from '../ui/Dialog';
 
@@ -47,8 +48,8 @@ export class MenuScene extends Phaser.Scene {
     const t = this.ctx.texts;
     setupCamera(this);
 
-    this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    this.header = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.normal, bold: true }).setOrigin(0, 0.5);
+    stickerTopBar(this, Y.header);
+    this.header = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.normal, bold: true, color: TOPBAR_TEXT }).setOrigin(0, 0.5);
 
     // Baris tapisan: [Ditest a/b] [Gred: Semua ▾] [Stok: Semua]
     this.add.rectangle(4, Y.filter - 3, W - 8, 1, hex(PALETTE.brown1)).setOrigin(0, 0);
@@ -65,7 +66,7 @@ export class MenuScene extends Phaser.Scene {
     this.nextBtn = new Button(this, W - 100, Y.pager, 40, 32, '▶', () => this.turn(1), { fill: PALETTE.brown1 });
     new Button(this, W - 54, Y.pager, 50, 32, t.ui('buymenu_short'), () => this.scene.start('BuyMenu', { from: 'Menu' }), { fill: PALETTE.blue2, fontSize: FONT.small });
 
-    this.add.rectangle(0, Y.bottomBar, W, 480 - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    stickerBottomBar(this, Y.bottomBar);
     new Button(this, 4, Y.bottomBar + 6, 80, 36, t.ui('back_to_lab'), () => this.scene.start('Lab'), {
       fill: PALETTE.brown2,
       fontSize: FONT.small,
@@ -157,7 +158,7 @@ export class MenuScene extends Phaser.Scene {
     // Slot menu
     for (let i = 0; i < econ.menuMaxDrinks; i++) {
       const y = Y.menu + i * ROW;
-      add(this.add.rectangle(4, y, W - 8, ROW - 2, hex(PALETTE.brown1)).setOrigin(0, 0));
+      add(stickerPanel(this, 4, y, W - 8, ROW - 2, PALETTE.brown1));
       const id = s.menu[i];
       if (!id) {
         add(makeText(this, 10, y + 16, `${i + 1}. ${t.ui('menu_empty_slot')}`, { fontSize: FONT.small, color: PALETTE.tan }).setOrigin(0, 0.5));
@@ -192,7 +193,7 @@ export class MenuScene extends Phaser.Scene {
       const y = Y.tested + i * ROW;
       const id = recipeId(e.recipe);
       const inMenu = s.menu.includes(id);
-      add(this.add.rectangle(4, y, W - 8, ROW - 2, hex(inMenu ? PALETTE.green1 : PALETTE.coffee1)).setOrigin(0, 0));
+      add(stickerPanel(this, 4, y, W - 8, ROW - 2, inMenu ? PALETTE.green1 : PALETTE.coffee1));
       add(makeText(this, 10, y + 4, this.ctx.drinkName(id), { fontSize: FONT.small, color: PALETTE.cream }));
       const cups = canMake(s.inventory, e.recipe);
       add(makeText(this, 10, y + 17, this.drinkLine(id), { fontSize: FONT.small, color: cups === 0 ? PALETTE.red2 : PALETTE[GRADE_COLOR[e.gred]] }));

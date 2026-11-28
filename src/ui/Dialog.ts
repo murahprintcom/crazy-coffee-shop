@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { Button } from './Button';
 import { PALETTE, hex } from './palette';
+import { stickerPanel } from './sticker';
 import { FONT, makeText } from './text';
 import { VIEW } from './view';
 
@@ -35,11 +36,7 @@ export function showDialog(scene: Phaser.Scene, message: string, buttons: Dialog
   const panelY = (height - panelH) / 2;
   msg.setY(panelY + 10);
 
-  const panel = scene.add
-    .rectangle(width / 2, panelY, panelW, panelH, hex(PALETTE.brown1))
-    .setOrigin(0.5, 0)
-    .setStrokeStyle(2, hex(PALETTE.beige))
-    .setDepth(depth + 1);
+  const panel = stickerPanel(scene, (width - panelW) / 2, panelY, panelW, panelH, PALETTE.purpleDark).setDepth(depth + 1);
   parts.push(panel, msg);
 
   const close = () => {

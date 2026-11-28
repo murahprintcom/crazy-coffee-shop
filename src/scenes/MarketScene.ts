@@ -6,9 +6,10 @@ import { roundTo } from '../core/recipe';
 import type { Ingredient, Slot } from '../data/types';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
-import { PALETTE, hex } from '../ui/palette';
+import { PALETTE } from '../ui/palette';
 import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
+import { TOPBAR_TEXT, stickerBottomBar, stickerPanel, stickerTopBar } from '../ui/sticker';
 import { toast } from '../ui/toast';
 import { VIEW, setupCamera } from '../ui/view';
 
@@ -58,8 +59,8 @@ export class MarketScene extends Phaser.Scene {
     setupCamera(this);
 
     // Bar atas & tajuk
-    this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);
-    this.topBar = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.small }).setOrigin(0, 0.5);
+    stickerTopBar(this, Y.header);
+    this.topBar = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.small, color: TOPBAR_TEXT }).setOrigin(0, 0.5);
     this.add.image(0, Y.header, 'bg_market', 0).setOrigin(0, 0);
     new Button(this, W - 70, 0, 34, 32, t.ui('go_ranking'), () => this.scene.start('Ranking', { from: 'Market' }), { fill: PALETTE.coffee2, fontSize: FONT.big });
     new Button(this, W - 34, 0, 34, 32, t.ui('go_upgrade'), () => this.scene.start('Upgrade', { from: 'Market' }), { fill: PALETTE.coffee2, fontSize: FONT.big });
@@ -111,7 +112,7 @@ export class MarketScene extends Phaser.Scene {
     this.nextBtn = new Button(this, W - 100, Y.pager, 40, 32, '▶', () => this.turn(1), { fill: PALETTE.brown1 });
 
     // Troli
-    this.add.rectangle(4, Y.cart, W - 8, 34, hex(PALETTE.brown1)).setOrigin(0, 0);
+    stickerPanel(this, 4, Y.cart, W - 8, 34, PALETTE.brown1);
     this.cartText = makeText(this, 10, Y.cart + 17, '', { fontSize: FONT.small, color: PALETTE.cream, wordWrapWidth: 130 }).setOrigin(0, 0.5);
     this.clearBtn = new Button(this, W - 128, Y.cart + 1, 56, 32, t.ui('market_clear'), () => {
       this.cart.clear();
@@ -120,7 +121,7 @@ export class MarketScene extends Phaser.Scene {
     this.payBtn = new Button(this, W - 68, Y.cart + 1, 62, 32, t.ui('market_pay'), () => this.pay(), { fill: PALETTE.green, fontSize: FONT.normal });
 
     // Bar bawah
-    this.add.rectangle(0, Y.bottomBar, W, VIEW.H - Y.bottomBar, hex(PALETTE.coffee1)).setOrigin(0, 0);
+    stickerBottomBar(this, Y.bottomBar);
     new Button(this, 4, Y.bottomBar + 6, 136, 36, t.ui('buymenu_button'), () => this.scene.start('BuyMenu', { from: 'Market' }), { fill: PALETTE.blue2, fontSize: FONT.small });
     new Button(this, 144, Y.bottomBar + 6, 40, 36, t.ui('go_book'), () => this.scene.start('Book', { from: 'Market' }), { fill: PALETTE.purple1, fontSize: FONT.big });
     new Button(this, 188, Y.bottomBar + 6, 78, 36, t.ui('go_lab'), () => this.scene.start('Lab'), { fill: PALETTE.coffee3, fontSize: FONT.normal });
@@ -242,7 +243,7 @@ export class MarketScene extends Phaser.Scene {
       const isDeal = md.deals.includes(ing.id);
       const alpha = supplied ? 1 : 0.5;
 
-      add(this.add.rectangle(4, y, W - 8, ROW - 2, hex(isDeal ? PALETTE.purpleDark : PALETTE.brown1)).setOrigin(0, 0));
+      add(stickerPanel(this, 4, y, W - 8, ROW - 2, isDeal ? PALETTE.purpleDark : PALETTE.brown1));
       add(this.add.image(18, y + ROW / 2 - 1, 'ingredients', frame(this, 'ingredients', ing.id)).setAlpha(alpha));
       if (isDeal) add(this.add.image(36, y + 7, 'ui', frame(this, 'ui', 'deal')));
       add(makeText(this, isDeal ? 42 : 32, y + 3, ing.name, { fontSize: FONT.small, color: PALETTE.cream }).setAlpha(alpha));
