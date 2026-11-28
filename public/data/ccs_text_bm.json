@@ -219,8 +219,12 @@
     },
     "viral_badge": "🔥 VIRAL",
     "likes": "❤️ {n}",
-    "ago_today": "hari ni",
-    "ago_days": "{n} hari lepas"
+    "day": "Hari {n}",
+    "title": "📱 RIUH",
+    "hype": "🔥 Hype {n}",
+    "subtitle": "Apa orang cakap pasal kedai kau",
+    "empty": "Belum ada post. Buka kedai dulu!",
+    "go": "📱"
   },
 
   "ui": {
@@ -302,6 +306,7 @@
     "summary_week_end": "🏁 Minggu tamat! Tengok keputusan ranking.",
     "week_results_button": "🏆 Keputusan Minggu ▶",
     "go_ranking_label": "🏆 Ranking",
+    "riuh_new": "BARU",
     "go_upgrade_label": "🏪 Kedai Saya",
     "back": "⬅ Balik",
     "ranking_title": "🏆 {liga} · Minggu {n}",

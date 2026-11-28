@@ -57,6 +57,7 @@ export class LabScene extends Phaser.Scene {
   private selectionText!: Phaser.GameObjects.Text;
   private testBtn!: Button;
   private bookBtn!: Button;
+  private riuhBadge!: Phaser.GameObjects.Text;
   private bentukBtns = new Map<Bentuk, Button>();
   private pickers: SlotPicker[] = [];
   private saveWarned = false;
@@ -104,6 +105,13 @@ export class LabScene extends Phaser.Scene {
     new Button(this, W - 34, 0, 34, 32, '⚙', () => this.openSettings(), { fill: PALETTE.coffee2, fontSize: FONT.big });
     new Button(this, W - 70, 0, 34, 32, t.ui('go_market'), () => this.scene.start('Market'), { fill: PALETTE.coffee2, fontSize: FONT.big });
     new Button(this, W - 106, 0, 34, 32, t.ui('go_ranking'), () => this.scene.start('Ranking', { from: 'Lab' }), { fill: PALETTE.coffee2, fontSize: FONT.big });
+    // App Riuh: butang terapung di bawah bar atas + bulatan merah bilangan post baru
+    new Button(this, 4, Y.topBar + 4, 32, 32, t.data.riuh.go, () => this.scene.start('Riuh', { from: 'Lab' }), { fill: PALETTE.purple1, fontSize: FONT.big });
+    this.riuhBadge = makeText(this, 34, Y.topBar + 4, '', { fontSize: FONT.small, bold: true, color: PALETTE.white })
+      .setOrigin(0.5)
+      .setBackgroundColor(PALETTE.red)
+      .setPadding(2, 0, 2, 0)
+      .setDepth(3);
 
     // ---- Panel kiri: pilih bahan
     const ings = this.ctx.ingredients.ingredients;
@@ -245,6 +253,8 @@ export class LabScene extends Phaser.Scene {
         `⭐${Math.round(s.reputation)} 📘${s.mataIlmu}`,
     );
     this.bookBtn.setText(`📘 ${t.ui('book_button', { n: s.discovered.length, total: this.ctx.top90.length })}`);
+    const unread = s.riuh.unread;
+    this.riuhBadge.setText(String(unread)).setVisible(unread > 0);
   }
 
   private refreshSelection(): void {

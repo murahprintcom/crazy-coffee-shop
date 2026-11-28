@@ -282,8 +282,12 @@ export interface TextData {
     posts: Record<string, string[]>;
     viral_badge: string;
     likes: string;
-    ago_today: string;
-    ago_days: string;
+    day: string;
+    title: string;
+    hype: string;
+    subtitle: string;
+    empty: string;
+    go: string;
   };
   day_summary: {
     title: string;

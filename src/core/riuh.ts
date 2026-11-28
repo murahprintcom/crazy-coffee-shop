@@ -137,3 +137,10 @@ export function riuhDayEnd(
 export function markRead(rs: RiuhState): void {
   rs.unread = 0;
 }
+
+/** Format bilangan like: 950 -> "950", 2400 -> "2.4k", 15000 -> "15k". */
+export function fmtLikes(n: number): string {
+  if (n < 1000) return String(n);
+  const k = n / 1000;
+  return k < 10 ? `${roundTo(k, 1)}k` : `${roundHalfEven(k)}k`;
+}

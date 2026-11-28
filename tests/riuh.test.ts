@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { DayResult, Visit } from '../src/core/daySim';
 import { type GameState, newGameState } from '../src/core/lab';
-import { type PostKind, newRiuhState, riuhDayEnd, viralChance } from '../src/core/riuh';
+import { type PostKind, fmtLikes, newRiuhState, riuhDayEnd, viralChance } from '../src/core/riuh';
 import { deserialize, serialize } from '../src/core/save';
 import type { EconomyData, RiuhData, TextData } from '../src/data/types';
 
@@ -114,6 +114,14 @@ describe('Viral', () => {
     // Drink CRAZY 80 + Hype 60: viral kerap, tapi bukan setiap hari
     expect(seen).toBeGreaterThan(50);
     expect(seen).toBeLessThan(200);
+  });
+});
+
+describe('Format like', () => {
+  it('950, 2.4k, 15k', () => {
+    expect(fmtLikes(950)).toBe('950');
+    expect(fmtLikes(2400)).toBe('2.4k');
+    expect(fmtLikes(15000)).toBe('15k');
   });
 });
 
