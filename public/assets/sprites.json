@@ -148,6 +148,10 @@
         "blown",
         "laugh",
         "sad",
+        "warn",
+        "deal",
+        "box",
+        "rot",
         "coin",
         "star"
       ]
@@ -164,6 +168,14 @@
       "file": "bg_shop.png",
       "frameW": 270,
       "frameH": 156,
+      "frames": [
+        "bg"
+      ]
+    },
+    "bg_market": {
+      "file": "bg_market.png",
+      "frameW": 270,
+      "frameH": 40,
       "frames": [
         "bg"
       ]

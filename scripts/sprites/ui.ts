@@ -37,6 +37,15 @@ const UI: Record<string, (c: PixelCanvas) => void> = {
     c.set(2, 3, 'outline').set(5, 3, 'outline').rect(3, 5, 2, 1, 'outline').set(2, 6, 'outline').set(5, 6, 'outline');
     c.set(2, 4, 'teal').set(1, 5, 'teal'); // air mata
   },
+  warn: (c) => c.pattern(0, 0, ['...o....', '..oyo...', '..oyo...', '.oyoyo..', '.oyyyo..', 'oyyoyyo.', 'ooooooo.'], { o: 'orangeDark', y: 'yellow' }),
+  deal: (c) => c.pattern(0, 0, ['...w....', '...y....', '.yyyyy..', '..yyy...', '.y.y.y..', 'y.....y.', '......w.'], { y: 'yellow', w: 'white' }),
+  box: (c) => {
+    c.rect(0, 2, 7, 5, 'tan').rect(0, 2, 7, 1, 'tanLight').rect(3, 2, 1, 5, 'brown').rect(0, 6, 7, 1, 'brownDark');
+  },
+  rot: (c) => {
+    c.circle(3.5, 4, 3, 'lime').set(1, 2, 'green').set(4, 5, 'green').set(5, 3, 'greenDark').set(2, 5, 'greenDark');
+    c.set(3, 0, 'brown').set(6, 1, 'lime').set(7, 0, 'lime'); // tangkai + lalat
+  },
   coin: (c) => {
     c.circle(4, 4, 3, 'gold').circle(3.5, 3.5, 2, 'yellow').set(2, 2, 'white');
   },
@@ -70,6 +79,36 @@ export function appIcon(cupLiquid: PixelCanvas, cupTopping: PixelCanvas, cupFron
 }
 
 // ---------------- Latar
+
+/** Latar atas Pasar Borong: 270x40. Kanopi berjalur + mentol, dinding gerai, papan kapur, peti ais. */
+export function marketBackground(): PixelCanvas {
+  const c = new PixelCanvas(270, 40);
+  // dinding gerai
+  c.rect(0, 0, 270, 40, 'brownDark');
+  for (let x = 0; x < 270; x += 18) c.line(x, 10, x, 39, 'outline');
+  // kanopi kanvas berjalur + tepi beralun
+  for (let x = 0; x < 270; x++) {
+    const stripe = Math.floor(x / 9) % 2 ? 'cream' : 'red';
+    for (let y = 0; y < 7; y++) c.set(x, y, stripe);
+    if (x % 9 > 1 && x % 9 < 7) c.set(x, 7, stripe);
+    if (x % 9 > 2 && x % 9 < 6) c.set(x, 8, stripe);
+    c.set(x, 0, Math.floor(x / 9) % 2 ? 'creamDark' : 'redDark');
+  }
+  // mentol tergantung
+  for (let x = 4; x < 270; x += 18) {
+    c.line(x, 9, x, 10, 'outline');
+    c.set(x, 11, 'yellow').set(x - 1, 11, 'yellowLight').set(x, 12, 'yellow');
+  }
+  // papan harga kapur (kanan)
+  c.rect(150, 11, 96, 17, 'brown').rect(151, 12, 94, 15, 'greenDark');
+  c.rect(152, 13, 2, 1, 'creamDark').rect(241, 25, 3, 1, 'creamDark'); // kesan kapur
+  // peti ais
+  c.rect(250, 16, 18, 24, 'blueLight').rect(251, 17, 16, 22, 'blue').rect(251, 26, 16, 1, 'blueDark').rect(264, 20, 1, 4, 'white').rect(264, 29, 1, 5, 'white');
+  // peti kayu bahan
+  c.rect(232, 30, 16, 10, 'tan').rect(232, 30, 16, 2, 'tanLight').rect(239, 30, 1, 10, 'brown');
+  c.circle(236, 29, 2, 'orange').circle(242, 29, 2, 'lime');
+  return c;
+}
 
 /** Dinding papan kayu + lantai. */
 function planks(c: PixelCanvas, y0: number, y1: number) {

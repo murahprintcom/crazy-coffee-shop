@@ -181,14 +181,24 @@ export function refillPlan(
   byId: Map<string, Ingredient>,
   mkt: MarketData,
 ): PlanLine[] {
-  const want = new Map<string, number>();
-  for (const r of recipes) for (const id of [r.base, r.flavour, r.topping]) want.set(id, (want.get(id) ?? 0) + cups);
+  /** Unit tambahan yang perlu supaya setiap drink boleh buat `c` cawan. */
+  const needFor = (c: number) => {
+    const want = new Map<string, number>();
+    for (const r of recipes) for (const id of [r.base, r.flavour, r.topping]) want.set(id, (want.get(id) ?? 0) + c);
+    return new Map([...want].map(([id, total]) => [id, Math.max(0, total - unitsOf(state.inventory, id))]));
+  };
+  const sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
 
+  // Stor tak muat? Kurangkan sasaran cawan sama rata untuk SEMUA drink (bukan habiskan ruang pada drink pertama)
   let space = freeSpace(state.inventory, mkt);
+  const full = needFor(cups);
+  let fit = cups;
+  while (fit > 0 && sum(needFor(fit)) > space) fit--;
+  const fitted = needFor(fit);
+
   let money = state.money;
   const lines: PlanLine[] = [];
-  for (const [id, total] of want) {
-    const need = Math.max(0, total - unitsOf(state.inventory, id));
+  for (const [id, need] of full) {
     if (need === 0) continue;
     const ing = byId.get(id)!;
     const price = marketPrice(ing, md, mkt);
@@ -202,7 +212,7 @@ export function refillPlan(
     };
     if (!isSupplied(ing, md.weekday, mkt)) cap('not_supplied', 0);
     cap('sold_out', md.stock[id] ?? 0);
-    cap('no_space', space);
+    cap('no_space', Math.min(space, fitted.get(id) ?? 0));
     cap('no_money', Math.floor((money + 1e-9) / price));
     const cost = roundTo(units * price, 2);
     space -= units;

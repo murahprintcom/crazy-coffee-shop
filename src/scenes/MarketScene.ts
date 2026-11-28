@@ -16,7 +16,7 @@ import { VIEW, setupCamera } from '../ui/view';
 const W = VIEW.W;
 const ROW = 42;
 const PER_PAGE = 6;
-const Y = { header: 20, title: 28, deal: 40, waste: 50, tabs: 58, rows: 94, pager: 348, cart: 386, toast: 424, bottomBar: 432 };
+const Y = { header: 20, title: 37, deal: 49, waste: 58, tabs: 64, rows: 98, pager: 351, cart: 386, toast: 424, bottomBar: 432 };
 const SLOTS: Slot[] = ['base', 'flavour', 'topping'];
 
 /** Pasar Borong (SPEC Prototype 2 §4, §8). */
@@ -58,14 +58,20 @@ export class MarketScene extends Phaser.Scene {
     // Bar atas & tajuk
     this.add.rectangle(0, 0, W, Y.header, hex(PALETTE.coffee1)).setOrigin(0, 0);
     this.topBar = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.small }).setOrigin(0, 0.5);
+    this.add.image(0, Y.header, 'bg_market', 0).setOrigin(0, 0);
     makeText(this, 4, Y.title, t.ui('market_title'), { fontSize: FONT.big, bold: true, color: PALETTE.cream }).setOrigin(0, 0.5);
     // Event pasar hari ni (teaser semalam)
     const evText = this.md.event ? t.data.day_summary.market_today[this.md.event] : '';
-    if (evText) makeText(this, W - 4, Y.title, evText, { fontSize: FONT.small, color: PALETTE.pink, bold: true }).setOrigin(1, 0.5);
+    if (evText) {
+      // Ditulis atas papan kapur, berkelip sikit supaya perasan
+      const ev = makeText(this, 198, Y.header + 19, evText, { fontSize: FONT.small, color: PALETTE.yellowLight, bold: true }).setOrigin(0.5);
+      this.tweens.add({ targets: ev, alpha: 0.55, duration: 600, yoyo: true, repeat: -1 });
+    }
     const deal = this.md.deals[0];
     if (deal) {
       const ing = this.ctx.ingredientById.get(deal)!;
-      makeText(this, 4, Y.deal, t.ui('market_deal', { nama: ing.name, pct: Math.round(this.ctx.market.dailyDeal.discount * 100) }), {
+      this.add.image(8, Y.deal, 'ui', frame(this, 'ui', 'deal'));
+      makeText(this, 15, Y.deal, t.ui('market_deal', { nama: ing.name, pct: Math.round(this.ctx.market.dailyDeal.discount * 100) }), {
         fontSize: FONT.small,
         color: PALETTE.yellow,
       }).setOrigin(0, 0.5);
@@ -155,7 +161,11 @@ export class MarketScene extends Phaser.Scene {
         why = w;
       }
     }
-    if (add > 0) this.cart.set(ing.id, inCart + add);
+    if (add > 0) {
+      this.cart.set(ing.id, inCart + add);
+      // Troli melantun
+      this.tweens.add({ targets: this.cartText, y: this.cartText.y - 4, duration: 90, yoyo: true, ease: 'Quad.easeOut' });
+    }
     if (why) toast(this, W / 2, Y.toast, t.ui(`market_limit_${why}`, { max: mkt.storageCapacity }), PALETTE.red);
     this.render();
   }
@@ -176,9 +186,25 @@ export class MarketScene extends Phaser.Scene {
     this.ctx.save();
     if (units > 0) {
       playSfx('cash');
+      this.coinBurst();
       toast(this, W / 2, Y.toast, t.ui('market_paid', { n: units, total: roundTo(total, 2).toFixed(2) }), PALETTE.lime);
     }
     this.render();
+  }
+
+  /** Syiling melantun bila bayar. */
+  private coinBurst(): void {
+    for (let i = 0; i < 5; i++) {
+      const coin = this.add.image(W - 60 + i * 8, Y.cart, 'ui', frame(this, 'ui', 'coin')).setDepth(20);
+      this.tweens.add({
+        targets: coin,
+        y: Y.cart - 24 - (i % 3) * 6,
+        duration: 220 + i * 30,
+        yoyo: true,
+        ease: 'Quad.easeOut',
+        onComplete: () => coin.destroy(),
+      });
+    }
   }
 
   private reasonText(why: BuyFail): string {
@@ -290,17 +316,19 @@ export class MarketScene extends Phaser.Scene {
 
       add(this.add.rectangle(4, y, W - 8, ROW - 2, hex(isDeal ? PALETTE.purpleDark : PALETTE.brown1)).setOrigin(0, 0));
       add(this.add.image(18, y + ROW / 2 - 1, 'ingredients', frame(this, 'ingredients', ing.id)).setAlpha(alpha));
-      add(makeText(this, 32, y + 3, `${isDeal ? '✨' : ''}${ing.name}`, { fontSize: FONT.small, color: PALETTE.cream }).setAlpha(alpha));
+      if (isDeal) add(this.add.image(36, y + 7, 'ui', frame(this, 'ui', 'deal')));
+      add(makeText(this, isDeal ? 42 : 32, y + 3, ing.name, { fontSize: FONT.small, color: PALETTE.cream }).setAlpha(alpha));
 
       if (supplied) {
         const trend = priceTrend(ing, md, mkt);
-        const arrow = trend > 0 ? ' ▲' : trend < 0 ? ' ▼' : '';
-        const price = add(
-          makeText(this, 32, y + 14, t.ui('market_price', { harga: marketPrice(ing, md, mkt).toFixed(2) }) + arrow, {
-            fontSize: FONT.small,
-            color: trend > 0 ? PALETTE.redLight : trend < 0 ? PALETTE.limeLight : PALETTE.yellow,
-          }),
-        );
+        const trendColor = trend > 0 ? PALETTE.redLight : trend < 0 ? PALETTE.limeLight : PALETTE.yellow;
+        let price = add(makeText(this, 32, y + 14, t.ui('market_price', { harga: marketPrice(ing, md, mkt).toFixed(2) }), { fontSize: FONT.small, color: trendColor }));
+        if (trend !== 0) {
+          // Anak panah harga berkelip
+          const arrow = add(makeText(this, price.x + price.width + 2, y + 14, trend > 0 ? '▲' : '▼', { fontSize: FONT.small, color: trendColor }));
+          this.tweens.add({ targets: arrow, alpha: 0.2, duration: 450, yoyo: true, repeat: -1 });
+          price = arrow;
+        }
         add(
           makeText(this, price.x + price.width + 6, y + 14, stock - inCart > 0 ? t.ui('market_stock', { n: stock - inCart }) : t.ui('market_sold_out'), {
             fontSize: FONT.small,
@@ -315,10 +343,13 @@ export class MarketScene extends Phaser.Scene {
       }
 
       // Stor + amaran + troli
-      const parts: string[] = [t.ui('market_owned', { n: owned })];
       const exp = expiringToday(s.inventory, ing.id, s.day);
-      if (exp > 0) parts.push(t.ui('market_expiring', { n: exp }));
-      add(makeText(this, 32, y + 25, parts.join('  '), { fontSize: FONT.small, color: exp > 0 ? PALETTE.orangeLight : PALETTE.tanLight }).setAlpha(alpha));
+      const ownedText = add(makeText(this, 32, y + 25, t.ui('market_owned', { n: owned }), { fontSize: FONT.small, color: exp > 0 ? PALETTE.orangeLight : PALETTE.tanLight }).setAlpha(alpha));
+      if (exp > 0) {
+        const wx = ownedText.x + ownedText.width + 8;
+        add(this.add.image(wx, y + 29, 'ui', frame(this, 'ui', 'warn')));
+        add(makeText(this, wx + 6, y + 25, t.ui('market_expiring', { n: exp }), { fontSize: FONT.small, color: PALETTE.orangeLight }));
+      }
       if (inCart > 0) {
         add(makeText(this, 190, y + 3, t.ui('market_in_cart', { n: inCart }), { fontSize: FONT.small, color: PALETTE.yellow }).setOrigin(1, 0));
       }

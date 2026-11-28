@@ -90,7 +90,7 @@
     "spend": "Belanja pasar",
     "lab_cost": "Kos test Lab",
     "net": "Untung bersih",
-    "waste": "🗑️ Bahan luput hari ni: RM{n} (dah dibayar hari lain)",
+    "waste": "Bahan luput hari ni: RM{n} (dah dibayar hari lain)",
     "missed": "😢 Terlepas {n} jualan ({nama} habis jam {t})",
     "missed_plain": "😢 Terlepas {n} jualan",
     "teaser_head": "📣 ESOK ({hari}):",
@@ -101,10 +101,10 @@
       "lori_pasar_lambat": "Lori pasar lambat... stok Pasar Borong sikit."
     },
     "market_today": {
-      "jeti_tangkapan_besar": "📣 Jeti: tangkapan besar!",
-      "durian_runtuh": "📣 Durian runtuh!",
-      "harga_susu_naik": "📣 Harga susu naik!",
-      "lori_pasar_lambat": "📣 Lori lambat, stok sikit"
+      "jeti_tangkapan_besar": "Jeti: ikan banyak!",
+      "durian_runtuh": "Durian runtuh!",
+      "harga_susu_naik": "Harga susu naik!",
+      "lori_pasar_lambat": "Lori lambat!"
     }
   },
 
@@ -137,12 +137,12 @@
     "lab_hint": "Pilih bahan, kemudian tekan TEST!",
     "market_title": "🏪 PASAR BORONG",
     "market_topbar": "{hari} {n} · {minggu}  RM{duit}  📦{stor}/{max}",
-    "market_deal": "✨ TAWARAN: {nama} −{pct}%",
+    "market_deal": "TAWARAN: {nama} −{pct}%",
     "market_waste": "🗑️ Luput pagi ni: {senarai} (rugi RM{n})",
     "market_price": "RM{harga}",
     "market_stock": "ada {n}",
     "market_owned": "Stor ×{n}",
-    "market_expiring": "⚠️{n} akhir hari ni",
+    "market_expiring": "{n} akhir hari ni",
     "market_closed": "Ada: {hari}",
     "market_sold_out": "Habis",
     "market_in_cart": "+{n} troli",

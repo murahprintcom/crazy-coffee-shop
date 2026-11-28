@@ -6,6 +6,7 @@ import { fmt, pick } from '../core/text';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
 import { PALETTE, hex } from '../ui/palette';
+import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
 
 const W = 270;
@@ -52,7 +53,12 @@ export class SummaryScene extends Phaser.Scene {
     this.add.rectangle(14, this.y - 1, W - 28, 1, hex(PALETTE.brown1)).setOrigin(0, 0);
     this.y += 2;
     this.money(t.day('net'), (m.net < 0 ? '−' : '') + rm(Math.abs(m.net)), m.net >= 0 ? PALETTE.green3 : PALETTE.red2, true);
-    if (m.waste > 0) this.line(t.day('waste', { n: m.waste.toFixed(2) }), PALETTE.redLight);
+    if (m.waste > 0) {
+      // Bahan "reput" bergoyang sikit
+      const rot = this.add.image(18, this.y + 5, 'ui', frame(this, 'ui', 'rot'));
+      this.tweens.add({ targets: rot, angle: 12, duration: 300, yoyo: true, repeat: -1 });
+      this.line(t.day('waste', { n: m.waste.toFixed(2) }), PALETTE.redLight, 26);
+    }
 
     // Jualan terlepas sebab HABIS
     if (r.missed > 0) {
@@ -117,8 +123,8 @@ export class SummaryScene extends Phaser.Scene {
     });
   }
 
-  private line(text: string, color: string): void {
-    const obj = makeText(this, 14, this.y, text, { fontSize: FONT.normal, color, wordWrapWidth: W - 28 });
+  private line(text: string, color: string, x = 14): void {
+    const obj = makeText(this, x, this.y, text, { fontSize: FONT.normal, color, wordWrapWidth: W - 28 });
     this.y += obj.height + 3;
   }
 
