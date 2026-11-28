@@ -38,6 +38,7 @@
     "makcik_majlis": {"shareMult": {"makcik": 2}},
     "mat_motor_konvoi": {"shareMult": {"mat_motor": 2}}
   },
+  "revealTier": {"SSS": "high", "SS": "high", "S": "high", "A": "high", "B": "mid", "C": "mid", "D": "low", "F": "low"},
   "dayLengthSeconds": 60,
   "daySpeedOptions": [1, 2, 4]
 }

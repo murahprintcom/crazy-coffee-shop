@@ -162,6 +162,8 @@ export interface EconomyData {
   viralRoast: { hypeMult: number; days: number; reputationHit: number };
   menuMaxDrinks: number;
   menuMinDrinks: number;
+  /** Jenis animasi keputusan Lab ikut gred. */
+  revealTier: Record<string, RevealTier>;
   dayLengthSeconds: number;
   daySpeedOptions: number[];
   dayEvents: Record<string, DayEvent>;
@@ -247,7 +249,12 @@ export interface CustomersData {
   customers: CustomerType[];
 }
 
+export type RevealTier = 'high' | 'mid' | 'low';
+
 export interface TextData {
+  lab_drama: string[];
+  lab_reveal: Record<RevealTier, string[]>;
+  lab_skip_hint: string;
   ui: Record<string, unknown> & { bentuk: Record<Bentuk, string> };
   barista_reaction: Record<string, string[]>;
   radar: Record<string, string[]>;

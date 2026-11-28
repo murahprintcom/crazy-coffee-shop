@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
-import { setupCamera } from '../ui/view';
+import { VIEW, setupCamera } from '../ui/view';
 import { addToMenu } from '../core/economy';
 import { unitsOf } from '../core/inventory';
 import { type LabOutcome, labTestCost, missingStock, runLabTest, testsLeft } from '../core/lab';
 import { type Grade, normRecipe, recipeId } from '../core/recipe';
-import { type SfxName, isSoundOn, playSfx, setSoundOn } from '../audio/sfx';
+import { isSoundOn, playSfx, setSoundOn } from '../audio/sfx';
 import type { Bentuk, Ingredient, RecipeKey } from '../data/types';
 import { type GameContext, type LabPick, getContext } from '../game';
 import { Button } from '../ui/Button';
@@ -16,14 +16,18 @@ import { FONT, makeText } from '../ui/text';
 import { toast } from '../ui/toast';
 
 // Masa animasi UI (ms)
-const ANIM = { bar: 600, shake: 200, flash: 300, stir: 700, drink: 400, pause: 500 };
+const ANIM = { bar: 600, shake: 200, flash: 300, stir: 1300, drink: 450, pause: 750, dramaIn: 300, dramaText: 420, celebrate: 2600 };
+/** Zoom kamera masa babak dramatik (× zoom asal). */
+const DRAMA_ZOOM = 1.4;
+/** Kelajuan bila pemain tekan skrin untuk cepatkan babak. */
+const SKIP_SPEED = 4;
+/** Warna belon & reben (palette sahaja). */
+const PARTY = ['red', 'yellow', 'lime', 'teal', 'pink', 'purple', 'orange', 'blue'] as const;
 const CUP_X = 120;
 const BARISTA_X = 220;
 
 /** Reaksi barista ikut gred (ART-DIRECTION §4). */
 const MOOD: Record<Grade, string> = { SSS: 'sss', SS: 'good', S: 'good', A: 'good', B: 'ok', C: 'confused', D: 'confused', F: 'sick' };
-/** Bunyi ikut gred. */
-const GRADE_SFX: Partial<Record<Grade, SfxName>> = { SSS: 'good', SS: 'good', S: 'good', A: 'good', D: 'bad', F: 'bad' };
 const W = 270;
 const BAR_W = 150;
 // Kedudukan menegak (portrait 270x480), atas ke bawah
@@ -71,6 +75,9 @@ export class LabScene extends Phaser.Scene {
   private radarMsg!: Phaser.GameObjects.Text;
   private reaction!: Phaser.GameObjects.Text;
   private busy = false;
+  /** Objek babak dramatik (dibuang bila keputusan keluar). */
+  private drama: Phaser.GameObjects.GameObject[] = [];
+  private dramaTimer: Phaser.Time.TimerEvent | null = null;
 
   constructor() {
     super('Lab');
@@ -84,6 +91,10 @@ export class LabScene extends Phaser.Scene {
     this.pickers = [];
     this.radarBoxes = [];
     this.busy = false;
+    this.drama = [];
+    this.dramaTimer = null;
+    this.time.timeScale = 1;
+    this.tweens.timeScale = 1;
     setupCamera(this);
     this.add.image(0, Y.topBar, 'bg_lab', 0).setOrigin(0, 0);
 
@@ -307,23 +318,175 @@ export class LabScene extends Phaser.Scene {
     this.reaction.setText('...');
     this.sparkle.setVisible(false).stop();
     this.setRadarIdle();
+    this.startDrama();
     this.barista.play('barista_stir');
     playSfx(this.pick.bentuk === 'blended' ? 'blender' : 'pour');
+    playSfx('drumroll');
     this.time.delayedCall(ANIM.stir, () => {
       this.barista.stop().setFrame(frame(this, 'barista', 'drink'));
       playSfx('drink');
     });
     this.time.delayedCall(ANIM.stir + ANIM.drink + ANIM.pause, () => {
+      this.endDrama();
       this.barista.setFrame(frame(this, 'barista', 'react_' + MOOD[result.gred]));
       this.showBars(out);
     });
   }
 
+  // ---------------------------------------------------------------- babak dramatik
+
+  /** Lampu malap, kamera zoom ke cawan & barista, cawan bergegar, teks debar. Tekan skrin = cepat. */
+  private startDrama(): void {
+    const t = this.ctx.texts;
+    const cam = this.cameras.main;
+    const focusX = (CUP_X + BARISTA_X) / 2;
+    const focusY = Y.table - 14;
+    const shade = this.add.rectangle(0, 0, W, 480, hex(PALETTE.uiDark), 0).setOrigin(0, 0).setDepth(8).setInteractive();
+    this.tweens.add({ targets: shade, fillAlpha: 0.7, duration: ANIM.dramaIn });
+    // Barista & cawan di atas bayang (macam lampu sorot)
+    [this.barista, this.cupLiquid, this.cupTopping, this.cupFront, this.sparkle].forEach((o) => o.setDepth(9));
+    const spot = this.add.ellipse(focusX, focusY + 4, 150, 24, hex(PALETTE.yellowLight), 0.12).setDepth(8.5);
+    // Jangan tunjuk kawasan kosong di atas dunia: pusat sekurang-kurangnya separuh tinggi pandangan
+    cam.pan(focusX, Math.max(focusY + 20, VIEW.H / 2 / DRAMA_ZOOM), ANIM.dramaIn, 'Sine.easeInOut');
+    cam.zoomTo(VIEW.ZOOM * DRAMA_ZOOM, ANIM.dramaIn, 'Sine.easeInOut');
+
+    // Teks debar bertukar-tukar
+    const lines = t.data.lab_drama;
+    const text = makeText(this, focusX, focusY + 34, lines[0], { fontSize: FONT.big, bold: true, color: PALETTE.yellowLight })
+      .setOrigin(0.5)
+      .setDepth(10);
+    let k = 0;
+    this.dramaTimer = this.time.addEvent({
+      delay: ANIM.dramaText,
+      loop: true,
+      callback: () => {
+        k = (k + 1) % lines.length;
+        text.setText(lines[k]).setScale(1.25);
+        this.tweens.add({ targets: text, scale: 1, duration: 160 });
+      },
+    });
+    const hint = makeText(this, focusX, focusY + 54, t.data.lab_skip_hint, { fontSize: FONT.small, color: PALETTE.tan }).setOrigin(0.5).setDepth(10);
+    // Cawan bergegar
+    this.tweens.add({ targets: [this.cupLiquid, this.cupTopping, this.cupFront], x: CUP_X + 1, duration: 50, yoyo: true, repeat: -1 });
+    // Tekan skrin untuk cepatkan
+    shade.once('pointerdown', () => {
+      this.time.timeScale = SKIP_SPEED;
+      this.tweens.timeScale = SKIP_SPEED;
+      hint.setVisible(false);
+    });
+    this.drama = [shade, spot, text, hint];
+  }
+
+  /** Keluar dari babak dramatik: kilat, dentuman, kamera balik. */
+  private endDrama(): void {
+    const cam = this.cameras.main;
+    this.dramaTimer?.remove();
+    this.dramaTimer = null;
+    this.time.timeScale = 1;
+    this.tweens.timeScale = 1;
+    this.tweens.killTweensOf([this.cupLiquid, this.cupTopping, this.cupFront]);
+    [this.cupLiquid, this.cupTopping, this.cupFront].forEach((o) => o.setX(CUP_X));
+    this.drama.forEach((o) => o.destroy());
+    this.drama = [];
+    [this.barista, this.cupLiquid, this.cupTopping, this.cupFront, this.sparkle].forEach((o) => o.setDepth(0));
+    cam.pan(W / 2, 240, 250, 'Sine.easeOut');
+    cam.zoomTo(VIEW.ZOOM, 250, 'Sine.easeOut');
+    cam.flash(ANIM.flash, 255, 255, 255);
+    playSfx('crash');
+  }
+
+  // ---------------------------------------------------------------- animasi keputusan
+
+  /** Cop gred besar di tengah skrin. */
+  private gradeStamp(gred: Grade): void {
+    const color = PALETTE[GRADE_COLOR[gred]];
+    const stamp = makeText(this, W / 2, 120, gred, { fontSize: FONT.huge, bold: true, color }).setOrigin(0.5).setDepth(14).setScale(5).setAlpha(0);
+    stamp.setStroke(PALETTE.outline, 4);
+    this.tweens.add({ targets: stamp, scale: 2.4, alpha: 1, duration: 260, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: stamp, alpha: 0, y: 100, delay: 1300, duration: 400, onComplete: () => stamp.destroy() });
+  }
+
+  /** Babak selepas keputusan ikut gred: parti (tinggi), biasa (sederhana), hujan (rendah). */
+  private celebrate(gred: Grade): void {
+    const tier = this.ctx.economy.revealTier[gred] ?? 'mid';
+    const lines = this.ctx.texts.data.lab_reveal[tier];
+    const msg = lines[Math.floor(Math.random() * lines.length)];
+    const faceKey = tier === 'high' ? 'face_happy' : tier === 'mid' ? 'face_meh' : 'face_sad';
+    const msgColor = tier === 'high' ? PALETTE.yellow : tier === 'mid' ? PALETTE.cream : PALETTE.blueLight;
+    const tmp: Phaser.GameObjects.GameObject[] = [];
+    const later = (ms: number) => this.time.delayedCall(ms, () => tmp.forEach((o) => o.destroy()));
+
+    // Muka besar + ayat
+    const face = this.add.image(W / 2, 170, 'fx', frame(this, 'fx', faceKey)).setDepth(13).setScale(0);
+    const text = makeText(this, W / 2, 206, msg, { fontSize: FONT.big, bold: true, color: msgColor }).setOrigin(0.5).setDepth(13).setAlpha(0);
+    text.setStroke(PALETTE.outline, 3);
+    tmp.push(face, text);
+    this.tweens.add({ targets: face, scale: 3, duration: 380, delay: 250, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: text, alpha: 1, duration: 250, delay: 400 });
+    this.tweens.add({ targets: [face, text], alpha: 0, delay: ANIM.celebrate - 500, duration: 450 });
+
+    if (tier === 'high') {
+      playSfx('fanfare');
+      // Muka melompat-lompat, barista lompat
+      this.tweens.add({ targets: face, y: 160, duration: 220, yoyo: true, repeat: 4, delay: 650 });
+      this.tweens.add({ targets: this.barista, y: this.barista.y - 6, duration: 160, yoyo: true, repeat: 3 });
+      // Belon naik dari bawah
+      for (let i = 0; i < 12; i++) {
+        const b = this.add
+          .image(10 + Math.random() * (W - 20), 500 + Math.random() * 60, 'fx', frame(this, 'fx', 'balloon'))
+          .setDepth(12)
+          .setScale(1.5 + Math.random())
+          .setTint(hex(PALETTE[PARTY[i % PARTY.length]]));
+        tmp.push(b);
+        this.tweens.add({ targets: b, y: -40, duration: 1800 + Math.random() * 900, delay: i * 70, ease: 'Sine.easeOut' });
+        this.tweens.add({ targets: b, x: b.x + (Math.random() < 0.5 ? -14 : 14), duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      }
+      // Reben jatuh dari atas
+      for (let i = 0; i < 16; i++) {
+        const r = this.add
+          .image(Math.random() * W, -20 - Math.random() * 80, 'fx', frame(this, 'fx', 'ribbon'))
+          .setDepth(12)
+          .setTint(hex(PALETTE[PARTY[(i + 3) % PARTY.length]]));
+        tmp.push(r);
+        this.tweens.add({ targets: r, y: 300 + Math.random() * 180, angle: (Math.random() - 0.5) * 540, duration: 1600 + Math.random() * 900, ease: 'Quad.easeIn' });
+      }
+      later(ANIM.celebrate + 800);
+    } else if (tier === 'mid') {
+      playSfx('meh');
+      // Beberapa bintang kecil keliling cawan
+      for (let i = 0; i < 4; i++) {
+        const s = this.add.image(CUP_X + (i - 1.5) * 16, Y.table - 30, 'fx', frame(this, 'fx', 'star')).setDepth(12).setScale(0);
+        tmp.push(s);
+        this.tweens.add({ targets: s, scale: 0.8, y: s.y - 12, duration: 300, delay: 200 + i * 120, yoyo: true, hold: 300 });
+      }
+      later(ANIM.celebrate);
+    } else {
+      playSfx('sad');
+      if (gred === 'F') this.cameras.main.shake(ANIM.shake * 2, 0.012);
+      // Langit kelabu + awan hujan atas barista
+      const grey = this.add.rectangle(0, 0, W, 480, hex(PALETTE.greyDark), 0).setOrigin(0, 0).setDepth(11);
+      this.tweens.add({ targets: grey, fillAlpha: 0.45, duration: 300, yoyo: true, hold: ANIM.celebrate - 700 });
+      const cloud = this.add.image(BARISTA_X, -20, 'fx', frame(this, 'fx', 'cloud')).setDepth(12).setScale(2.5);
+      tmp.push(grey, cloud);
+      this.tweens.add({ targets: cloud, y: Y.table - 62, duration: 400, ease: 'Back.easeOut' });
+      // Titis hujan jatuh berulang
+      const rain = this.time.addEvent({
+        delay: 70,
+        repeat: Math.floor((ANIM.celebrate - 600) / 70),
+        callback: () => {
+          const d = this.add.image(BARISTA_X - 18 + Math.random() * 36, Y.table - 52, 'fx', frame(this, 'fx', 'drop')).setDepth(12);
+          this.tweens.add({ targets: d, y: Y.table + 2, duration: 380, onComplete: () => d.destroy() });
+        },
+      });
+      this.time.delayedCall(ANIM.celebrate, () => rain.remove());
+      later(ANIM.celebrate + 200);
+    }
+  }
+
   private showBars(out: LabOutcome): void {
     const t = this.ctx.texts;
     const { result } = out;
-    const sfx = GRADE_SFX[result.gred];
-    if (sfx && !out.discovery) playSfx(sfx);
+    this.gradeStamp(result.gred);
     this.tweens.addCounter({
       from: 0,
       to: 1,
@@ -343,6 +506,7 @@ export class LabScene extends Phaser.Scene {
         if (result.gred === 'F' || result.gred === 'SSS') this.cameras.main.shake(ANIM.shake, 0.01);
         if (result.gred === 'SSS') this.sparkle.setVisible(true).play('cup_sparkle');
         if (out.discovery) this.showDiscovery(out);
+        else this.celebrate(result.gred);
 
         this.toast(t.ui('mi_gained', { n: out.miGained }), PALETTE.teal);
         out.newAchievements.forEach((a, i) =>

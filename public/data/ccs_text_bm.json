@@ -23,6 +23,14 @@
     "habis": ["HABIS?! Aku datang jauh-jauh ni... 😢", "Alaa, yang tu dah habis ke bang?", "Kawan aku cakap sedap, tapi dah habis pulak.", "Esok sediakan banyak sikit bos!"]
   },
 
+  "lab_drama": ["Kacau... kacau...", "Bau dia... hmm...", "Rasa dulu...", "Debar...", "Jeng... jeng... JENG!"],
+  "lab_reveal": {
+    "high": ["YEAYYY! 🎉", "SEDAPNYAAA! 🎊", "MENANG BESAR! 🥳", "POWER GILA! 🎉"],
+    "mid": ["Boleh la... 🙂", "Hmm, okay je.", "Tak teruk, tak hebat."],
+    "low": ["Alamak... 😭", "Aduhhh... 🤢", "Gagal teruk... 💀", "Hujan di hati... 🌧️"]
+  },
+  "lab_skip_hint": "(tekan untuk cepat)",
+
   "radar": {
     "0": ["Jauh lagi... cuba arah lain.", "Radar senyap. Langsung tak dekat."],
     "1": ["Ada bau-bau sikit... 🔍", "Ada yang kena. Teruskan!"],

@@ -35,6 +35,7 @@ export class SlotPicker {
   private readonly icons: Button[] = [];
   private readonly images: Phaser.GameObjects.Image[] = [];
   private readonly counts: Phaser.GameObjects.Text[] = [];
+  private readonly locks: Phaser.GameObjects.Text[] = [];
   /** Bilangan unit dalam stor (null = tak papar). */
   countOf: ((id: string) => number) | null = null;
   private readonly prev: Button;
@@ -82,14 +83,37 @@ export class SlotPicker {
       this.icons.push(btn);
       this.images.push(scene.add.image(cx + ICON / 2, y + 12, 'ingredients', 0));
       this.counts.push(makeText(scene, cx + ICON - 1, y + 1, '', { fontSize: FONT.small, color: PALETTE.cream, bold: true }).setOrigin(1, 0).setDepth(2));
+      this.locks.push(makeText(scene, cx + 1, y, '🔒', { fontSize: FONT.small }).setDepth(2).setVisible(false));
       cx += ICON + GAP;
     }
     this.next = new Button(scene, cx, y, ICON, ICON, '▶', () => this.turn(1), { fill: PALETTE.brown1 });
     this.render();
   }
 
+  /** Mod banyak pilihan: bahan dipilih dikunci di depan baris, sentiasa nampak bila selak. */
+  private get pinned(): boolean {
+    return this.max > 1;
+  }
+
+  /** Senarai yang diselak (mod kunci: tanpa bahan yang dah dikunci). */
+  private get browse(): (Ingredient | null)[] {
+    return this.pinned ? this.items.filter((i) => !i || !this.chosen.includes(i.id)) : this.items;
+  }
+
+  /** Bilangan petak untuk diselak (mod kunci: tolak petak yang dikunci). */
+  private get freeSlots(): number {
+    return this.pinned ? Math.max(1, this.perPage - this.chosen.length) : this.perPage;
+  }
+
   get pageCount(): number {
-    return Math.ceil(this.items.length / this.perPage);
+    return Math.max(1, Math.ceil(this.browse.length / this.freeSlots));
+  }
+
+  /** Apa yang ada dalam setiap petak sekarang: bahan dikunci dulu, kemudian halaman semasa. */
+  private get view(): { ing: Ingredient | null; locked: boolean }[] {
+    const lockedIngs = this.pinned ? this.chosen.map((id) => this.items.find((i) => i?.id === id) ?? null).filter((i): i is Ingredient => i !== null) : [];
+    const page = this.browse.slice(this.page * this.freeSlots, (this.page + 1) * this.freeSlots);
+    return [...lockedIngs.map((ing) => ({ ing, locked: true })), ...page.map((ing) => ({ ing, locked: false }))];
   }
 
   /** Id bahan yang dipilih (kosong = tiada / belum pilih). */
@@ -106,8 +130,12 @@ export class SlotPicker {
   select(ids: string[]): void {
     this.chosen = ids.slice(0, this.max);
     const first = this.chosen[0] ?? (this.opts.noneLabel ? NONE : null);
-    const idx = first === null ? -1 : this.items.findIndex((i) => (i?.id ?? NONE) === first);
-    if (idx >= 0) this.page = Math.floor(idx / this.perPage);
+    if (this.pinned) {
+      this.page = 0;
+    } else {
+      const idx = first === null ? -1 : this.items.findIndex((i) => (i?.id ?? NONE) === first);
+      if (idx >= 0) this.page = Math.floor(idx / this.perPage);
+    }
     this.render();
   }
 
@@ -117,9 +145,9 @@ export class SlotPicker {
   }
 
   private pickSlot(i: number): void {
-    const idx = this.page * this.perPage + i;
-    if (idx >= this.items.length) return;
-    const ing = this.items[idx];
+    const cell = this.view[i];
+    if (!cell) return;
+    const ing = cell.ing;
     if (!ing) {
       // Petak "tiada"
       this.chosen = [];
@@ -133,6 +161,8 @@ export class SlotPicker {
     } else {
       this.chosen = [...this.chosen, ing.id];
     }
+    // Mod kunci: jumlah petak bebas berubah, jaga halaman dalam julat
+    this.page = Math.min(this.page, this.pageCount - 1);
     this.render();
     this.onChange(this.selected);
   }
@@ -140,17 +170,19 @@ export class SlotPicker {
   private render(): void {
     // Mod banyak pilihan: label tunjuk bilangan dipilih (cth "FLAVOUR 2/3")
     this.labelText.setText(this.max > 1 ? `${this.label}\n${this.chosen.length}/${this.max}` : this.label);
+    const view = this.view;
     this.icons.forEach((btn, i) => {
-      const idx = this.page * this.perPage + i;
+      const cell = view[i];
       const img = this.images[i];
       const count = this.counts[i];
-      if (idx >= this.items.length) {
+      this.locks[i].setVisible(cell?.locked === true);
+      if (!cell) {
         btn.setVisible(false);
         img.setVisible(false);
         count.setVisible(false);
         return;
       }
-      const ing = this.items[idx];
+      const ing = cell.ing;
       if (!ing) {
         const sel = this.chosen.length === 0;
         btn.setVisible(true).setFill(sel ? PALETTE.brownLight : PALETTE.brown).setText(this.opts.noneLabel ?? '').setSelected(sel);

@@ -5,6 +5,7 @@ import { CUP_H, CUP_W, cupFrames } from './cups.ts';
 import { INGREDIENT_IDS, INGREDIENT_SIZE, ingredientIcon } from './ingredients.ts';
 import { UI_SIZE, labBackground, marketBackground, shopBackground, uiFrames } from './ui.ts';
 import { LOGO_SIZE, logoFrames, upgradeIconFrames } from './league.ts';
+import { FX_SIZE, fxFrames } from './fx.ts';
 
 export { BARISTA_MOODS };
 
@@ -25,6 +26,7 @@ export function buildAllSheets(): Sheet[] {
     { key: 'ui', frameW: UI_SIZE, frameH: UI_SIZE, frames: uiFrames() },
     { key: 'logos', frameW: LOGO_SIZE, frameH: LOGO_SIZE, frames: logoFrames() },
     { key: 'upgrade_icons', frameW: LOGO_SIZE, frameH: LOGO_SIZE, frames: upgradeIconFrames() },
+    { key: 'fx', frameW: FX_SIZE, frameH: FX_SIZE, frames: fxFrames() },
     { key: 'bg_lab', frameW: lab.w, frameH: lab.h, frames: [{ name: 'bg', canvas: lab }] },
     { key: 'bg_shop', frameW: shop.w, frameH: shop.h, frames: [{ name: 'bg', canvas: shop }] },
     { key: 'bg_market', frameW: market.w, frameH: market.h, frames: [{ name: 'bg', canvas: market }] },

@@ -181,6 +181,21 @@
         "papan_tanda"
       ]
     },
+    "fx": {
+      "file": "fx.png",
+      "frameW": 16,
+      "frameH": 16,
+      "frames": [
+        "balloon",
+        "ribbon",
+        "star",
+        "cloud",
+        "drop",
+        "face_happy",
+        "face_meh",
+        "face_sad"
+      ]
+    },
     "bg_lab": {
       "file": "bg_lab.png",
       "frameW": 270,
