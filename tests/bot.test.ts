@@ -70,3 +70,27 @@ describe('Bot 28 hari: liga & upgrade (SPEC Prototype 3 §10)', () => {
     expect(log.filter((d) => d.weekRank !== null)).toHaveLength(4);
   });
 });
+
+describe('Bot 28 hari: App Riuh (SPEC Prototype 4 §10)', () => {
+  it('viral ~1-2 kali seminggu, hype tak melekat di maksimum, influencer tak bankrapkan, naik liga masih munasabah', () => {
+    let viral = 0;
+    let days = 0;
+    let hype = 0;
+    let promoted = 0;
+    for (const seed of SEEDS) {
+      const log = runBot({ kind: 'bijak', cups: 10 }, seed, 28, 3, { upgrades: true, influencerEvery: 5 });
+      for (const d of log) expect(d.money).toBeGreaterThanOrEqual(0);
+      viral += log.filter((d) => d.viral).length;
+      days += log.length;
+      hype += log[27].hype;
+      const p = log.find((d) => d.promoted);
+      if (p && p.day <= 14) promoted++;
+    }
+    const perWeek = (viral / days) * 7;
+    if (report) console.log('viral/minggu', perWeek.toFixed(2), 'hype hari28', (hype / SEEDS.length).toFixed(1), 'naik<=14', promoted);
+    expect(perWeek).toBeGreaterThan(0.5);
+    expect(perWeek).toBeLessThan(2.5);
+    expect(hype / SEEDS.length).toBeLessThan(80);
+    expect(promoted).toBeLessThanOrEqual(SEEDS.length * 0.8);
+  });
+});

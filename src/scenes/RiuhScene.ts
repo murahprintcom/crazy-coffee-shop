@@ -20,6 +20,7 @@ export class RiuhScene extends Phaser.Scene {
   private backTo = 'Lab';
   private page = 0;
   private dynamic: Phaser.GameObjects.GameObject[] = [];
+  private timers: Phaser.Time.TimerEvent[] = [];
   private pageText!: Phaser.GameObjects.Text;
   private prevBtn!: Button;
   private nextBtn!: Button;
@@ -38,6 +39,7 @@ export class RiuhScene extends Phaser.Scene {
     this.backTo = data?.from ?? 'Lab';
     this.sys.settings.data = {};
     this.dynamic = [];
+    this.timers = [];
     this.page = 0;
     const s = this.ctx.state;
     const R = this.ctx.texts.data.riuh;
@@ -101,6 +103,8 @@ export class RiuhScene extends Phaser.Scene {
   private render(): void {
     this.dynamic.forEach((o) => o.destroy());
     this.dynamic = [];
+    this.timers.forEach((e) => e.remove());
+    this.timers = [];
     const posts = this.ctx.state.riuh.posts;
     const pages = Math.max(1, Math.ceil(posts.length / PER_PAGE));
     this.pageText.setText(this.ctx.texts.ui('page', { a: this.page + 1, b: pages }));
@@ -115,12 +119,13 @@ export class RiuhScene extends Phaser.Scene {
     }
     posts.slice(this.page * PER_PAGE, (this.page + 1) * PER_PAGE).forEach((p, i) => {
       const fresh = this.page * PER_PAGE + i < this.freshCount;
-      this.card(p, Y.feed + i * CARD, fresh);
+      this.card(p, Y.feed + i * CARD, fresh, i);
     });
   }
 
   /** Satu kad post: avatar, nama samaran, ayat, like, lencana VIRAL. */
-  private card(p: Post, y: number, fresh: boolean): void {
+  private card(p: Post, y: number, fresh: boolean, index: number): void {
+    const first = this.dynamic.length;
     const t = this.ctx.texts;
     const R = t.data.riuh;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => {
@@ -131,7 +136,12 @@ export class RiuhScene extends Phaser.Scene {
     const negative = this.ctx.riuh.negativeKinds.includes(p.kind) || p.kind === 'influencer_bad';
     const fill = p.viral ? PALETTE.purpleDark : negative ? PALETTE.redDark : rival ? PALETTE.tealDark : PALETTE.brownDark;
     const bg = add(this.add.rectangle(12, y, W - 24, CARD - 4, hex(fill)).setOrigin(0, 0));
-    if (p.viral) bg.setStrokeStyle(2, hex(PALETTE.pink));
+    if (p.viral) {
+      // Bingkai berkilau: tukar warna pink <-> kuning
+      bg.setStrokeStyle(2, hex(PALETTE.pink));
+      let on = false;
+      this.timers.push(this.time.addEvent({ delay: 300, loop: true, callback: () => bg.active && bg.setStrokeStyle(2, hex((on = !on) ? PALETTE.yellow : PALETTE.pink)) }));
+    }
 
     // Avatar: logo rival, bintang untuk influencer, atau sprite customer
     if (rival) {
@@ -151,13 +161,30 @@ export class RiuhScene extends Phaser.Scene {
     const lines = R.posts[p.kind] ?? [''];
     const body = lines[p.text % lines.length].replace('{nama}', p.drinkId ? this.ctx.drinkName(p.drinkId) : '');
     add(makeText(this, 42, y + 25, body, { fontSize: FONT.small, color: negative ? PALETTE.redLight : PALETTE.lightYellow, wordWrapWidth: W - 64 }));
-    add(makeText(this, W - 18, y + CARD - 9, R.likes.replace('{n}', fmtLikes(p.likes)), { fontSize: FONT.small, color: PALETTE.pinkLight }).setOrigin(1, 1));
+    const likes = add(makeText(this, W - 18, y + CARD - 9, R.likes.replace('{n}', fmtLikes(p.likes)), { fontSize: FONT.small, color: PALETTE.pinkLight }).setOrigin(1, 1));
+    // Post baru: like "naik" dari 0
+    if (fresh) {
+      this.tweens.addCounter({
+        from: 0,
+        to: p.likes,
+        duration: 900,
+        delay: 150 + index * 80,
+        ease: 'Cubic.easeOut',
+        onUpdate: (tw) => likes.active && likes.setText(R.likes.replace('{n}', fmtLikes(Math.round(tw.getValue() ?? 0)))),
+      });
+    }
 
     if (p.viral) {
       const badge = add(makeText(this, W - 18, y + 4, R.viral_badge, { fontSize: FONT.small, bold: true, color: PALETTE.yellow }).setOrigin(1, 0));
       this.tweens.add({ targets: badge, alpha: 0.35, duration: 380, yoyo: true, repeat: -1 });
     } else if (fresh) {
       add(makeText(this, W - 18, y + 4, t.ui('riuh_new'), { fontSize: FONT.small, bold: true, color: PALETTE.limeLight }).setOrigin(1, 0));
+    }
+    // Kad meluncur masuk satu-satu
+    for (const o of this.dynamic.slice(first) as unknown as { x: number }[]) {
+      const x0 = o.x;
+      o.x = x0 + W;
+      this.tweens.add({ targets: o, x: x0, duration: 260, delay: index * 60, ease: 'Cubic.easeOut' });
     }
   }
 }

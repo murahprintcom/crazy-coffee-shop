@@ -13,6 +13,8 @@ import type { Bentuk, CustomersData, EconomyData, IngredientsData, LeagueData, M
 import { dayPoints, leagueDayEnd } from '../src/core/league';
 import { weekdayOf } from '../src/core/market';
 import { buyUpgrade, effectiveMarket, hypeDecayMult, nextLevel, visitorMult } from '../src/core/upgrades';
+import { type PostKind, addRivalPosts, buyInfluencer, riuhDayEnd, riuhVisitorMult } from '../src/core/riuh';
+import type { RiuhData, TextData } from '../src/data/types';
 
 const readJson = <T>(rel: string): T => JSON.parse(readFileSync(resolve(__dirname, '..', rel), 'utf8')) as T;
 
@@ -22,6 +24,10 @@ export const mkt = readJson<MarketData>('public/data/ccs_market.json');
 export const customers = readJson<CustomersData>('public/data/ccs_customers.json');
 export const league = readJson<LeagueData>('public/data/ccs_league.json');
 export const upgradesData = readJson<UpgradesData>('public/data/ccs_upgrades.json');
+export const riuhData = readJson<RiuhData>('public/data/ccs_riuh.json');
+const textData = readJson<TextData>('public/data/ccs_text_bm.json');
+const handleCounts = Object.fromEntries(Object.entries(textData.riuh.handles).map(([k, v]) => [k, v.length]));
+const textCounts = Object.fromEntries(Object.entries(textData.riuh.posts).map(([k, v]) => [k, v.length])) as Record<PostKind, number>;
 /** Susunan upgrade yang bot bijak beli dulu. */
 const UPGRADE_PRIORITY = ['kerusi', 'stor', 'papan_tanda', 'peti_sejuk'];
 const ings = data.ingredients;
@@ -53,6 +59,10 @@ export interface BotDay {
   promoted: boolean;
   /** Upgrade dibeli hari ni. */
   bought: string[];
+  /** Riuh hari ni. */
+  posts: number;
+  viral: boolean;
+  influencer: 'good' | 'bad' | null;
 }
 
 /** Resepi terbaik (ikut SEDAP, bukan Viral Roast/Flop) yang boleh dibuat dari stok sekarang. */
@@ -84,6 +94,8 @@ export interface BotOptions {
   upgrades?: boolean;
   /** Duit simpanan yang bot tak sentuh untuk upgrade (RM). */
   reserve?: number;
+  /** Upah influencer bila duit lebih dari harga + simpanan (setiap N hari). */
+  influencerEvery?: number;
 }
 
 export function runBot(strategy: Strategy, seed: number, days: number, menuSize = 3, opts: BotOptions = {}): BotDay[] {
@@ -105,6 +117,9 @@ export function runBot(strategy: Strategy, seed: number, days: number, menuSize 
       const plan = refillPlan(s, s.market, recipes, strategy.cups, byId, M());
       applyPlan(s, s.market, plan, byId, M());
     }
+    if (opts.influencerEvery && d % opts.influencerEvery === opts.influencerEvery - 1 && s.money >= riuhData.influencer.price + (opts.reserve ?? 150)) {
+      buyInfluencer(s, riuhData);
+    }
     const result = simulateDay({
       menu: buildMenuDrinks(s, scorer, econ),
       customers,
@@ -115,11 +130,13 @@ export function runBot(strategy: Strategy, seed: number, days: number, menuSize 
       rng,
       inventory: s.inventory,
       league: s.league.league,
-      visitorMult: visitorMult(s, upgradesData),
+      visitorMult: visitorMult(s, upgradesData) * riuhVisitorMult(s.riuh, riuhData),
     });
     const gained = dayPoints(result, s.tested, league);
     const sum = applyDayEnd(s, result, econ, rng, { hypeDecayMult: hypeDecayMult(s, upgradesData) });
+    const rh = riuhDayEnd(s, result, sum.day, riuhData, handleCounts, textCounts, econ);
     const lg = leagueDayEnd(s.league, gained, sum.day, weekdayOf(sum.day, mkt), s.marketSeed, league, { net: sum.money.net, soldBy: result.soldBy });
+    addRivalPosts(s, sum.day, league.leagues[s.league.league].rivals, lg.newsTomorrow, riuhData, textCounts);
     ensureDayOpen(s, ings, M(), byId);
     // Upgrade: beli yang paling diutamakan kalau duit cukup + simpanan
     const bought: string[] = [];
@@ -150,6 +167,9 @@ export function runBot(strategy: Strategy, seed: number, days: number, menuSize 
       weekRank: lg.week ? lg.week.rank : null,
       promoted: lg.week?.promotedTo != null,
       bought,
+      posts: rh.posts.length,
+      viral: rh.viral !== null && rh.viral.kind !== 'influencer_bad',
+      influencer: rh.influencer ? (rh.influencer.kind === 'influencer_good' ? 'good' : 'bad') : null,
     });
   }
   return log;
