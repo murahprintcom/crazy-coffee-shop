@@ -82,3 +82,7 @@ Kelabu    : #4a4f66 #8b93ad #c9cfe0
 - Semua sprite dijana oleh skrip `scripts/gen-sprites.ts` dari definisi pixel (array huruf → palette), output ke `public/assets/`.
 - Satu fail definisi bagi setiap kumpulan (`ingredients.ts`, `cups.ts`, `characters.ts`), supaya senang ubah satu sprite tanpa sentuh yang lain.
 - Mula dengan **placeholder** (bentuk ringkas + warna betul) untuk semua 36 bahan. Kemas yang paling kerap nampak dulu.
+
+
+## Logo jenama (pengecualian)
+Logo rasmi "Crazy Coffee Shop" (ilustrasi, bukan pixel art) diluluskan Hemsem pada 28 Nov 2026 untuk skrin mula & bahan promosi. Sumber: `docs/brand/ccs_logo_original.jpg`; versi game: `public/assets/brand/logo_title.png` (lihat `docs/brand/README.md`). Hanya logo dikecualikan dari peraturan palette — semua sprite lain kekal pixel art + palette.

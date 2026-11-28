@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { initSfx } from '../audio/sfx';
-import { DATA_FILES } from '../data/load';
+import { BRAND_IMAGES, DATA_FILES } from '../data/load';
 import { initContext } from '../game';
 import { createAnims, preloadSprites } from '../ui/sprites';
 
@@ -15,6 +15,7 @@ export class BootScene extends Phaser.Scene {
       this.load.json(key, path);
     }
     preloadSprites(this);
+    for (const [key, path] of Object.entries(BRAND_IMAGES)) this.load.image(key, path);
   }
 
   create(): void {
