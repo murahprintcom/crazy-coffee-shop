@@ -5,7 +5,8 @@ Game browser 16-bit pixel art: urus kedai kopi di Malaysia dan cipta resepi drin
 Pemilik projek (Hemsem) **bukan programmer**. Terangkan apa yang kau buat dalam bahasa mudah (BM santai), tunjuk cara test, dan jangan anggap dia tahu istilah teknikal.
 
 ## Dokumen utama (baca dulu sebelum mula kerja besar)
-- `docs/SPEC-Prototype2.md` — Prototype 2 ("Pasar & Stok", M7–M12, keputusan Hemsem dalam §12). **Siap 28 Nov 2026**, tinggal playtest di phone sebenar. Prototype seterusnya perlu SPEC baru — jangan buat feature baru tanpa tanya Hemsem.
+- `docs/SPEC-Prototype3.md` — **skop kerja semasa** ("Rival & Liga Taman", M13–M18, keputusan Hemsem dalam §12). Jangan buat feature di luar skop ini tanpa tanya.
+- `docs/SPEC-Prototype2.md` — Prototype 2 ("Pasar & Stok", M7–M12, keputusan Hemsem dalam §12). **Siap 28 Nov 2026** (tinggal playtest di phone sebenar).
 - `docs/SPEC-Prototype1.md` — Prototype 1 (M0–M6, **siap**). Rujukan untuk sistem sedia ada.
 - `docs/GDD.md` — visi penuh game (untuk konteks, bukan untuk dibuat semua sekarang)
 - `docs/Ekonomi-Ketagihan.md` — formula ekonomi & sistem engagement
