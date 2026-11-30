@@ -62,8 +62,10 @@ export class Button {
       .setOrigin(0.5)
       .setStroke(PALETTE.outline, 3);
 
+    // Container: Phaser tambah displayOrigin (= separuh saiz) pada titik sentuh sebelum
+    // semak hitArea, jadi kotak sentuh mesti dianjak w/2, h/2 supaya tepat atas butang.
     this.bg.setInteractive({
-      hitArea: new Phaser.Geom.Rectangle(0, 0, w, h),
+      hitArea: new Phaser.Geom.Rectangle(w / 2, h / 2, w, h),
       hitAreaCallback: Phaser.Geom.Rectangle.Contains,
       useHandCursor: true,
     });
