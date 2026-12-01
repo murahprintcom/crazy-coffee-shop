@@ -47,6 +47,6 @@
     "lanes": 3,
     "hazardChance": 0.2,
     "hazards": ["sarang_tebuan", "ranting"],
-    "gradeByCombo": { "S": 10, "A": 6, "B": 3 }
+    "gradeByCombo": { "S": 8, "A": 5, "B": 2 }
   }
 }

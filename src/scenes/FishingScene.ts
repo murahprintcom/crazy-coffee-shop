@@ -10,7 +10,7 @@ import { frame } from '../ui/sprites';
 import { TOPBAR_TEXT, stickerTopBar } from '../ui/sticker';
 import { FONT, makeText } from '../ui/text';
 import { VIEW, setupCamera } from '../ui/view';
-import { type ForageText, forageText, keepCatch, showForageIntro } from './forageCommon';
+import { type ForageText, flashGold, forageText, keepCatch, showForageIntro } from './forageCommon';
 
 const W = VIEW.W;
 const H = VIEW.H;
@@ -205,7 +205,10 @@ export class FishingScene extends Phaser.Scene {
     this.items.push(item);
     this.lost += keepCatch(this.ctx, item);
     playSfx('splash');
-    if (grade === 'S') this.time.delayedCall(150, () => playSfx('good'));
+    if (grade === 'S') {
+      this.time.delayedCall(150, () => playSfx('good'));
+      flashGold(this);
+    }
     else this.time.delayedCall(150, () => playSfx('drink'));
     this.popCatch(item);
     this.cooldown(pick(this.F.catch_lines[c.id] ?? [''], this.rng), 1.6);

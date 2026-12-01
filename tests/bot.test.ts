@@ -1,7 +1,7 @@
 // M11: bot simulasi 14 hari (SPEC Prototype 2 §11).
 // Laporan penuh: BOT_REPORT=1 npx vitest run tests/bot.test.ts
 import { describe, expect, it } from 'vitest';
-import { econ, runBot } from './bot';
+import { SKILL, econ, runBot } from './bot';
 
 const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
 const report = process.env.BOT_REPORT === '1';
@@ -92,5 +92,36 @@ describe('Bot 28 hari: App Riuh (SPEC Prototype 4 §10)', () => {
     expect(perWeek).toBeLessThan(2.5);
     expect(hype / SEEDS.length).toBeLessThan(80);
     expect(promoted).toBeLessThanOrEqual(SEEDS.length * 0.8);
+  });
+});
+
+describe('Bot 28 hari: Cari Bahan (SPEC Prototype 5 §10)', () => {
+  const seeds = Array.from({ length: 40 }, (_, i) => i + 1);
+  /** Purata untung bersih 28 hari (jumlah net harian, tak kira beli upgrade); gagal kalau mana-mana hari bankrap. */
+  const avgProfit = (forage?: (typeof SKILL)[keyof typeof SKILL]) => {
+    let total = 0;
+    let bonus = 0;
+    for (const seed of seeds) {
+      const log = runBot({ kind: 'bijak', cups: 10 }, seed, 28, 3, { upgrades: true, forageMenu: true, forage });
+      for (const d of log) expect(d.money).toBeGreaterThanOrEqual(0);
+      total += log.reduce((a, d) => a + d.net, 0);
+      bonus += log.reduce((a, d) => a + d.gradeBonus, 0);
+    }
+    return { profit: total / seeds.length, bonus: bonus / seeds.length };
+  };
+
+  it('pemain sederhana untung lebih tapi tak melampau (<= +25%); lemah tak rugi teruk; tiada bankrap', () => {
+    const none = avgProfit();
+    const lemah = avgProfit(SKILL.lemah);
+    const mid = avgProfit(SKILL.sederhana);
+    const pro = avgProfit(SKILL.pro);
+    if (report) console.log('untung 28 hari: tak main', none.profit.toFixed(0), '| lemah', lemah.profit.toFixed(0), '| sederhana', mid.profit.toFixed(0), '| pro', pro.profit.toFixed(0), '| bonus gred sederhana', mid.bonus.toFixed(1), 'pro', pro.bonus.toFixed(1));
+    expect(mid.profit).toBeGreaterThan(none.profit);
+    expect(mid.profit).toBeLessThanOrEqual(none.profit * 1.25);
+    expect(pro.profit).toBeLessThanOrEqual(none.profit * 1.25);
+    expect(lemah.profit).toBeGreaterThan(none.profit * 0.85);
+    // Main elok = gred tinggi = bonus jualan lebih
+    expect(pro.bonus).toBeGreaterThan(mid.bonus);
+    expect(mid.bonus).toBeGreaterThan(lemah.bonus);
   });
 });

@@ -68,10 +68,24 @@ export class HaulScene extends Phaser.Scene {
 
     const value = haulValue(items, this.ctx.ingredientById);
     stickerPanel(this, 8, Y.summary, W - 16, data?.lost ? 50 : 34, PALETTE.purpleDark);
-    makeText(this, W / 2, Y.summary + 16, fmt(F.haul.value, { a: value.toFixed(2), b: L?.cost ?? 0 }), {
+    const valueText = makeText(this, W / 2, Y.summary + 16, fmt(F.haul.value, { a: (0).toFixed(2), b: L?.cost ?? 0 }), {
       fontSize: FONT.small,
       color: value >= (L?.cost ?? 0) ? PALETTE.lime : PALETTE.orangeLight,
     }).setOrigin(0.5);
+    // Nilai naik sikit-sikit lepas semua baris keluar, bunyi duit di hujung
+    if (value > 0) {
+      this.tweens.addCounter({
+        from: 0,
+        to: value,
+        delay: 120 * Math.min(rows.size, MAX_ROWS),
+        duration: 600,
+        onUpdate: (tw) => valueText.setText(fmt(F.haul.value, { a: (tw.getValue() ?? 0).toFixed(2), b: L?.cost ?? 0 })),
+        onComplete: () => {
+          valueText.setText(fmt(F.haul.value, { a: value.toFixed(2), b: L?.cost ?? 0 }));
+          playSfx('cash');
+        },
+      });
+    }
     if (data?.lost) makeText(this, W / 2, Y.summary + 32, fmt(F.haul.lost, { n: data.lost }), { fontSize: FONT.small, color: PALETTE.redLight }).setOrigin(0.5);
 
     stickerBottomBar(this, Y.bottomBar);

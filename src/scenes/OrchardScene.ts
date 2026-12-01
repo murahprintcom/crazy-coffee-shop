@@ -9,7 +9,7 @@ import { frame } from '../ui/sprites';
 import { TOPBAR_TEXT, stickerTopBar } from '../ui/sticker';
 import { FONT, makeText } from '../ui/text';
 import { VIEW, setupCamera } from '../ui/view';
-import { type ForageText, forageText, keepCatch, showForageIntro } from './forageCommon';
+import { type ForageText, flashGold, forageText, keepCatch, showForageIntro } from './forageCommon';
 
 const W = VIEW.W;
 const H = VIEW.H;
@@ -227,6 +227,9 @@ export class OrchardScene extends Phaser.Scene {
     this.items.push(item);
     this.lost += keepCatch(this.ctx, item);
     playSfx(grade === 'S' ? 'good' : 'drink');
+    if (grade === 'S') flashGold(this);
+    // Combo baru capai gred lebih tinggi: umum & denyut teks combo
+    const gradeUp = (grade === 'A' || grade === 'S') && grade !== orchardGrade(this.combo - 1, this.ctx.forage);
     // Gred melompat dari bakul
     const pop = makeText(this, this.basket.x, Y.basket - 16, grade, { fontSize: FONT.big, bold: true, color: PALETTE[ING_GRADE_COLOR[grade]] })
       .setOrigin(0.5)
@@ -234,7 +237,10 @@ export class OrchardScene extends Phaser.Scene {
       .setDepth(11);
     this.tweens.add({ targets: pop, y: pop.y - 24, alpha: 0, duration: 600, onComplete: () => pop.destroy() });
     this.tweens.add({ targets: this.basket, scaleY: 0.8, duration: 60, yoyo: true });
-    if (grade === 'S' || d.id === 'durian') this.say(pick(this.F.catch_lines[d.id!] ?? [''], this.rng), 1200);
+    if (gradeUp) {
+      this.say(fmt(this.F.orchard.grade_up, { g: grade }), 900);
+      this.tweens.add({ targets: this.comboText, scale: 1.4, duration: 90, yoyo: true });
+    } else if (grade === 'S' || d.id === 'durian') this.say(pick(this.F.catch_lines[d.id!] ?? [''], this.rng), 1200);
     this.updateHud();
   }
 

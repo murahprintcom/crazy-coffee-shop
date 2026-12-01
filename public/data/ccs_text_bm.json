@@ -355,7 +355,8 @@
       "sarang_tebuan": "Aduh! Tebuan! 🐝 Combo hilang",
       "ranting": "Kena ranting! Combo hilang",
       "miss": "Terlepas!",
-      "count": "🧺 {n}"
+      "count": "🧺 {n}",
+      "grade_up": "Gred {g} sekarang! 🔥"
     },
     "haul": {
       "title": "🧺 HASIL",

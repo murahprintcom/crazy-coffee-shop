@@ -30,7 +30,7 @@ export type ForageText = GameContext['texts']['data']['forage'] & {
   time_up: string;
   quit: string;
   catch_lines: Record<string, string[]>;
-  orchard: Record<'hint' | 'combo' | 'sarang_tebuan' | 'ranting' | 'miss' | 'count', string>;
+  orchard: Record<'hint' | 'combo' | 'sarang_tebuan' | 'ranting' | 'miss' | 'count' | 'grade_up', string>;
   fishing: Record<'cast' | 'wait' | 'early' | 'bite' | 'miss' | 'escaped', string>;
   haul: Record<'title' | 'empty' | 'value' | 'lost' | 'ok' | 'units', string>;
 };
@@ -96,4 +96,10 @@ export function keepCatch(ctx: GameContext, item: HaulItem): number {
   const { lost } = storeHaul(ctx.state, [item], ctx.ingredientById, ctx.market);
   ctx.save();
   return lost;
+}
+
+/** Kilat kuning sekejap bila dapat gred S. */
+export function flashGold(scene: Phaser.Scene): void {
+  const c = Phaser.Display.Color.HexStringToColor(PALETTE.yellowLight);
+  scene.cameras.main.flash(140, c.red, c.green, c.blue);
 }
