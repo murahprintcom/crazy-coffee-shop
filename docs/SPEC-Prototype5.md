@@ -37,7 +37,7 @@ Tanah Tinggi (petik strawberry/matcha), kebun sendiri, gred ubah SEDAP resepi, a
 
 **Andaian Claude (nilai awal, boleh tukar — bagitahu kalau tak setuju):**
 - a. Pasar **masih jual** bahan Jeti & Kampung macam biasa. Mini-game = pilihan, bukan wajib. Pemain yang tak suka mini-game tetap boleh main.
-- b. Kos: Jeti **RM15**, Kampung **RM10**. Sesi **30 saat**.
+- b. Kos: Jeti **RM8**, Kampung **RM6** (asal RM15/RM10 — diturunkan masa M26 sebab bahan Jeti/Kampung murah, 1 trip cuma bernilai ±RM5–20). Sesi **30 saat**.
 - c. Bonus harga ikut gred: C **−10%**, B **0**, A **+15%**, S **+30%** (purata bahan dalam cawan).
 - d. Tangkapan masuk stor; kalau stor penuh, lebihan dibuang (amaran dulu sebelum main).
 - e. Mini-game boleh **berhenti awal** (butang ✕) — dapat apa yang dah ditangkap, kos tak dipulangkan.
@@ -179,7 +179,7 @@ Tambah ke `GameState`: `forage` = { `lastTrip`: { jeti: hari, kampung: hari } }.
 ## 13. Susunan kerja (milestone)
 Sambung dari P4 (M19–M24):
 1. **M25 Data & teras:** `ccs_forage.json`, gred dalam `Batch`, bonus jualan dalam simulasi hari, `src/core/forage.ts` (kira gred, pilih tangkapan, had & kos) + test. _(Siap 1 Dis 2026. Gred disimpan dalam kelompok stor (tiada = gred Pasar B); simulasi hari kira harga setiap cawan ikut gred bahan dan catat `gradeBonus`; kos trip masuk belanja pasar hari tu; tangkapan masuk stor dengan kos 0 seunit. 16 test baru.)_
-2. **M26 Mini-game Memancing:** `FishingScene` (baling, tunggu, jarum, tap), skrin Hasil.
+2. **M26 Mini-game Memancing:** `FishingScene` (baling, tunggu, jarum, tap), skrin Hasil. _(Siap 1 Dis 2026. Panel pengenalan (kos, status tutup/dah pergi/duit tak cukup, amaran stor); tap awal = ikan lari; jarum lalu bar 3× tanpa tap = ikan lari; setiap tangkapan terus masuk stor & save. Butang 🎣 sementara di bar atas Pasar — susun atur muktamad dalam M28 (bertindih sikit dengan teks 📦 stor). Dilaras: kos Jeti RM8 / Kampung RM6, unit tangkapan 3–4, tunggu umpan 1–3 s.)_
 3. **M27 Mini-game Kampung:** `OrchardScene` (lorong, bakul, bahan jatuh, combo, hazard). Hemsem cuba di phone.
 4. **M28 Sambung ke game:** butang di Pasar, lencana gred di Stor/Lab, baris bonus di Ringkasan, save.
 5. **M29 Imbang & juice:** bot 28 hari dengan pemain mini-game, laras nombor, ayat lucu, SFX, animasi.

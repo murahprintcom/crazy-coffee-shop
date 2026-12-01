@@ -236,7 +236,10 @@ export interface ForageData {
   locations: Record<string, ForageLocation>;
   fishing: {
     biteWaitSec: [number, number];
+    /** Laju jarum (unit bar sesaat; bar = -1..1). */
     needleSpeed: number;
+    /** Berapa kali jarum lalu bar (kiri→kanan) sebelum ikan lari. */
+    biteWindowSweeps: number;
     /** Separuh lebar zon hijau (0–1, jarak dari tengah). */
     greenZone: number;
     /** Jarak maksimum dari tengah untuk gred tu (lain dalam zon hijau = C). */

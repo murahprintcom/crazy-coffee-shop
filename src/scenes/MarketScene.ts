@@ -62,6 +62,7 @@ export class MarketScene extends Phaser.Scene {
     stickerTopBar(this, Y.header);
     this.topBar = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.small, color: TOPBAR_TEXT }).setOrigin(0, 0.5);
     this.add.image(0, Y.header, 'bg_market', 0).setOrigin(0, 0);
+    new Button(this, W - 106, 0, 34, 32, t.ui('go_fishing'), () => this.scene.start('Fishing'), { fill: PALETTE.teal, fontSize: FONT.big });
     new Button(this, W - 70, 0, 34, 32, t.ui('go_ranking'), () => this.scene.start('Ranking', { from: 'Market' }), { fill: PALETTE.coffee2, fontSize: FONT.big });
     new Button(this, W - 34, 0, 34, 32, t.ui('go_upgrade'), () => this.scene.start('Upgrade', { from: 'Market' }), { fill: PALETTE.coffee2, fontSize: FONT.big });
     makeText(this, 4, Y.title, t.ui('market_title'), { fontSize: FONT.big, bold: true, color: PALETTE.cream }).setOrigin(0, 0.5);

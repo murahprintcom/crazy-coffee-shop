@@ -133,3 +133,11 @@ export const GRADE_COLOR: Record<string, PaletteName> = {
   D: 'orange',
   F: 'red2',
 };
+
+/** Warna lencana gred bahan (SPEC P5). */
+export const ING_GRADE_COLOR: Record<string, PaletteName> = {
+  S: 'yellow',
+  A: 'lime',
+  B: 'tealLight',
+  C: 'grey',
+};

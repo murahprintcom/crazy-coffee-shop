@@ -2,7 +2,7 @@
 // Phone (terutama iPhone) hanya benarkan bunyi selepas tap pertama: kita "unlock" masa tu.
 import type Phaser from 'phaser';
 
-export type SfxName = 'click' | 'pour' | 'blender' | 'drink' | 'good' | 'bad' | 'discovery' | 'cash' | 'drumroll' | 'crash' | 'fanfare' | 'meh' | 'sad';
+export type SfxName = 'click' | 'pour' | 'blender' | 'drink' | 'good' | 'bad' | 'discovery' | 'cash' | 'drumroll' | 'crash' | 'fanfare' | 'meh' | 'sad' | 'cast' | 'bite' | 'splash';
 
 const SOUND_KEY = 'ccs_sound';
 let ctx: AudioContext | null = null;
@@ -143,6 +143,19 @@ export function playSfx(name: SfxName): void {
     case 'sad':
       // Trombone sedih: wah wah wahhh
       [[392, 370], [370, 349], [349, 300]].forEach(([f0, f1], i) => tone(a, 'sawtooth', f0, f1, t + i * 0.35, i === 2 ? 0.9 : 0.3, 0.16));
+      break;
+    case 'cast':
+      // Joran dibaling: desir angin
+      noise(a, t, 0.35, 600, 3000, 0.25);
+      break;
+    case 'bite':
+      // Umpan dimakan: dua bip tinggi
+      tone(a, 'square', 1320, 1320, t, 0.06, 0.2);
+      tone(a, 'square', 1760, 1760, t + 0.09, 0.08, 0.2);
+      break;
+    case 'splash':
+      noise(a, t, 0.4, 1500, 300, 0.35);
+      tone(a, 'sine', 300, 120, t, 0.25, 0.2);
       break;
     case 'cash': {
       // Elak bunyi bertindih terlalu kerap masa laju 4x

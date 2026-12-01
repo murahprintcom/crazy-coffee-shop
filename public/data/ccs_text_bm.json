@@ -295,7 +295,60 @@
       "A": "Gred A",
       "S": "Gred S"
     },
-    "grade_price_hint": "Gred tinggi = drink jual lebih mahal"
+    "grade_price_hint": "Gred tinggi = drink jual lebih mahal",
+    "title": "{icon} {nama}",
+    "cost": "Kos trip: RM{n}",
+    "start": "Mula! (RM{n})",
+    "closed": "{nama} buka hari {hari} je",
+    "done": "Dah pergi {nama} hari ni. Datang lagi hari {hari}!",
+    "no_money": "Duit tak cukup (perlu RM{n})",
+    "storage_warn": "⚠️ Stor tinggal {n} ruang — lebihan dibuang!",
+    "timer": "⏱ {n}s",
+    "time_up": "MASA TAMAT!",
+    "quit": "✕",
+    "fishing": {
+      "cast": "TAP untuk baling joran",
+      "wait": "Tunggu... jangan tap lagi!",
+      "early": "Awal sangat! Ikan lari 🐟💨",
+      "bite": "❗ TAP bila jarum dalam HIJAU!",
+      "miss": "Terlepas! 😩",
+      "escaped": "Lambat... ikan dah lari!"
+    },
+    "catch_lines": {
+      "ikan_bilis": [
+        "Sekawan ikan bilis! Rangup nanti 😋",
+        "Bilis kecik tapi semangat besar!",
+        "Ikan bilis ni dah siap goreng ke?!"
+      ],
+      "salmon": [
+        "SALMON?! Kat jeti ni?! 🤯",
+        "Salmon sesat dari Norway, rezeki!",
+        "Besar gila salmon ni, pakcik jeti pun terkejut"
+      ],
+      "keropok_lekor": [
+        "Dapat keropok lekor... dari laut?? 🤔",
+        "Lekor terapung, panas lagi pulak!",
+        "Pakcik bot bagi lekor sebab kesian tengok kau"
+      ],
+      "budu": [
+        "Dapat tin budu terapung?! 😂",
+        "Budu! Bau dia sampai ke darat",
+        "Ikan bawak budu sekali, bonus!"
+      ],
+      "belacan": [
+        "Sebiji belacan tersangkut kat mata kail 🙃",
+        "Belacan?! Siapa buang dalam laut ni",
+        "Wangi belacan... dari dasar laut"
+      ]
+    },
+    "haul": {
+      "title": "🧺 HASIL",
+      "empty": "Tak dapat apa-apa... esok cuba lagi 😅",
+      "value": "Nilai pasar ±RM{a}  ·  Kos trip RM{b}",
+      "lost": "{n} unit dibuang (stor penuh)",
+      "ok": "Masuk Stor ✓",
+      "units": "×{n}"
+    }
   },
   "ui": {
     "title": "Crazy Coffee Shop",
@@ -368,6 +421,7 @@
     "buymenu_back": "⬅ Pasar",
     "go_ranking": "🏆",
     "go_upgrade": "🏪",
+    "go_fishing": "🎣",
     "ranking_news": "📣 Esok: {nama} keluar drink baru!",
     "week_title": "🏆 MINGGU {n} · {liga}",
     "week_rank_1": "KAU NO. 1 MINGGU NI! 🎉",
