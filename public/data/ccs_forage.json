@@ -26,11 +26,11 @@
       "durationSec": 30,
       "catches": [
         { "id": "durian", "weight": 15, "units": 1 },
-        { "id": "petai", "weight": 20, "units": 2 },
-        { "id": "air_kelapa", "weight": 20, "units": 2 },
-        { "id": "pandan", "weight": 15, "units": 2 },
-        { "id": "limau_kasturi", "weight": 15, "units": 2 },
-        { "id": "cili_padi", "weight": 15, "units": 2 }
+        { "id": "petai", "weight": 20, "units": 1 },
+        { "id": "air_kelapa", "weight": 20, "units": 1 },
+        { "id": "pandan", "weight": 15, "units": 1 },
+        { "id": "limau_kasturi", "weight": 15, "units": 1 },
+        { "id": "cili_padi", "weight": 15, "units": 1 }
       ]
     }
   },

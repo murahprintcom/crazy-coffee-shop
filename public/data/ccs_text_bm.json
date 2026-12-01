@@ -315,6 +315,12 @@
       "escaped": "Lambat... ikan dah lari!"
     },
     "catch_lines": {
+      "durian": ["DURIAN RUNTUH! Rezeki jatuh dari langit 🤑","Durian jatuh tepat dalam bakul, nasib baik bukan kepala","Bau durian dah sampai kedai sebelah"],
+      "petai": ["Petai sepapan! Bau dia... unik 😅","Petai segar, kencing pun wangi esok","Pakcik kebun bagi petai lebih"],
+      "air_kelapa": ["Kelapa muda jatuh, terus jadi air kelapa!","Buah kelapa tepat masuk bakul 🥥","Kelapa ni manis gila"],
+      "pandan": ["Daun pandan wangi, macam kuih raya","Pandan segar dari belakang rumah","Sehelai pandan terbang masuk bakul"],
+      "limau_kasturi": ["Limau kasturi kecik tapi masam power 🍋","Limau masuk bakul, nak buat ais limau","Masam! Tapi sedap"],
+      "cili_padi": ["Cili padi! Kecik-kecik cili padi 🌶️","Cili padi merah menyala","Hati-hati, cili ni pedas betul"],
       "ikan_bilis": [
         "Sekawan ikan bilis! Rangup nanti 😋",
         "Bilis kecik tapi semangat besar!",
@@ -340,6 +346,14 @@
         "Belacan?! Siapa buang dalam laut ni",
         "Wangi belacan... dari dasar laut"
       ]
+    },
+    "orchard": {
+      "hint": "TAP kiri / kanan untuk gerak bakul",
+      "combo": "Combo ×{n}",
+      "sarang_tebuan": "Aduh! Tebuan! 🐝 Combo hilang",
+      "ranting": "Kena ranting! Combo hilang",
+      "miss": "Terlepas!",
+      "count": "🧺 {n}"
     },
     "haul": {
       "title": "🧺 HASIL",

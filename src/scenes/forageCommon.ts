@@ -30,6 +30,7 @@ export type ForageText = GameContext['texts']['data']['forage'] & {
   time_up: string;
   quit: string;
   catch_lines: Record<string, string[]>;
+  orchard: Record<'hint' | 'combo' | 'sarang_tebuan' | 'ranting' | 'miss' | 'count', string>;
   fishing: Record<'cast' | 'wait' | 'early' | 'bite' | 'miss' | 'escaped', string>;
   haul: Record<'title' | 'empty' | 'value' | 'lost' | 'ok' | 'units', string>;
 };

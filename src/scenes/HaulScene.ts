@@ -43,18 +43,27 @@ export class HaulScene extends Phaser.Scene {
       playSfx(items.some((i) => i.grade === 'S') ? 'fanfare' : 'good');
     }
 
-    items.slice(0, MAX_ROWS).forEach((it, i) => {
+    // Satu baris setiap bahan (gred tertinggi dulu), kiraan unit setiap gred di kanan
+    const rows = new Map<string, HaulItem[]>();
+    for (const it of items) rows.set(it.id, [...(rows.get(it.id) ?? []), it]);
+    [...rows.entries()].slice(0, MAX_ROWS).forEach(([id, list], i) => {
       const y = Y.rows + i * (ROW + 2);
-      const ing = this.ctx.ingredientById.get(it.id);
-      const row = stickerPanel(this, 8, y, W - 16, ROW, PALETTE.brown, { selected: it.grade === 'S' });
-      row.setAlpha(0);
-      const icon = this.add.image(24, y + ROW / 2 - 1, 'ingredients', frame(this, 'ingredients', it.id)).setAlpha(0);
-      const name = makeText(this, 40, y + ROW / 2 - 1, `${ing?.name ?? it.id}  ${fmt(F.haul.units, { n: it.units })}`, { fontSize: FONT.normal, color: PALETTE.cream }).setOrigin(0, 0.5).setAlpha(0);
-      const grade = makeText(this, W - 22, y + ROW / 2 - 1, F.grades[it.grade] ?? it.grade, { fontSize: FONT.normal, bold: true, color: PALETTE[ING_GRADE_COLOR[it.grade]] })
-        .setOrigin(1, 0.5)
-        .setStroke(PALETTE.outline, 3)
-        .setAlpha(0);
-      this.tweens.add({ targets: [row, icon, name, grade], alpha: 1, delay: 120 * i, duration: 180 });
+      const ing = this.ctx.ingredientById.get(id);
+      const total = list.reduce((a, it) => a + it.units, 0);
+      const row = stickerPanel(this, 8, y, W - 16, ROW, PALETTE.brown, { selected: list[0].grade === 'S' }).setAlpha(0);
+      const icon = this.add.image(24, y + ROW / 2 - 1, 'ingredients', frame(this, 'ingredients', id)).setAlpha(0);
+      const name = makeText(this, 40, y + ROW / 2 - 1, `${ing?.name ?? id} ${fmt(F.haul.units, { n: total })}`, { fontSize: FONT.normal, color: PALETTE.cream }).setOrigin(0, 0.5).setAlpha(0);
+      const objs: Phaser.GameObjects.GameObject[] = [row, icon, name];
+      let x = W - 16;
+      for (const it of [...list].reverse()) {
+        const chip = makeText(this, x, y + ROW / 2 - 1, `${it.grade}×${it.units}`, { fontSize: FONT.normal, bold: true, color: PALETTE[ING_GRADE_COLOR[it.grade]] })
+          .setOrigin(1, 0.5)
+          .setStroke(PALETTE.outline, 3)
+          .setAlpha(0);
+        x -= chip.width + 5;
+        objs.push(chip);
+      }
+      this.tweens.add({ targets: objs, alpha: 1, delay: 120 * i, duration: 180 });
     });
 
     const value = haulValue(items, this.ctx.ingredientById);
