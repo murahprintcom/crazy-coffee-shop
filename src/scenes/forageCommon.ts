@@ -31,7 +31,7 @@ export type ForageText = GameContext['texts']['data']['forage'] & {
   quit: string;
   catch_lines: Record<string, string[]>;
   orchard: Record<'hint' | 'combo' | 'sarang_tebuan' | 'ranting' | 'miss' | 'count' | 'grade_up', string>;
-  fishing: Record<'cast' | 'wait' | 'early' | 'bite' | 'miss' | 'escaped', string>;
+  fishing: Record<'tap' | 'cast' | 'wait' | 'early' | 'bite' | 'miss' | 'escaped', string>;
   haul: Record<'title' | 'empty' | 'value' | 'lost' | 'ok' | 'units', string>;
 };
 
@@ -72,7 +72,7 @@ export function showForageIntro(scene: Phaser.Scene, ctx: GameContext, loc: stri
   keep(makeText(scene, W / 2, y0 + 92, fmt(F.cost, { n: L.cost }), { fontSize: FONT.normal, color: PALETTE.orangeLight }).setOrigin(0.5).setDepth(21));
   keep(makeText(scene, W / 2, y0 + 106, ctx.texts.data.forage.grade_price_hint as string, { fontSize: FONT.small, color: PALETTE.lime }).setOrigin(0.5).setDepth(21));
   const space = forageSpace(ctx.state, ctx.market);
-  const warn = st !== 'ok' ? statusText(ctx, loc, st) : space < 20 ? fmt(F.storage_warn, { n: space }) : '';
+  const warn = st !== 'ok' ? statusText(ctx, loc, st) : space < ctx.forage.storageWarnBelow ? fmt(F.storage_warn, { n: space }) : '';
   if (warn) keep(makeText(scene, W / 2, y0 + 124, warn, { fontSize: FONT.small, color: PALETTE.redLight, align: 'center', wordWrapWidth: W - 56 }).setOrigin(0.5).setDepth(21));
   const start = new Button(scene, 32, y0 + 140, W - 64, 40, fmt(F.start, { n: L.cost }), () => {
     if (!startTrip(ctx.state, loc, ctx.forage, ctx.market)) return;

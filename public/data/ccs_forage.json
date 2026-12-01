@@ -5,6 +5,7 @@
   "marketGrade": "B",
   "gradePriceBonus": { "C": -0.1, "B": 0, "A": 0.15, "S": 0.3 },
   "priceRoundTo": 0.1,
+  "storageWarnBelow": 20,
   "locations": {
     "jeti": {
       "game": "fishing",
@@ -38,6 +39,8 @@
     "biteWaitSec": [1, 3],
     "needleSpeed": 1.6,
     "biteWindowSweeps": 3,
+    "catchPauseSec": 1.6,
+    "missPauseSec": 0.9,
     "greenZone": 0.4,
     "gradeByDistance": { "S": 0.08, "A": 0.18, "B": 0.3 }
   },

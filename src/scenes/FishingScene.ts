@@ -15,7 +15,7 @@ import { type ForageText, flashGold, forageText, keepCatch, showForageIntro } fr
 const W = VIEW.W;
 const H = VIEW.H;
 const LOC = 'jeti';
-const Y = { header: 20, msg: 64, sea: 150, float: 215, bar: 262, haul: 336, jetty: 360, tap: 410 };
+const Y = { header: 20, msg: 64, sea: 150, float: 215, bar: 262, haul: 336, jetty: 360, tap: 406 };
 const BAR = { x: 25, w: 220, h: 18 };
 
 type Phase = 'intro' | 'ready' | 'waiting' | 'bite' | 'cooldown' | 'over';
@@ -85,7 +85,7 @@ export class FishingScene extends Phaser.Scene {
     this.drawBar();
     this.needle = this.add.rectangle(0, Y.bar + BAR.h / 2, 4, BAR.h + 10, hex(PALETTE.yellow)).setStrokeStyle(1, hex(PALETTE.outline)).setDepth(6).setVisible(false);
 
-    this.tapBtn = new Button(this, 12, Y.tap, W - 24, 56, 'TAP!', () => this.tap(), { fill: PALETTE.orange, fontSize: FONT.huge, sound: false });
+    this.tapBtn = new Button(this, 12, Y.tap, W - 24, 64, this.F.fishing.tap, () => this.tap(), { fill: PALETTE.orange, fontSize: FONT.huge, sound: false });
     this.tapBtn.setVisible(false);
 
     this.updateTimer();
@@ -158,7 +158,7 @@ export class FishingScene extends Phaser.Scene {
     this.alert.setVisible(false);
     this.showBar(false);
     this.msg.setText(this.F.fishing.cast);
-    this.tapBtn.setText('TAP!');
+    this.tapBtn.setText(this.F.fishing.tap);
   }
 
   private showBar(on: boolean): void {
@@ -211,7 +211,7 @@ export class FishingScene extends Phaser.Scene {
     }
     else this.time.delayedCall(150, () => playSfx('drink'));
     this.popCatch(item);
-    this.cooldown(pick(this.F.catch_lines[c.id] ?? [''], this.rng), 1.6);
+    this.cooldown(pick(this.F.catch_lines[c.id] ?? [''], this.rng), this.ctx.forage.fishing.catchPauseSec);
   }
 
   private popCatch(item: HaulItem): void {
@@ -248,7 +248,7 @@ export class FishingScene extends Phaser.Scene {
       .setStroke(PALETTE.outline, small ? 2 : 3);
   }
 
-  private cooldown(text: string, sec = 0.9): void {
+  private cooldown(text: string, sec = this.ctx.forage.fishing.missPauseSec): void {
     this.phase = 'cooldown';
     this.cooldownLeft = sec;
     this.msg.setText(text);

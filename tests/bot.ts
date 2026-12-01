@@ -130,18 +130,18 @@ export function simTrip(loc: string, f: ForageData, sk: ForageSkill, rng: Rng): 
       t -= fz.biteWaitSec[0] + rng() * (fz.biteWaitSec[1] - fz.biteWaitSec[0]);
       if (t <= 0) break;
       if (rng() < sk.earlyTap) {
-        t -= 0.9;
+        t -= fz.missPauseSec;
         continue;
       }
       t -= 0.6; // tunggu jarum dekat tengah
       const g = fishingGrade(gauss(rng) * sk.fishSpread, f);
       if (!g) {
-        t -= 0.9;
+        t -= fz.missPauseSec;
         continue;
       }
       const c = pickCatch(loc, f, rng);
       items.push({ id: c.id, units: c.units, grade: g });
-      t -= 1.6;
+      t -= fz.catchPauseSec;
     }
   } else {
     const o = f.orchard;

@@ -309,6 +309,7 @@
     "time_up": "MASA TAMAT!",
     "quit": "✕",
     "fishing": {
+      "tap": "TAP!",
       "cast": "TAP untuk baling joran",
       "wait": "Tunggu... jangan tap lagi!",
       "early": "Awal sangat! Ikan lari 🐟💨",

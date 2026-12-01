@@ -203,7 +203,8 @@ export class SlotPicker {
       const g = !empty && this.gradeOf ? this.gradeOf(ing.id) : null;
       count
         .setVisible(n !== null)
-        .setText(n === null ? '' : g ? `${n}${g}` : String(n))
+        // 3 digit + huruf gred tak muat dalam sel 32 px: 99+ (warna masih tunjuk gred)
+        .setText(n === null ? '' : n > 99 ? (g ? '99+' : String(n)) : g ? `${n}${g}` : String(n))
         .setColor(empty ? PALETTE.red2 : g ? PALETTE[ING_GRADE_COLOR[g]] : PALETTE.yellow);
     });
     const multi = this.pageCount > 1;

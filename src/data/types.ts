@@ -233,6 +233,8 @@ export interface ForageData {
   marketGrade: IngGrade;
   gradePriceBonus: Record<IngGrade, number>;
   priceRoundTo: number;
+  /** Amaran stor hampir penuh bila ruang kosong kurang dari ini. */
+  storageWarnBelow: number;
   locations: Record<string, ForageLocation>;
   fishing: {
     biteWaitSec: [number, number];
@@ -240,6 +242,9 @@ export interface ForageData {
     needleSpeed: number;
     /** Berapa kali jarum lalu bar (kiri→kanan) sebelum ikan lari. */
     biteWindowSweeps: number;
+    /** Jeda (saat) selepas dapat ikan / selepas terlepas. */
+    catchPauseSec: number;
+    missPauseSec: number;
     /** Separuh lebar zon hijau (0–1, jarak dari tengah). */
     greenZone: number;
     /** Jarak maksimum dari tengah untuk gred tu (lain dalam zon hijau = C). */
