@@ -199,7 +199,7 @@ Skop Prototype 1 ("Lab & Satu Hari") ada dalam `claude/prototype/SPEC-Prototype1
 
 **Prototype 4 ("App Riuh", siap 28 Nov 2026):** skop dalam `docs/SPEC-Prototype4.md`. Customer post 3–6 sehari pasal drink kita (puji, meme, kutuk, merungut HABIS) dengan nama samaran & like; paling banyak 1 post VIRAL sehari (Hype +8, pengunjung esok ×1.15); post kutuk −0.5 reputasi; 🚀 Boost RM40 & 🤳 Influencer RM250 untuk kedai hari tu (influencer puji gred A ke atas, roast kalau rendah); rival pun post. Juga: Lab ada babak dramatik sebelum keputusan & animasi ikut gred, flavour dikunci 🔒.
 
-**Prototype 5 ("Cari Bahan", dimulakan 1 Dis 2026):** skop dalam `docs/SPEC-Prototype5.md`. Mini-game 🎣 Memancing (Jeti) & 🌳 Kutip Bahan (Kampung), 1× sehari ikut hari lokasi buka, bayar sikit; tangkapan dapat gred C/B/A/S, gred tinggi = cawan jual lebih mahal (formula resepi tak berubah).
+**Prototype 5 ("Cari Bahan", siap 1 Dis 2026):** skop dalam `docs/SPEC-Prototype5.md`. Mini-game 🎣 Memancing (Jeti) & 🌳 Kutip Bahan (Kampung), 1× sehari ikut hari lokasi buka, bayar sikit; tangkapan dapat gred C/B/A/S, gred tinggi = cawan jual lebih mahal (formula resepi tak berubah).
 
 **Fasa seterusnya (lama):** mini-game memancing/hutan → liga Daerah & Bandar → staf → event → cawangan → liga Negeri & Nasional + ending → influencer boss → muzik penuh.
 
@@ -220,6 +220,7 @@ Skop Prototype 1 ("Lab & Satu Hari") ada dalam `claude/prototype/SPEC-Prototype1
 - Gred ikut rasa (80% SEDAP + 20% CRAZY). CRAZY bagi hype & viral
 - Istilah: meter kedua dipanggil **CRAZY** (dulu "GILA"). Topping "Kanten" ditukar jadi **Crystal Boba**
 - Prototype 1: hari jualan auto, harga auto ikut gred, bahan unlimited (ada kos setiap test & cawan)
+- Prototype 5: Cari Bahan — 🎣 Jeti RM8 & 🌳 Kampung RM6, 1× sehari ikut hari buka, gred bahan C/B/A/S ubah harga cawan −10% hingga +30%, untung lebih cuma sikit (bot: +1% hingga +3.5%)
 - Prototype 4: App Riuh — viral ~1–2 kali seminggu, boost & influencer berkesan untuk kedai hari tu, post rival sambung teaser liga
 - Prototype 3: ranking mingguan ikut cawan × gred, No. 1 naik liga, rival tak curi customer, 4 upgrade × 3 tahap (RM150–1,500), Liga Taman → Daerah
 - Prototype 2: bahan dari Pasar (stok terhad, luput), harga jual kekal ikut gred (tak ikut harga pasar), test Lab = 1 unit setiap bahan + tunai kos asas × 2, 5 test sehari, stor 200 (asal 80, dinaikkan 28 Nov 2026), Hari 1 dapat stok percuma, drink habis cuma hilang jualan (tiada denda reputasi)

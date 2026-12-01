@@ -152,14 +152,14 @@ Pasar ⇄ 🎣 Memancing / 🌳 Kampung → 🧺 Hasil → Pasar → Lab → Men
 Tambah ke `GameState`: `forage` = { `lastTrip`: { jeti: hari, kampung: hari } }. `Batch.grade`. Save P4 lama: tiada trip, semua stok gred B.
 
 ## 10. Syarat siap (acceptance)
-- [ ] Semua test P1–P4 lulus + test baru (gred, bonus jualan, hasil mini-game, had & kos)
-- [ ] Mini-game hanya boleh dimain hari lokasi buka, 1× sehari, duit ditolak
-- [ ] Hasil sama selepas refresh di skrin Hasil (seed)
-- [ ] Gred tinggi betul-betul naikkan hasil jualan; Ringkasan tunjuk bonus
-- [ ] Boleh main dengan tap sahaja di phone, butang TAP ≥ 64 px
+- [x] Semua test P1–P4 lulus + test baru (gred, bonus jualan, hasil mini-game, had & kos)
+- [x] Mini-game hanya boleh dimain hari lokasi buka, 1× sehari, duit ditolak
+- [x] Hasil sama selepas refresh di skrin Hasil (seed)
+- [x] Gred tinggi betul-betul naikkan hasil jualan; Ringkasan tunjuk bonus
+- [x] Boleh main dengan tap sahaja di phone, butang TAP ≥ 64 px
 - [x] **Bot 28 hari:** pemain "sederhana" yang main mini-game tak jadi kaya melampau (untung ≤ +25% vs tak main); tiada bankrap
-- [ ] Semua teks & nombor dari JSON
-- [ ] Pautan main dikemas kini
+- [x] Semua teks & nombor dari JSON
+- [x] Pautan main dikemas kini
 - [ ] Main 1–2 minggu di phone sebenar tanpa error _(Hemsem)_
 
 ## 11. Risiko
@@ -183,4 +183,4 @@ Sambung dari P4 (M19–M24):
 3. **M27 Mini-game Kampung:** `OrchardScene` (lorong, bakul, bahan jatuh, combo, hazard). Hemsem cuba di phone. _(Siap 1 Dis 2026. 3 lorong, tap separuh kiri/kanan (ada petunjuk ◀ ▶ di bawah); bahan Kampung 1 unit setiap tangkapan (bot sempurna dapat ±23 tangkapan, ±RM30 vs kos RM6 — laras M29); tebuan/ranting = combo 0 + skrin bergegar; masa tamat = tiada bahan baru, tunggu yang masih jatuh. Skrin Hasil kini satu baris setiap bahan dengan kiraan gred (S×4 A×2…). Butang masuk dari Pasar dalam M28 — ujian phone selepas M28.)_
 4. **M28 Sambung ke game:** butang di Pasar, lencana gred di Stor/Lab, baris bonus di Ringkasan, save. _(Siap 1 Dis 2026. Butang 🎣 & 🌳 di bar bawah Pasar (teal = boleh pergi, kelabu = tutup/dah pergi — tekan untuk tengok sebab). Baris Pasar: "⭐S×30" lepas "Stor ×N". Lab: kiraan stor jadi "34S" berwarna gred. Ringkasan: baris "⭐ termasuk bonus gred bahan +RM X" di bawah Hasil jualan. Kos trip masuk "Belanja pasar". Pautan main v23.)_
 5. **M29 Imbang & juice:** bot 28 hari dengan pemain mini-game, laras nombor, ayat lucu, SFX, animasi. _(Siap 1 Dis 2026. Bot baru: simulasi trip ikut masa scene untuk 3 tahap kemahiran (lemah/sederhana/pro) + menu yang guna satu drink berbahan Jeti/Kampung; banding dengan menu sama tanpa trip, 40 seed × 28 hari. Hasil: untung bersih lemah +0.9%, sederhana +2.8%, pro +3.5% (had +25%), tiada bankrap, gred tinggi = bonus jualan lebih. Dilaras: gred combo Kampung B2/A5/S8 (dulu 3/6/10 — pemain sederhana dapat 51% gred C, bonus jadi negatif). Juice: kilat kuning bila gred S, ayat "Gred A/S sekarang! 🔥" bila combo naik gred, nilai hasil naik berdetik + bunyi duit di skrin Hasil. Ayat lucu: 3 setiap bahan (sedia ada).)_
-6. **M30 Polish & terbit:** main dalam browser 14 hari, pautan main, kemas kini GDD/Ekonomi/CLAUDE.md.
+6. **M30 Polish & terbit:** main dalam browser 14 hari, pautan main, kemas kini GDD/Ekonomi/CLAUDE.md. _(Siap 1 Dis 2026. Main 14 hari dalam browser: 10 trip (Jeti & Kampung), setiap hasil RM19–42 nilai pasar, bonus gred dalam Ringkasan, save betul selepas hari 14, tiada error. Polish: butang TAP 64 px, kiraan Lab 3 digit jadi "99+" berwarna gred, teks TAP & jeda memancing & amaran stor dari JSON, bonus gred negatif tertulis "potongan bahan gred C". Pautan main v25.)_

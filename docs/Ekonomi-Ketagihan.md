@@ -88,6 +88,12 @@ Hype harian += Σ (cawan dijual × CRAZY/100 × Faktor Hype Gred)
 - **Kutuk** (Flop / HABIS): −0.5 reputasi setiap post.
 - **Boost** RM40 & **Influencer** RM250 untuk kedai hari tu: influencer = pengunjung ×1.3; gred A ke atas → viral positif Hype +20; lebih rendah → roast reputasi −12.
 - **Bot 28 hari (20 seed, influencer setiap 5 hari):** asal terlalu senang (viral 2.3×/minggu, Hype ~83, naik liga ≤14 hari 17/20) → dilaras: viral ~1.2×/minggu, Hype ~46 hari 28, naik liga 12/20, tiada bankrap.
+### A10. Prototype 5: Cari Bahan (1 Dis 2026)
+- **Trip:** Jeti RM8 (Selasa & Jumaat), Kampung RM6 (Isnin, Rabu, Jumaat, Sabtu), 1× sehari setiap lokasi, 30 saat. Tangkapan masuk stor dengan kos 0 (stor penuh = lebihan dibuang).
+- **Gred bahan:** Pasar = B. Harga cawan = harga menu × (1 + purata bonus gred bahan cawan): C −10%, B 0, A +15%, S +30%, bundar RM0.10.
+- **Memancing:** gred ikut jarak jarum dari tengah (S ≤0.08, A ≤0.18, B ≤0.30, C ≤0.40, lebih = terlepas). **Kampung:** gred ikut combo (B 2, A 5, S 8; tebuan/ranting/terlepas = combo 0).
+- **Satu trip** (anggaran bot): Jeti ~17 unit ≈ RM23 nilai pasar, Kampung ~19 unit ≈ RM26 — berbaloi berbanding tiket, tapi cuma berguna kalau menu guna bahan tu.
+- **Bot 28 hari (40 seed, menu sama dengan satu drink berbahan Jeti/Kampung):** untung bersih vs tak pergi: lemah +0.9%, sederhana +2.8%, pro +3.5% (had +25%), tiada bankrap. Dilaras: combo Kampung dari 3/6/10 → 2/5/8 (pemain sederhana asalnya 51% gred C = bonus negatif).
 
 ## BAHAGIAN B — SISTEM "NAK CUBA LAGI"
 

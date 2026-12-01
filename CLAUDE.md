@@ -5,7 +5,7 @@ Game browser 16-bit pixel art: urus kedai kopi di Malaysia dan cipta resepi drin
 Pemilik projek (Hemsem) **bukan programmer**. Terangkan apa yang kau buat dalam bahasa mudah (BM santai), tunjuk cara test, dan jangan anggap dia tahu istilah teknikal.
 
 ## Dokumen utama (baca dulu sebelum mula kerja besar)
-- `docs/SPEC-Prototype5.md` — **Prototype 5 SEKARANG** ("Cari Bahan": mini-game Memancing Jeti + Kutip Bahan Kampung, gred bahan C/B/A/S, M25–M30, keputusan Hemsem dalam §12, andaian Claude dalam §2). Draf 1 Dis 2026.
+- `docs/SPEC-Prototype5.md` — Prototype 5 ("Cari Bahan": mini-game Memancing Jeti + Kutip Bahan Kampung, gred bahan C/B/A/S, M25–M30, keputusan Hemsem dalam §12, andaian Claude dalam §2). **Siap 1 Dis 2026** (tinggal playtest di phone sebenar). Prototype seterusnya belum dirancang.
 - `docs/SPEC-Prototype4.md` — Prototype 4 ("App Riuh", M19–M24, keputusan Hemsem dalam §12). **Siap 28 Nov 2026** (tinggal playtest di phone sebenar).
 - `docs/SPEC-Prototype3.md` — Prototype 3 ("Rival & Liga Taman", M13–M18, keputusan Hemsem dalam §12). **Siap 28 Nov 2026** (tinggal playtest di phone sebenar).
 - `docs/SPEC-Prototype2.md` — Prototype 2 ("Pasar & Stok", M7–M12, keputusan Hemsem dalam §12). **Siap 28 Nov 2026** (tinggal playtest di phone sebenar).
@@ -56,7 +56,7 @@ docs/
 - `npm install` — pasang dependency
 - `npm run dev` — jalan game di komputer (buka link yang keluar). Untuk test di phone dalam WiFi sama: `npm run dev -- --host`
 - `npm test` — jalan semua test
-- `BOT_REPORT=1 npx vitest run tests/bot.test.ts` — laporan bot ekonomi 14 hari (jalankan selepas ubah nombor ekonomi)
+- `BOT_REPORT=1 npx vitest run tests/bot.test.ts --silent=false` — laporan bot ekonomi 14/28 hari termasuk Cari Bahan (jalankan selepas ubah nombor ekonomi)
 - `npm run build` — hasilkan folder `dist/` untuk upload ke gilagames.com/ccs/
 - `npm run recipes` — jana semula 80 resepi rahsia SS/S & kes ujian golden dari formula game
 - `npm run sprites` — jana semula semua sprite (+ `docs/sprite-preview.png` & ikon app)

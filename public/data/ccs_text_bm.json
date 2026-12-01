@@ -100,6 +100,7 @@
     "lab_cost": "Kos test Lab",
     "net": "Untung bersih",
     "grade_bonus": "  ⭐ termasuk bonus gred bahan",
+    "grade_penalty": "  ⚠ termasuk potongan bahan gred C",
     "waste": "Bahan luput hari ni: RM{n} (dah dibayar hari lain)",
     "missed": "😢 Terlepas {n} jualan ({nama} habis jam {t})",
     "missed_plain": "😢 Terlepas {n} jualan",
