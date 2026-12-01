@@ -5,6 +5,7 @@ import type { EconomyData, RecipeKey } from '../data/types';
 import { type Inventory, consumeRecipe, unitsOf } from './inventory';
 import { type LeagueState, newLeagueState } from './league';
 import { type RiuhState, newRiuhState } from './riuh';
+import { type ForageState, newForageState } from './forage';
 import type { MarketDay } from './market';
 import { type Grade, type RecipeResult, type RecipeScorer, normRecipe, recipeId, recipeIngredients, roundTo } from './recipe';
 import { type RadarResult, type TopRecipe, radar } from './radar';
@@ -66,6 +67,8 @@ export interface GameState {
   upgrades: Record<string, number>;
   // ---- Prototype 4: App Riuh
   riuh: RiuhState;
+  // ---- Prototype 5: Cari Bahan
+  forage: ForageState;
 }
 
 export function newGameState(econ: EconomyData, marketSeed = 1): GameState {
@@ -96,6 +99,7 @@ export function newGameState(econ: EconomyData, marketSeed = 1): GameState {
     league: newLeagueState(econ.league),
     upgrades: {},
     riuh: newRiuhState(),
+    forage: newForageState(),
   };
 }
 

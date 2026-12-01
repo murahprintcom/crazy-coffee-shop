@@ -8,7 +8,7 @@ import { Texts } from './core/text';
 import { drinkName } from './core/book';
 import type { WasteLine } from './core/inventory';
 import { type Cart, ensureDayOpen } from './core/market';
-import type { Bentuk, CustomersData, EconomyData, Ingredient, IngredientsData, LeagueData, MarketData, RecipeKey, RiuhData, TextData, UpgradesData } from './data/types';
+import type { Bentuk, CustomersData, EconomyData, ForageData, Ingredient, IngredientsData, LeagueData, MarketData, RecipeKey, RiuhData, TextData, UpgradesData } from './data/types';
 import { effectiveMarket } from './core/upgrades';
 
 export interface LabPick {
@@ -28,6 +28,8 @@ export interface GameContext {
   upgrades: UpgradesData;
   /** Data app Riuh (ccs_riuh.json). */
   riuh: RiuhData;
+  /** Data mini-game cari bahan (ccs_forage.json). */
+  forage: ForageData;
   /** Troli pasar (dikongsi skrin Pasar & "Beli bahan ikut menu"). Kosong bila hari bertukar. */
   cart: Cart;
   cartDay: number;
@@ -86,6 +88,7 @@ export function initContext(scene: Phaser.Scene): GameContext {
   const upgrades = scene.cache.json.get('upgrades') as UpgradesData;
   const riuh = scene.cache.json.get('riuh') as RiuhData;
   const league = scene.cache.json.get('league') as LeagueData;
+  const forage = scene.cache.json.get('forage') as ForageData;
   const ingredientById = new Map(ingredients.ingredients.map((i) => [i.id, i]));
   const top90 = buildTop90(ingredients);
   const topById = new Map(top90.map((t) => [t.id, t]));
@@ -101,6 +104,7 @@ export function initContext(scene: Phaser.Scene): GameContext {
     },
     upgrades,
     riuh,
+    forage,
     cart: new Map(),
     cartDay: 0,
     league,

@@ -1,7 +1,7 @@
 // Stor bahan (SPEC Prototype 2 §5): kelompok, FIFO, luput, kapasiti.
 // TULEN: tiada Phaser, tiada DOM. Semua nombor dari ccs_market.json.
 
-import type { Ingredient, MarketData, RecipeKey } from '../data/types';
+import type { IngGrade, Ingredient, MarketData, RecipeKey } from '../data/types';
 import { recipeIngredients, roundTo } from './recipe';
 
 /** Satu kelompok bahan yang dibeli pada hari yang sama. */
@@ -14,6 +14,8 @@ export interface Batch {
   lastDay: number;
   /** Harga seunit masa beli (RM). 0 untuk stok percuma. Untuk kira rugi luput. */
   unitCost: number;
+  /** Gred bahan (SPEC P5). Tiada = gred Pasar (stok lama / beli di Pasar). */
+  grade?: IngGrade;
 }
 
 export type Inventory = Batch[];
@@ -41,14 +43,14 @@ export function freeSpace(inv: Inventory, mkt: MarketData): number {
  * Masukkan bahan ke stor. Terhad oleh ruang kosong.
  * Pulangkan bilangan unit yang betul-betul masuk.
  */
-export function addStock(inv: Inventory, ing: Ingredient, units: number, day: number, unitCost: number, mkt: MarketData): number {
+export function addStock(inv: Inventory, ing: Ingredient, units: number, day: number, unitCost: number, mkt: MarketData, grade?: IngGrade): number {
   const n = Math.max(0, Math.min(Math.floor(units), freeSpace(inv, mkt)));
   if (n === 0) return 0;
   const lastDay = day + shelfLife(ing, mkt) - 1;
-  // Gabung dengan kelompok sama hari & harga sama
-  const same = inv.find((b) => b.ingredientId === ing.id && b.boughtDay === day && b.lastDay === lastDay && b.unitCost === unitCost);
+  // Gabung dengan kelompok sama hari, harga & gred sama
+  const same = inv.find((b) => b.ingredientId === ing.id && b.boughtDay === day && b.lastDay === lastDay && b.unitCost === unitCost && b.grade === grade);
   if (same) same.units += n;
-  else inv.push({ ingredientId: ing.id, units: n, boughtDay: day, lastDay, unitCost });
+  else inv.push(grade ? { ingredientId: ing.id, units: n, boughtDay: day, lastDay, unitCost, grade } : { ingredientId: ing.id, units: n, boughtDay: day, lastDay, unitCost });
   return n;
 }
 
@@ -61,18 +63,28 @@ function prune(inv: Inventory): void {
   for (let i = inv.length - 1; i >= 0; i--) if (inv[i].units <= 0) inv.splice(i, 1);
 }
 
-/** Guna `n` unit satu bahan (FIFO). Semua atau tiada: pulangkan false kalau tak cukup. */
-export function consume(inv: Inventory, id: string, n: number): boolean {
-  if (unitsOf(inv, id) < n) return false;
+/**
+ * Ambil `n` unit satu bahan (FIFO). Semua atau tiada: null kalau tak cukup.
+ * Pulangkan gred setiap unit diambil (ikut susunan; undefined = gred Pasar).
+ */
+export function takeUnits(inv: Inventory, id: string, n: number): (IngGrade | undefined)[] | null {
+  if (unitsOf(inv, id) < n) return null;
+  const grades: (IngGrade | undefined)[] = [];
   let left = n;
   for (const b of batchesFIFO(inv, id)) {
     const take = Math.min(b.units, left);
     b.units -= take;
     left -= take;
+    for (let i = 0; i < take; i++) grades.push(b.grade);
     if (left === 0) break;
   }
   prune(inv);
-  return true;
+  return grades;
+}
+
+/** Guna `n` unit satu bahan (FIFO). Semua atau tiada: pulangkan false kalau tak cukup. */
+export function consume(inv: Inventory, id: string, n: number): boolean {
+  return takeUnits(inv, id, n) !== null;
 }
 
 /** Berapa cawan resepi ni boleh dibuat dengan stok sekarang. */
@@ -82,9 +94,33 @@ export function canMake(inv: Inventory, r: Pick<RecipeKey, 'base' | 'flavours' |
 
 /** Guna bahan untuk `cups` cawan (1 unit setiap slot). Semua atau tiada. */
 export function consumeRecipe(inv: Inventory, r: Pick<RecipeKey, 'base' | 'flavours' | 'topping'>, cups = 1): boolean {
-  if (canMake(inv, r) < cups) return false;
-  for (const id of recipeIngredients(r)) consume(inv, id, cups);
-  return true;
+  return takeRecipe(inv, r, cups) !== null;
+}
+
+/**
+ * Macam consumeRecipe, tapi pulangkan gred bahan setiap cawan:
+ * hasil[cawan] = senarai gred (satu setiap bahan resepi). null kalau stok tak cukup.
+ */
+export function takeRecipe(inv: Inventory, r: Pick<RecipeKey, 'base' | 'flavours' | 'topping'>, cups = 1): (IngGrade | undefined)[][] | null {
+  if (canMake(inv, r) < cups) return null;
+  const perCup: (IngGrade | undefined)[][] = Array.from({ length: cups }, () => []);
+  for (const id of recipeIngredients(r)) {
+    const g = takeUnits(inv, id, cups) ?? [];
+    g.forEach((x, i) => perCup[i].push(x));
+  }
+  return perCup;
+}
+
+/** Gred bahan terbaik & bilangan unitnya dalam stor (untuk lencana). null kalau tiada stok. */
+export function bestGradeOf(inv: Inventory, id: string, order: readonly IngGrade[], fallback: IngGrade): { grade: IngGrade; units: number } | null {
+  let best: { grade: IngGrade; units: number } | null = null;
+  for (const b of inv) {
+    if (b.ingredientId !== id || b.units <= 0) continue;
+    const g = b.grade ?? fallback;
+    if (!best || order.indexOf(g) > order.indexOf(best.grade)) best = { grade: g, units: b.units };
+    else if (g === best.grade) best.units += b.units;
+  }
+  return best;
 }
 
 export interface WasteLine {

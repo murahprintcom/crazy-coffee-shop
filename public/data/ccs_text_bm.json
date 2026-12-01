@@ -276,6 +276,27 @@
     "rival_badge": "🏪 KEDAI RIVAL"
   },
 
+  "forage": {
+    "locations": {
+      "jeti": {
+        "name": "Jeti",
+        "action": "Pergi Memancing",
+        "desc": "Tap bila jarum dalam zon hijau. Tepat di tengah = gred S!"
+      },
+      "kampung": {
+        "name": "Kampung",
+        "action": "Pergi Kutip Bahan",
+        "desc": "Tap kiri/kanan gerak bakul. Tangkap berturut-turut = gred naik!"
+      }
+    },
+    "grades": {
+      "C": "Gred C",
+      "B": "Gred B",
+      "A": "Gred A",
+      "S": "Gred S"
+    },
+    "grade_price_hint": "Gred tinggi = drink jual lebih mahal"
+  },
   "ui": {
     "title": "Crazy Coffee Shop",
     "tap_to_start": "Tekan untuk mula",

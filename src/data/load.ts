@@ -8,6 +8,7 @@ export const DATA_FILES = {
   league: 'data/ccs_league.json',
   upgrades: 'data/ccs_upgrades.json',
   riuh: 'data/ccs_riuh.json',
+  forage: 'data/ccs_forage.json',
 } as const;
 
 export type DataKey = keyof typeof DATA_FILES;

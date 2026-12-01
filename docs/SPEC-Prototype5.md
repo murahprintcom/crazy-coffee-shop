@@ -178,7 +178,7 @@ Tambah ke `GameState`: `forage` = { `lastTrip`: { jeti: hari, kampung: hari } }.
 
 ## 13. Susunan kerja (milestone)
 Sambung dari P4 (M19–M24):
-1. **M25 Data & teras:** `ccs_forage.json`, gred dalam `Batch`, bonus jualan dalam simulasi hari, `src/core/forage.ts` (kira gred, pilih tangkapan, had & kos) + test.
+1. **M25 Data & teras:** `ccs_forage.json`, gred dalam `Batch`, bonus jualan dalam simulasi hari, `src/core/forage.ts` (kira gred, pilih tangkapan, had & kos) + test. _(Siap 1 Dis 2026. Gred disimpan dalam kelompok stor (tiada = gred Pasar B); simulasi hari kira harga setiap cawan ikut gred bahan dan catat `gradeBonus`; kos trip masuk belanja pasar hari tu; tangkapan masuk stor dengan kos 0 seunit. 16 test baru.)_
 2. **M26 Mini-game Memancing:** `FishingScene` (baling, tunggu, jarum, tap), skrin Hasil.
 3. **M27 Mini-game Kampung:** `OrchardScene` (lorong, bakul, bahan jatuh, combo, hazard). Hemsem cuba di phone.
 4. **M28 Sambung ke game:** butang di Pasar, lencana gred di Stor/Lab, baris bonus di Ringkasan, save.

@@ -211,6 +211,48 @@ export interface RiuhData {
   rivalPostChance: number;
 }
 
+/** Gred bahan (SPEC P5): C < B < A < S. */
+export type IngGrade = 'C' | 'B' | 'A' | 'S';
+
+export interface ForageCatch {
+  id: string;
+  weight: number;
+  units: number;
+}
+
+export interface ForageLocation {
+  game: 'fishing' | 'orchard';
+  icon: string;
+  cost: number;
+  durationSec: number;
+  catches: ForageCatch[];
+}
+
+export interface ForageData {
+  grades: IngGrade[];
+  marketGrade: IngGrade;
+  gradePriceBonus: Record<IngGrade, number>;
+  priceRoundTo: number;
+  locations: Record<string, ForageLocation>;
+  fishing: {
+    biteWaitSec: [number, number];
+    needleSpeed: number;
+    /** Separuh lebar zon hijau (0–1, jarak dari tengah). */
+    greenZone: number;
+    /** Jarak maksimum dari tengah untuk gred tu (lain dalam zon hijau = C). */
+    gradeByDistance: Record<'S' | 'A' | 'B', number>;
+  };
+  orchard: {
+    dropEverySec: [number, number];
+    fallSpeed: [number, number];
+    lanes: number;
+    hazardChance: number;
+    hazards: string[];
+    /** Combo minimum untuk gred tu (bawah B = C). */
+    gradeByCombo: Record<'S' | 'A' | 'B', number>;
+  };
+}
+
 export interface UpgradeLevel {
   price: number;
   storageBonus?: number;
@@ -299,6 +341,11 @@ export interface TextData {
     bought_influencer: string;
     no_money: string;
     rival_badge: string;
+  };
+  forage: {
+    locations: Record<string, { name: string; action: string; desc: string }>;
+    grades: Record<string, string>;
+    [key: string]: unknown;
   };
   day_summary: {
     title: string;

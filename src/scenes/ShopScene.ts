@@ -74,6 +74,7 @@ export class ShopScene extends Phaser.Scene {
       inventory: state.inventory,
       league: state.league.league,
       visitorMult: visitorMult(state, this.ctx.upgrades) * riuhVisitorMult(state.riuh, this.ctx.riuh),
+      forage: this.ctx.forage,
     });
     this.visitIndex = new Map(this.result.visits.map((v, i) => [v, i]));
 

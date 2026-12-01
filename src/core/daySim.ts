@@ -1,9 +1,9 @@
 // Simulasi satu hari jualan (SPEC §6). TULEN: tiada Phaser, tiada DOM.
 // Seluruh hari dikira sekali gus; scene Kedai cuma "main semula" senarai lawatan.
 
-import type { Bentuk, CustomerType, CustomersData, DayEvent, EconomyData, RecipeKey } from '../data/types';
+import type { Bentuk, CustomerType, CustomersData, DayEvent, EconomyData, ForageData, IngGrade, RecipeKey } from '../data/types';
 import { decayNovelty, noveltyOf, sellPrice } from './economy';
-import { type Inventory, canMake, consumeRecipe } from './inventory';
+import { type Inventory, canMake, takeRecipe } from './inventory';
 import type { GameState } from './lab';
 import { randInt, weightedIndex } from './random';
 import { type Grade, type Kuadran, type RecipeScorer, roundHalfEven, roundTo } from './recipe';
@@ -113,6 +113,8 @@ export interface DayResult {
   soldOutAt: Record<string, number>;
   /** Stor selepas hari ni (null kalau simulasi tanpa stok). */
   inventoryAfter: Inventory | null;
+  /** P5: tambahan (atau tolakan) hasil jualan sebab gred bahan (RM, dah termasuk dalam revenue). */
+  gradeBonus: number;
 }
 
 export interface SimInput {
@@ -129,6 +131,17 @@ export interface SimInput {
   league?: string;
   /** Pengganda pengunjung dari upgrade (cth kerusi). Tiada = 1. */
   visitorMult?: number;
+  /** P5: data gred bahan. Tiada = harga cawan tak ikut gred. */
+  forage?: ForageData;
+}
+
+/** Harga satu cawan ikut gred bahannya (SPEC P5 §4.2). undefined = gred Pasar. */
+export function gradedCupPrice(price: number, grades: readonly (IngGrade | undefined)[], forage: ForageData): number {
+  if (!grades.length) return price;
+  const avg = grades.reduce((a, g) => a + forage.gradePriceBonus[g ?? forage.marketGrade], 0) / grades.length;
+  if (avg === 0) return price;
+  const step = forage.priceRoundTo;
+  return roundTo(roundHalfEven((price * (1 + avg)) / step) * step, 2);
 }
 
 const HAPPY: Kuadran[] = ['JACKPOT', 'Steady'];
@@ -158,6 +171,7 @@ export function simulateDay(input: SimInput): DayResult {
     soldOutAtVisit: {},
     soldOutAt: {},
     inventoryAfter: null,
+    gradeBonus: 0,
   };
 
   // Stok: salin stor supaya state asal tak berubah sampai hujung hari
@@ -217,8 +231,14 @@ export function simulateDay(input: SimInput): DayResult {
         // 4. Beli (seluruh kumpulan order drink sama)
         // Stok tinggal sikit: jual setakat yang ada, selebihnya terlepas
         const cups = Math.min(group, stockOf(d));
+        let revenue = d.price * cups;
         if (inv) {
-          consumeRecipe(inv, d.recipe, cups);
+          const grades = takeRecipe(inv, d.recipe, cups) ?? [];
+          if (input.forage) {
+            const f = input.forage;
+            revenue = grades.reduce((a, g) => a + gradedCupPrice(d.price, g, f), 0) + d.price * (cups - grades.length);
+            res.gradeBonus += revenue - d.price * cups;
+          }
           if (stockOf(d) === 0 && res.soldOutAtVisit[d.id] === undefined) res.soldOutAtVisit[d.id] = res.visits.length;
         }
         if (cups < group) {
@@ -229,7 +249,7 @@ export function simulateDay(input: SimInput): DayResult {
         visit.cups = cups;
         visit.commentGroup = d.kuadran;
         visit.bubble = d.kuadran;
-        visit.revenue = roundTo(d.price * cups, 2);
+        visit.revenue = roundTo(revenue, 2);
         // P2: bahan dah dibayar di Pasar, jadi tiada kos per cawan masa jual
         visit.cost = 0;
         res.sold += cups;
@@ -264,6 +284,7 @@ export function simulateDay(input: SimInput): DayResult {
   res.inventoryAfter = inv;
   res.visitors = total;
   res.revenue = roundTo(res.revenue, 2);
+  res.gradeBonus = roundTo(res.gradeBonus, 2);
   res.cost = roundTo(res.cost, 2);
   res.profit = roundTo(res.revenue - res.cost, 2);
 

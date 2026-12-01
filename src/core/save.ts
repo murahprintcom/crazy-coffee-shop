@@ -76,6 +76,8 @@ export function deserialize(raw: string | null, econ: EconomyData): GameState | 
     upgrades: rec<number>('upgrades'),
     // Save P3 lama: feed kosong
     riuh: isObj(s.riuh) ? { ...base.riuh, ...(s.riuh as Partial<GameState['riuh']>) } : base.riuh,
+    // Save P4 lama: belum pernah pergi cari bahan (stok tanpa gred = gred Pasar)
+    forage: isObj(s.forage) && isObj(s.forage.lastTrip) ? { lastTrip: { ...(s.forage.lastTrip as Record<string, number>) } } : base.forage,
   };
 }
 

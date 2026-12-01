@@ -1,0 +1,51 @@
+{
+  "version": "0.1",
+  "note": "Mini-game cari bahan (SPEC Prototype 5). Gred bahan C/B/A/S; bahan Pasar = marketGrade. Harga cawan = harga menu x (1 + purata gradePriceBonus bahan cawan), bundar ke priceRoundTo. Lokasi buka ikut ccs_market.json supply.<lokasi>.days. Nombor awal, dilaras dengan bot (M29).",
+  "grades": ["C", "B", "A", "S"],
+  "marketGrade": "B",
+  "gradePriceBonus": { "C": -0.1, "B": 0, "A": 0.15, "S": 0.3 },
+  "priceRoundTo": 0.1,
+  "locations": {
+    "jeti": {
+      "game": "fishing",
+      "icon": "🎣",
+      "cost": 15,
+      "durationSec": 30,
+      "catches": [
+        { "id": "ikan_bilis", "weight": 30, "units": 3 },
+        { "id": "salmon", "weight": 15, "units": 2 },
+        { "id": "keropok_lekor", "weight": 20, "units": 2 },
+        { "id": "budu", "weight": 15, "units": 2 },
+        { "id": "belacan", "weight": 20, "units": 2 }
+      ]
+    },
+    "kampung": {
+      "game": "orchard",
+      "icon": "🌳",
+      "cost": 10,
+      "durationSec": 30,
+      "catches": [
+        { "id": "durian", "weight": 15, "units": 1 },
+        { "id": "petai", "weight": 20, "units": 2 },
+        { "id": "air_kelapa", "weight": 20, "units": 2 },
+        { "id": "pandan", "weight": 15, "units": 2 },
+        { "id": "limau_kasturi", "weight": 15, "units": 2 },
+        { "id": "cili_padi", "weight": 15, "units": 2 }
+      ]
+    }
+  },
+  "fishing": {
+    "biteWaitSec": [1.5, 4],
+    "needleSpeed": 1.6,
+    "greenZone": 0.3,
+    "gradeByDistance": { "S": 0.08, "A": 0.18, "B": 0.3 }
+  },
+  "orchard": {
+    "dropEverySec": [0.7, 1.2],
+    "fallSpeed": [60, 110],
+    "lanes": 3,
+    "hazardChance": 0.2,
+    "hazards": ["sarang_tebuan", "ranting"],
+    "gradeByCombo": { "S": 10, "A": 6, "B": 3 }
+  }
+}
