@@ -73,6 +73,9 @@ export class SummaryScene extends Phaser.Scene {
 
     // Perakaunan: jualan − belanja pasar − kos test = untung bersih
     this.money(t.day('revenue'), rm(m.revenue), PALETTE.cream);
+    // P5: bahagian hasil jualan dari gred bahan (dah termasuk dalam hasil jualan)
+    const gb = sum.result.gradeBonus ?? 0;
+    if (gb !== 0) this.money(t.day('grade_bonus'), (gb < 0 ? '−' : '+') + rm(Math.abs(gb)), gb > 0 ? PALETTE.yellow : PALETTE.orangeLight);
     this.money(t.day('spend'), `−${rm(m.spend)}`, PALETTE.redLight);
     if (m.labCost > 0) this.money(t.day('lab_cost'), `−${rm(m.labCost)}`, PALETTE.redLight);
     this.add.rectangle(14, this.y - 1, W - 28, 1, hex(PALETTE.brown1)).setOrigin(0, 0);

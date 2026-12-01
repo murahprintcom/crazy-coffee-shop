@@ -99,6 +99,7 @@
     "spend": "Belanja pasar",
     "lab_cost": "Kos test Lab",
     "net": "Untung bersih",
+    "grade_bonus": "  ⭐ termasuk bonus gred bahan",
     "waste": "Bahan luput hari ni: RM{n} (dah dibayar hari lain)",
     "missed": "😢 Terlepas {n} jualan ({nama} habis jam {t})",
     "missed_plain": "😢 Terlepas {n} jualan",
@@ -296,6 +297,7 @@
       "S": "Gred S"
     },
     "grade_price_hint": "Gred tinggi = drink jual lebih mahal",
+    "grade_badge": "⭐{g}×{n}",
     "title": "{icon} {nama}",
     "cost": "Kos trip: RM{n}",
     "start": "Mula! (RM{n})",
@@ -435,7 +437,6 @@
     "buymenu_back": "⬅ Pasar",
     "go_ranking": "🏆",
     "go_upgrade": "🏪",
-    "go_fishing": "🎣",
     "ranking_news": "📣 Esok: {nama} keluar drink baru!",
     "week_title": "🏆 MINGGU {n} · {liga}",
     "week_rank_1": "KAU NO. 1 MINGGU NI! 🎉",

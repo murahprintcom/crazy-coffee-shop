@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { VIEW, setupCamera } from '../ui/view';
 import { addToMenu } from '../core/economy';
-import { unitsOf } from '../core/inventory';
+import { bestGradeOf, unitsOf } from '../core/inventory';
 import { type LabOutcome, labTestCost, missingStock, runLabTest, testsLeft } from '../core/lab';
 import { type Grade, normRecipe, recipeId } from '../core/recipe';
 import { isSoundOn, playSfx, setSoundOn } from '../audio/sfx';
@@ -158,6 +158,11 @@ export class LabScene extends Phaser.Scene {
     toppingPicker.select(this.pick.topping ? [this.pick.topping.id] : []);
     for (const p of [basePicker, flavourPicker, toppingPicker]) {
       p.countOf = (id) => unitsOf(this.ctx.state.inventory, id);
+      p.gradeOf = (id) => {
+        const f = this.ctx.forage;
+        const best = bestGradeOf(this.ctx.state.inventory, id, f.grades, f.marketGrade);
+        return best && best.grade !== f.marketGrade ? best.grade : null;
+      };
       this.pickers.push(p);
     }
 

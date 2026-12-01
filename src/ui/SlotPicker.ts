@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { Ingredient } from '../data/types';
 import { Button } from './Button';
-import { PALETTE } from './palette';
+import { ING_GRADE_COLOR, PALETTE } from './palette';
 import { frame } from './sprites';
 import { FONT, makeText } from './text';
 
@@ -38,6 +38,8 @@ export class SlotPicker {
   private readonly locks: Phaser.GameObjects.Text[] = [];
   /** Bilangan unit dalam stor (null = tak papar). */
   countOf: ((id: string) => number) | null = null;
+  /** P5: gred terbaik dalam stor kalau bukan gred Pasar biasa (null = tak papar). */
+  gradeOf: ((id: string) => string | null) | null = null;
   private readonly prev: Button;
   private readonly next: Button;
   private readonly labelText: Phaser.GameObjects.Text;
@@ -198,10 +200,11 @@ export class SlotPicker {
       btn.label.setColor(empty ? PALETTE.tan : PALETTE.cream);
       // Bahan 0 unit: kelabu (masih boleh pilih, tapi tak boleh test)
       img.setVisible(true).setFrame(frame(this.scene, 'ingredients', ing.id)).setAlpha(empty ? 0.35 : 1);
+      const g = !empty && this.gradeOf ? this.gradeOf(ing.id) : null;
       count
         .setVisible(n !== null)
-        .setText(n === null ? '' : String(n))
-        .setColor(empty ? PALETTE.red2 : PALETTE.yellow);
+        .setText(n === null ? '' : g ? `${n}${g}` : String(n))
+        .setColor(empty ? PALETTE.red2 : g ? PALETTE[ING_GRADE_COLOR[g]] : PALETTE.yellow);
     });
     const multi = this.pageCount > 1;
     this.prev.setEnabled(multi);

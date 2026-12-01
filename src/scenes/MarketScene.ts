@@ -1,12 +1,14 @@
 import Phaser from 'phaser';
 import { playSfx } from '../audio/sfx';
-import { expiringToday, freeSpace, totalUnits, unitsOf } from '../core/inventory';
+import { forageLocations, forageStatus } from '../core/forage';
+import { bestGradeOf, expiringToday, freeSpace, totalUnits, unitsOf } from '../core/inventory';
 import { type BuyFail, type Cart, type MarketDay, cartCost, cartUnits, isSupplied, marketPrice, payCart, priceTrend, supplyDays, weekdayName } from '../core/market';
 import { roundTo } from '../core/recipe';
+import { fmt } from '../core/text';
 import type { Ingredient, Slot } from '../data/types';
 import { type GameContext, getContext } from '../game';
 import { Button } from '../ui/Button';
-import { PALETTE } from '../ui/palette';
+import { ING_GRADE_COLOR, PALETTE } from '../ui/palette';
 import { frame } from '../ui/sprites';
 import { FONT, makeText } from '../ui/text';
 import { TOPBAR_TEXT, stickerBottomBar, stickerPanel, stickerTopBar } from '../ui/sticker';
@@ -62,7 +64,6 @@ export class MarketScene extends Phaser.Scene {
     stickerTopBar(this, Y.header);
     this.topBar = makeText(this, 4, Y.header / 2, '', { fontSize: FONT.small, color: TOPBAR_TEXT }).setOrigin(0, 0.5);
     this.add.image(0, Y.header, 'bg_market', 0).setOrigin(0, 0);
-    new Button(this, W - 106, 0, 34, 32, t.ui('go_fishing'), () => this.scene.start('Fishing'), { fill: PALETTE.teal, fontSize: FONT.big });
     new Button(this, W - 70, 0, 34, 32, t.ui('go_ranking'), () => this.scene.start('Ranking', { from: 'Market' }), { fill: PALETTE.coffee2, fontSize: FONT.big });
     new Button(this, W - 34, 0, 34, 32, t.ui('go_upgrade'), () => this.scene.start('Upgrade', { from: 'Market' }), { fill: PALETTE.coffee2, fontSize: FONT.big });
     makeText(this, 4, Y.title, t.ui('market_title'), { fontSize: FONT.big, bold: true, color: PALETTE.cream }).setOrigin(0, 0.5);
@@ -123,9 +124,18 @@ export class MarketScene extends Phaser.Scene {
 
     // Bar bawah
     stickerBottomBar(this, Y.bottomBar);
-    new Button(this, 4, Y.bottomBar + 6, 136, 36, t.ui('buymenu_button'), () => this.scene.start('BuyMenu', { from: 'Market' }), { fill: PALETTE.blue2, fontSize: FONT.small });
-    new Button(this, 144, Y.bottomBar + 6, 40, 36, t.ui('go_book'), () => this.scene.start('Book', { from: 'Market' }), { fill: PALETTE.purple1, fontSize: FONT.big });
-    new Button(this, 188, Y.bottomBar + 6, 78, 36, t.ui('go_lab'), () => this.scene.start('Lab'), { fill: PALETTE.coffee3, fontSize: FONT.normal });
+    new Button(this, 4, Y.bottomBar + 6, 92, 36, t.ui('buymenu_button'), () => this.scene.start('BuyMenu', { from: 'Market' }), { fill: PALETTE.blue2, fontSize: FONT.small });
+    // Mini-game cari bahan (P5): kelabu kalau tutup / dah pergi hari ni, tapi masih boleh tekan untuk tengok sebab
+    forageLocations(this.ctx.forage).forEach((loc, i) => {
+      const ok = forageStatus(this.ctx.state, loc, this.ctx.forage, this.ctx.market) === 'ok';
+      const scene = this.ctx.forage.locations[loc].game === 'fishing' ? 'Fishing' : 'Orchard';
+      new Button(this, 100 + i * 40, Y.bottomBar + 6, 36, 36, this.ctx.forage.locations[loc].icon, () => this.scene.start(scene), {
+        fill: ok ? PALETTE.teal : PALETTE.greyDark,
+        fontSize: FONT.big,
+      });
+    });
+    new Button(this, 180, Y.bottomBar + 6, 36, 36, t.ui('go_book'), () => this.scene.start('Book', { from: 'Market' }), { fill: PALETTE.purple1, fontSize: FONT.big });
+    new Button(this, 220, Y.bottomBar + 6, 46, 36, t.ui('go_lab'), () => this.scene.start('Lab'), { fill: PALETTE.coffee3, fontSize: FONT.normal });
 
     this.render();
   }
@@ -275,10 +285,22 @@ export class MarketScene extends Phaser.Scene {
       // Stor + amaran + troli
       const exp = expiringToday(s.inventory, ing.id, s.day);
       const ownedText = add(makeText(this, 32, y + 25, t.ui('market_owned', { n: owned }), { fontSize: FONT.small, color: exp > 0 ? PALETTE.orangeLight : PALETTE.tanLight }).setAlpha(alpha));
+      let after: Phaser.GameObjects.Text = ownedText;
       if (exp > 0) {
         const wx = ownedText.x + ownedText.width + 8;
         add(this.add.image(wx, y + 29, 'ui', frame(this, 'ui', 'warn')));
-        add(makeText(this, wx + 6, y + 25, t.ui('market_expiring', { n: exp }), { fontSize: FONT.small, color: PALETTE.orangeLight }));
+        after = add(makeText(this, wx + 6, y + 25, t.ui('market_expiring', { n: exp }), { fontSize: FONT.small, color: PALETTE.orangeLight }));
+      }
+      // P5: gred terbaik dalam stor (kalau bukan gred Pasar biasa)
+      const best = bestGradeOf(s.inventory, ing.id, this.ctx.forage.grades, this.ctx.forage.marketGrade);
+      if (best && best.grade !== this.ctx.forage.marketGrade) {
+        add(
+          makeText(this, after.x + after.width + 6, y + 25, fmt(t.data.forage.grade_badge as string, { g: best.grade, n: best.units }), {
+            fontSize: FONT.small,
+            bold: true,
+            color: PALETTE[ING_GRADE_COLOR[best.grade]],
+          }).setStroke(PALETTE.outline, 2),
+        );
       }
       if (inCart > 0) {
         add(makeText(this, 190, y + 3, t.ui('market_in_cart', { n: inCart }), { fontSize: FONT.small, color: PALETTE.yellow }).setOrigin(1, 0));
